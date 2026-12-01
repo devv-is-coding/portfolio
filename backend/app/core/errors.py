@@ -188,9 +188,10 @@ async def _handle_integrity_error(request: Request, exc: Exception) -> JSONRespo
 
 async def _handle_database_unavailable(request: Request, exc: Exception) -> JSONResponse:
     """MariaDB can't be reached (down, restarting, connection lost): 503, not a 500, so
-    clients know it's an outage. The driver's message names the host, never credentials."""
+    clients know it's an outage. The driver's message names the host, never credentials.
+    Logged as an error, so Sentry (which reports errors, not warnings) raises an alert."""
     assert isinstance(exc, OperationalError)  # registered for it only
-    logger.warning("Database unavailable on %s %s: %s", request.method, request.url.path, exc.orig)
+    logger.error("Database unavailable on %s %s: %s", request.method, request.url.path, exc.orig)
     return error_response(503, ServiceUnavailableError.code, DATABASE_UNAVAILABLE)
 
 
