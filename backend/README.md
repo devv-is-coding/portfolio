@@ -251,9 +251,11 @@ Before going live:
 - Only the Next.js server can call the API: every request without `X-Frontend-Key`
   answers 403, except `/health` (health checks). `/docs`, `/redoc` and `/openapi.json`
   don't exist in production; use a local development API to read them.
-- Monitoring: set `SENTRY_DSN` (a free Sentry project for Python/FastAPI) so errors
-  reach you by email. A database outage is logged as an error ("Database unavailable",
-  answered 503), so it opens a Sentry issue; slow statements (`DB_SLOW_QUERY_MS`) are
-  warnings in the logs, attached to any Sentry issue of the same request. Don't point
+- Monitoring: set `SENTRY_DSN` (the `portfolio-backend` Sentry project) so errors reach
+  you by email. A database outage is logged as an error ("Database unavailable",
+  answered 503), so it opens a Sentry issue; warnings such as slow statements
+  (`DB_SLOW_QUERY_MS`) go to Sentry Logs, next to the request they belong to. No
+  personal data is sent (no IP addresses, cookies or request bodies). Tests never report
+  to Sentry (`tests/__init__.py` empties `SENTRY_DSN`). Don't point
   an uptime monitor at `/health` when the database sleeps when idle (Layerbase's free
   plan): its database check would keep it awake, which the plan forbids.
