@@ -108,7 +108,12 @@ def test_pool_and_worker_sizes_have_safe_defaults() -> None:
 
 @pytest.mark.parametrize(
     "invalid",
-    [{"db_pool_size": 0}, {"db_max_overflow": -1}, {"celery_worker_concurrency": 0}],
+    [
+        {"db_pool_size": 0},
+        {"db_max_overflow": -1},
+        {"db_connect_timeout": 0},
+        {"celery_worker_concurrency": 0},
+    ],
 )
 def test_pool_and_worker_sizes_are_bounded(invalid: dict[str, Any]) -> None:
     with pytest.raises(ValidationError):

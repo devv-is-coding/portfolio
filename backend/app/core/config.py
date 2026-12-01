@@ -45,6 +45,14 @@ class Settings(BaseSettings):
     # max_connections (151 by default), with room for the worker and migrations.
     db_pool_size: int = Field(default=5, ge=1)
     db_max_overflow: int = Field(default=10, ge=0)
+    # Encrypt the database connection and check the server's certificate and hostname
+    # against the system's trusted authorities. Needed whenever the database is reached
+    # over the internet (Layerbase accepts unencrypted connections too); a database on the
+    # same private network (the Docker stacks) has no certificate and doesn't need it.
+    db_ssl: bool = False
+    # Seconds to wait for a new connection. A free serverless database (Layerbase) takes a
+    # few seconds to wake from its nap.
+    db_connect_timeout: int = Field(default=10, ge=1)
 
     # Cache and Celery broker/result backend.
     redis_url: str = "redis://localhost:6380/0"

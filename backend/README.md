@@ -111,6 +111,8 @@ missing from `.env.example`.
 | `MAX_REQUEST_BODY_BYTES` | `1048576` | Larger request bodies get 413. |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | local Docker values | MariaDB connection. |
 | `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` | `5`, `10` | Connection pool per API process. |
+| `DB_SSL` | `false` | Encrypt the database connection and check its certificate and hostname (system trusted authorities). `true` whenever the database is reached over the internet; used by the API, the worker and migrations. |
+| `DB_CONNECT_TIMEOUT` | `10` | Seconds to wait for a new database connection (a sleeping serverless database needs a few). |
 | `REDIS_URL` | `redis://localhost:6380/0` | Rate limits and the Celery broker. |
 | `CELERY_WORKER_CONCURRENCY` | `1` | Celery worker processes (each ~50 MB). |
 | `TASK_RUNNER` | `celery` | Who runs background work: the Celery worker, or `api` (the API right after the response, 3 attempts) on hosts without a worker; scheduled jobs need Celery beat. |

@@ -1,4 +1,4 @@
-"""The session settings every connection gets (CONNECT_ARGS)."""
+"""The session settings every connection gets (`connect_args`)."""
 
 import pytest
 from sqlalchemy import text

@@ -20,7 +20,7 @@ from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
 from app.core.config import get_settings
-from app.core.database import CONNECT_ARGS, get_session
+from app.core.database import connect_args, get_session
 from app.core.redis import get_redis
 from app.main import app
 from app.models import User
@@ -34,8 +34,9 @@ pytestmark = pytest.mark.anyio
 @pytest.fixture
 async def db_session() -> AsyncIterator[AsyncSession]:
     # NullPool: each test gets a fresh connection on its own event loop.
+    settings = get_settings()
     engine = create_async_engine(
-        get_settings().database_url, poolclass=pool.NullPool, connect_args=CONNECT_ARGS
+        settings.database_url, poolclass=pool.NullPool, connect_args=connect_args(settings)
     )
     try:
         connection = await engine.connect()
