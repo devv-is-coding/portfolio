@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     # Seconds to wait for a new connection. A free serverless database (Layerbase) takes a
     # few seconds to wake from its nap.
     db_connect_timeout: int = Field(default=10, ge=1)
+    # Statements that run this long (milliseconds) or longer are logged as warnings with
+    # their SQL (never the values); 0 turns it off. Public reads take 4-12 ms (B13.5).
+    db_slow_query_ms: int = Field(default=200, ge=0)
 
     # Cache and Celery broker/result backend.
     redis_url: str = "redis://localhost:6380/0"

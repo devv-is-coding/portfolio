@@ -31,3 +31,5 @@ CI (`.github/workflows/ci.yml`) runs the frontend checks, the backend checks, a 
 ## Deployment
 
 [`docs/deployment.md`](docs/deployment.md): one server with Docker and Caddy (`deploy/vps/`), or Vercel for the frontend; production settings and the checks after deploying.
+
+[`docs/disaster-recovery.md`](docs/disaster-recovery.md): encrypted database backups outside Layerbase (`deploy/database/`), restoring them, and the recovery targets.

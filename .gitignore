@@ -64,3 +64,6 @@ backend/progress.md
 # Design skills' working files (taste-skill deal and gate state, Impeccable critiques)
 .taste-skill/
 .impeccable/
+
+# Database backups (encrypted dumps from deploy/database/backup.sh; keep copies elsewhere)
+/backups/

@@ -113,6 +113,7 @@ missing from `.env.example`.
 | `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` | `5`, `10` | Connection pool per API process. |
 | `DB_SSL` | `false` | Encrypt the database connection and check its certificate and hostname (system trusted authorities). `true` whenever the database is reached over the internet; used by the API, the worker and migrations. |
 | `DB_CONNECT_TIMEOUT` | `10` | Seconds to wait for a new database connection (a sleeping serverless database needs a few). |
+| `DB_SLOW_QUERY_MS` | `200` | Statements this slow or slower are logged as warnings with their SQL (never the values) and the request id; `0` turns it off. |
 | `REDIS_URL` | `redis://localhost:6380/0` | Rate limits and the Celery broker. |
 | `CELERY_WORKER_CONCURRENCY` | `1` | Celery worker processes (each ~50 MB). |
 | `TASK_RUNNER` | `celery` | Who runs background work: the Celery worker, or `api` (the API right after the response, 3 attempts) on hosts without a worker; scheduled jobs need Celery beat. |
@@ -250,3 +251,11 @@ Before going live:
 - Only the Next.js server can call the API: every request without `X-Frontend-Key`
   answers 403, except `/health` (health checks). `/docs`, `/redoc` and `/openapi.json`
   don't exist in production; use a local development API to read them.
+- Monitoring: set `SENTRY_DSN` (the `portfolio-backend` Sentry project) so errors reach
+  you by email. A database outage is logged as an error ("Database unavailable",
+  answered 503), so it opens a Sentry issue; warnings such as slow statements
+  (`DB_SLOW_QUERY_MS`) go to Sentry Logs, next to the request they belong to. No
+  personal data is sent (no IP addresses, cookies or request bodies). Tests never report
+  to Sentry (`tests/__init__.py` empties `SENTRY_DSN`). Don't point
+  an uptime monitor at `/health` when the database sleeps when idle (Layerbase's free
+  plan): its database check would keep it awake, which the plan forbids.

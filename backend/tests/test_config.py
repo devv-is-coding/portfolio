@@ -112,6 +112,7 @@ def test_pool_and_worker_sizes_have_safe_defaults() -> None:
         {"db_pool_size": 0},
         {"db_max_overflow": -1},
         {"db_connect_timeout": 0},
+        {"db_slow_query_ms": -1},
         {"celery_worker_concurrency": 0},
     ],
 )

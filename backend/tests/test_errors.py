@@ -144,6 +144,8 @@ def test_database_outage_is_logged_for_the_operator(
 
     assert "Database unavailable on GET /database-down" in caplog.text
     assert "Can't connect to MySQL server" in caplog.text  # the cause, in the log only
+    # An error, not a warning: Sentry only alerts on errors.
+    assert [r.levelname for r in caplog.records if "Database unavailable" in r.message] == ["ERROR"]
 
 
 def test_wrong_method_is_405(client: TestClient) -> None:
