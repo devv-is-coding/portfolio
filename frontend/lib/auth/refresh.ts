@@ -15,8 +15,8 @@ const recent = new Map<string, { tokens: Promise<TokenResponse>; until: number }
  *
  * The API rotates refresh tokens and treats a second use as theft (it then revokes every
  * session). Admin pages fire several requests at once, so without this two of them could
- * refresh the same token and log the admin out. With several server instances this guard is
- * per instance (open decision D9: a short grace period in the API).
+ * refresh the same token and log the admin out. This guard is per server instance; across
+ * instances the API accepts a token rotated in the last 10 seconds (D9).
  */
 export function refreshTokens(refreshToken: string): Promise<TokenResponse> {
   const now = Date.now();

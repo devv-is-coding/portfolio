@@ -7,7 +7,7 @@ passwords and tokens never are.
 """
 
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Never
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -31,6 +31,10 @@ from app.services.audit import AuditContext
 
 # How long expired refresh tokens stay in the table before the daily cleanup deletes them.
 REFRESH_TOKEN_RETENTION = timedelta(days=7)
+# How long a rotated refresh token still works. Requests that left together with the same
+# token (an admin page's parallel requests, a second tab, several Next.js server instances)
+# would otherwise look like a stolen token and log the admin out everywhere (D9).
+REFRESH_REUSE_GRACE = timedelta(seconds=10)
 
 
 class InvalidCredentialsError(UnauthorizedError):
@@ -106,13 +110,15 @@ async def refresh(
 
     A refresh token that was already rotated or revoked means someone else has a
     copy, so every live token of that user is revoked and they must log in again.
+    The one exception: a token rotated within `REFRESH_REUSE_GRACE` whose replacement
+    is still live gets another new pair, since a parallel request got there first.
     """
     now = utc_now()
     tokens_repo = RefreshTokenRepository(session)
     token = await tokens_repo.get_by_hash_for_update(hash_refresh_token(refresh_token))
     if token is None:
         raise InvalidRefreshTokenError
-    if token.revoked_at is not None:
+    if token.revoked_at is not None and not await _rotated_moments_ago(tokens_repo, token, now):
         await tokens_repo.revoke_all_for_user(token.user_id, now)
         audit.record(
             session,
@@ -128,10 +134,27 @@ async def refresh(
         raise InvalidRefreshTokenError
 
     tokens, replacement = await _issue_tokens(session, user.id, settings)
-    token.revoked_at = now
-    token.replaced_by_id = replacement.id
+    if token.revoked_at is None:
+        token.revoked_at = now
+        token.replaced_by_id = replacement.id
     await session.commit()
     return tokens
+
+
+async def _rotated_moments_ago(
+    tokens_repo: RefreshTokenRepository, token: RefreshToken, now: datetime
+) -> bool:
+    """Whether the token was rotated within the grace period and its replacement is live.
+
+    A logged-out token has no replacement, and a reuse alarm revokes the replacement,
+    so neither gets the grace period.
+    """
+    if token.revoked_at is None or token.replaced_by_id is None:
+        return False
+    if now - token.revoked_at > REFRESH_REUSE_GRACE:
+        return False
+    replacement = await tokens_repo.get(token.replaced_by_id)
+    return replacement is not None and replacement.revoked_at is None
 
 
 async def logout(session: AsyncSession, refresh_token: str, *, ip_address: str | None) -> None:

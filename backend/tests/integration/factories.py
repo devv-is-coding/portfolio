@@ -3,16 +3,17 @@
 Add a builder here when a second test needs the same kind of row.
 """
 
+from datetime import timedelta
 from typing import Any
 
 from httpx import AsyncClient
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.security import create_access_token
-from app.models import AuditLog, Media, User
-from app.services.auth import create_admin
+from app.core.security import create_access_token, utc_now
+from app.models import AuditLog, Media, RefreshToken, User
+from app.services.auth import REFRESH_REUSE_GRACE, create_admin
 
 ADMIN_EMAIL = "admin@example.com"
 ADMIN_PASSWORD = "correct horse battery staple"
@@ -21,6 +22,17 @@ ADMIN_PASSWORD = "correct horse battery staple"
 async def create_admin_user(session: AsyncSession) -> User:
     """The admin through the real service (argon2 hash, audit entry)."""
     return await create_admin(session, ADMIN_EMAIL, ADMIN_PASSWORD)
+
+
+async def end_refresh_grace(session: AsyncSession, user: User) -> None:
+    """Move the user's token rotations past `REFRESH_REUSE_GRACE`, so reusing a rotated
+    token counts as theft instead of a parallel request."""
+    await session.execute(
+        update(RefreshToken)
+        .where(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_not(None))
+        .values(revoked_at=utc_now() - REFRESH_REUSE_GRACE - timedelta(seconds=1))
+    )
+    await session.commit()
 
 
 def bearer_headers(user: User) -> dict[str, str]:

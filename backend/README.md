@@ -160,7 +160,8 @@ A request goes **router → service → repository → model**. Services raise t
 - **Admin routes** (`/admin/...`) need `Authorization: Bearer <access token>`.
   `POST /auth/login` returns an access token (15 minutes) and a refresh token (30 days);
   `POST /auth/refresh` swaps the refresh token for a new pair (reusing an old one logs
-  every session out), `POST /auth/logout` revokes it. Every admin change is written to
+  every session out, except within 10 seconds of its rotation while the new one is still
+  live, for parallel requests), `POST /auth/logout` revokes it. Every admin change is written to
   the audit log (`GET /admin/audit-logs`).
 - **Errors** always have one shape:
   ```json
