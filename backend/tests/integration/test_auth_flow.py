@@ -10,7 +10,12 @@ from app.core.config import get_settings
 from app.core.security import hash_refresh_token, utc_now
 from app.models import RefreshToken, User
 from app.services.auth import UserExistsError, UserNotFoundError, create_admin
-from tests.integration.factories import ADMIN_EMAIL, ADMIN_PASSWORD
+from tests.integration.factories import (
+    ADMIN_EMAIL,
+    ADMIN_PASSWORD,
+    audit_entries,
+    end_refresh_grace,
+)
 
 pytestmark = pytest.mark.anyio
 
@@ -106,6 +111,7 @@ async def test_reusing_a_rotated_refresh_token_revokes_every_session(
     stolen = await _login(api)
     rotated = await api.post("/auth/refresh", json={"refresh_token": stolen["refresh_token"]})
     assert rotated.status_code == 200
+    await end_refresh_grace(db_session, admin)
 
     reuse = await api.post("/auth/refresh", json={"refresh_token": stolen["refresh_token"]})
 
@@ -114,6 +120,49 @@ async def test_reusing_a_rotated_refresh_token_revokes_every_session(
     for token in (rotated.json()["refresh_token"], other_device["refresh_token"]):
         response = await api.post("/auth/refresh", json={"refresh_token": token})
         assert response.status_code == 401
+
+
+async def test_a_token_rotated_moments_ago_gets_another_pair(
+    api: AsyncClient, admin: User, db_session: AsyncSession
+) -> None:
+    tokens = await _login(api)
+    first = await api.post("/auth/refresh", json={"refresh_token": tokens["refresh_token"]})
+
+    # A parallel request (another tab, another server instance) sent the same token.
+    second = await api.post("/auth/refresh", json={"refresh_token": tokens["refresh_token"]})
+
+    assert (first.status_code, second.status_code) == (200, 200)
+    assert second.json()["refresh_token"] != first.json()["refresh_token"]
+    assert await _live_tokens(db_session, admin) == 2
+    assert await audit_entries(db_session, "auth.refresh_reuse_detected") == []
+    for pair in (first.json(), second.json()):
+        me = await api.get("/auth/me", headers={"Authorization": f"Bearer {pair['access_token']}"})
+        assert me.status_code == 200
+
+
+async def test_no_grace_once_the_replacement_is_revoked(
+    api: AsyncClient, admin: User, db_session: AsyncSession
+) -> None:
+    tokens = await _login(api)
+    rotated = await api.post("/auth/refresh", json={"refresh_token": tokens["refresh_token"]})
+    await api.post("/auth/logout", json={"refresh_token": rotated.json()["refresh_token"]})
+
+    reuse = await api.post("/auth/refresh", json={"refresh_token": tokens["refresh_token"]})
+
+    assert reuse.status_code == 401
+    assert len(await audit_entries(db_session, "auth.refresh_reuse_detected")) == 1
+
+
+async def test_no_grace_for_a_logged_out_token(
+    api: AsyncClient, admin: User, db_session: AsyncSession
+) -> None:
+    tokens = await _login(api)
+    await api.post("/auth/logout", json={"refresh_token": tokens["refresh_token"]})
+
+    reuse = await api.post("/auth/refresh", json={"refresh_token": tokens["refresh_token"]})
+
+    assert reuse.status_code == 401
+    assert len(await audit_entries(db_session, "auth.refresh_reuse_detected")) == 1
 
 
 async def test_expired_or_unknown_refresh_token_is_rejected(

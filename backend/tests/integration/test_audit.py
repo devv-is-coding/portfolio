@@ -14,7 +14,7 @@ from app.models import AuditLog, User
 from app.services import audit
 from app.services.audit import REDACTED, AuditContext
 from app.services.auth import create_admin
-from tests.integration.factories import ADMIN_EMAIL, ADMIN_PASSWORD
+from tests.integration.factories import ADMIN_EMAIL, ADMIN_PASSWORD, end_refresh_grace
 
 pytestmark = pytest.mark.anyio
 
@@ -64,6 +64,7 @@ async def test_auth_events_are_audited_without_secrets(
         await api.post("/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
     ).json()
     rotated = await api.post("/auth/refresh", json={"refresh_token": tokens["refresh_token"]})
+    await end_refresh_grace(db_session, admin)
     await api.post("/auth/refresh", json={"refresh_token": tokens["refresh_token"]})  # reuse
     await api.post("/auth/logout", json={"refresh_token": rotated.json()["refresh_token"]})
 

@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from alembic import context
 from app.core.config import get_settings
+from app.core.database import connect_args
 from app.models import Base
 
 config = context.config
@@ -22,7 +23,8 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
-database_url = get_settings().database_url
+settings = get_settings()
+database_url = settings.database_url
 
 
 def run_migrations_offline() -> None:
@@ -51,7 +53,9 @@ def do_run_migrations(connection: Connection) -> None:
 
 
 async def run_async_migrations() -> None:
-    connectable = create_async_engine(database_url, poolclass=pool.NullPool)
+    connectable = create_async_engine(
+        database_url, poolclass=pool.NullPool, connect_args=connect_args(settings)
+    )
 
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)
