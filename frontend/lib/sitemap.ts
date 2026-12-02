@@ -5,7 +5,7 @@ import { getPosts, getProjects } from "@/lib/api/public";
 import { parseApiDate } from "@/lib/format";
 import { SITE } from "@/lib/site";
 
-const STATIC_PATHS = ["/", "/projects", "/about", "/blog", "/contact"] as const;
+const STATIC_PATHS = ["/", "/projects", "/about", "/blog", "/contact", "/privacy"] as const;
 
 // The API's largest page size.
 const PAGE_SIZE = 100;

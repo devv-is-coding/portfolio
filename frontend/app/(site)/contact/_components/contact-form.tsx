@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { TextAreaField, TextField } from "@/components/ui/fields";
@@ -96,6 +97,13 @@ function MessageForm({ onSendAnother }: { onSendAnother: () => void }) {
         <label htmlFor="field-website">Leave this empty</label>
         <input id="field-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
+      <p className="text-sm text-muted">
+        I use your details only to reply to you, and delete the message after 12 months. See the{" "}
+        <Link href="/privacy" className="underline underline-offset-4 hover:text-paper">
+          privacy policy
+        </Link>
+        .
+      </p>
       <SubmitButton pendingLabel="Sending…" className="self-start">
         Send message
       </SubmitButton>
