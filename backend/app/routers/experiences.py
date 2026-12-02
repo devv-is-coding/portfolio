@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Path, Response, status
 from app.core.database import SessionDep
 from app.core.errors import error_responses
 from app.core.pagination import Page, PageParamsDep, SearchQuery
-from app.dependencies import AuditContextDep, get_current_user
+from app.dependencies import AuditContextDep, IdempotencyKeyDep, get_current_user
 from app.schemas.experience import ExperienceCreate, ExperienceRead, ExperienceUpdate
 from app.services import experiences as experiences_service
 
@@ -31,11 +31,14 @@ async def list_experiences(
 
 @admin_router.post("", status_code=status.HTTP_201_CREATED)
 async def create_experience(
-    body: ExperienceCreate, context: AuditContextDep, session: SessionDep
+    body: ExperienceCreate,
+    context: AuditContextDep,
+    session: SessionDep,
+    idempotency_key: IdempotencyKeyDep = None,
 ) -> ExperienceRead:
     """Add a job. No `end_date` means it is the current one; an end date before the
-    start date is a 422."""
-    return await experiences_service.create_experience(session, context, body)
+    start date is a 422. A repeat with the same `Idempotency-Key` returns the first one."""
+    return await experiences_service.create_experience(session, context, body, idempotency_key)
 
 
 @admin_router.get("/{experience_id}", responses=error_responses(404))

@@ -6,6 +6,7 @@ import { adminDelete, adminWrite } from "@/lib/admin/save";
 import { CACHE_TAGS } from "@/lib/api/cache-tags";
 import type { components } from "@/lib/api/schema";
 import { CERTIFICATIONS_FIELDS } from "./fields";
+import { idempotencyHeader } from "@/lib/idempotency";
 
 type Schemas = components["schemas"];
 const TAGS = [CACHE_TAGS.certifications];
@@ -14,7 +15,7 @@ export async function saveCertification(id: number | null, _state: FormState, fo
   const body = parseFields(CERTIFICATIONS_FIELDS, formData);
   if (id === null) {
     return adminWrite({
-      call: (api) => api.POST("/admin/certifications", { body: body as Schemas["CertificationCreate"] }),
+      call: (api) => api.POST("/admin/certifications", { params: { header: idempotencyHeader(formData) }, body: body as Schemas["CertificationCreate"] }),
       tags: TAGS,
       redirectTo: (item) => `/admin/certifications/${item.id}`,
     });

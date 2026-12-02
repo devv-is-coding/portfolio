@@ -4,7 +4,8 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { TextAreaField, TextField } from "@/components/ui/fields";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { type ContactState, sendMessage } from "../_lib/actions";
+import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
+import { type ContactState, type ContactValues, sendMessage } from "../_lib/actions";
 
 // Limits from the API (ContactMessageCreate), so the browser catches them first.
 const MAX = { name: 150, email: 255, subject: 255, message: 5000 } as const;
@@ -49,8 +50,30 @@ function SentConfirmation({ onSendAnother }: { onSendAnother: () => void }) {
   );
 }
 
+function typedValues(formData: FormData): ContactValues {
+  const typed = (name: keyof ContactValues) => String(formData.get(name) ?? "");
+  return { name: typed("name"), email: typed("email"), subject: typed("subject"), message: typed("message") };
+}
+
 function MessageForm({ onSendAnother }: { onSendAnother: () => void }) {
-  const [state, action] = useActionState<ContactState, FormData>(sendMessage, { status: "idle" });
+  // One key per message (this form remounts for "Send another message"): a resend after an
+  // error whose request did get through isn't stored or emailed twice.
+  const idempotency = useIdempotencyKey();
+  const [state, action] = useActionState<ContactState, FormData>(async (previous, formData) => {
+    idempotency.attach(formData);
+    try {
+      return await sendMessage(previous, formData);
+    } catch {
+      // The connection dropped: keep the form, what was typed and its key, so "Send" again
+      // is safe even if the first try reached the server.
+      return {
+        status: "failed",
+        error: "The connection dropped while sending. Check it and press Send again.",
+        fieldErrors: {},
+        values: typedValues(formData),
+      };
+    }
+  }, { status: "idle" });
 
   if (state.status === "sent") {
     return <SentConfirmation onSendAnother={onSendAnother} />;

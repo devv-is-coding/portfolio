@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Path, Response, status
 from app.core.database import SessionDep
 from app.core.errors import error_responses
 from app.core.imagekit import MediaUrlEndpointDep
-from app.dependencies import AuditContextDep, get_current_user
+from app.dependencies import AuditContextDep, IdempotencyKeyDep, get_current_user
 from app.schemas.profile import (
     ProfileRead,
     ProfileUpdate,
@@ -69,10 +69,14 @@ async def update_profile(
     "/social-links", status_code=status.HTTP_201_CREATED, responses=error_responses(404)
 )
 async def add_social_link(
-    body: SocialLinkCreate, context: AuditContextDep, session: SessionDep
+    body: SocialLinkCreate,
+    context: AuditContextDep,
+    session: SessionDep,
+    idempotency_key: IdempotencyKeyDep = None,
 ) -> SocialLinkRead:
-    """Add a social link (http/https URL). The profile must exist."""
-    return await profile_service.add_social_link(session, context, body)
+    """Add a social link (http/https URL). The profile must exist. A repeat with the same
+    `Idempotency-Key` returns the first one."""
+    return await profile_service.add_social_link(session, context, body, idempotency_key)
 
 
 @admin_router.patch("/social-links/{link_id}", responses=error_responses(404))

@@ -7,7 +7,7 @@ from app.core.errors import error_responses
 from app.core.imagekit import MediaUrlEndpointDep
 from app.core.pagination import Page, PageParamsDep, SearchQuery, Sort, sort_query
 from app.core.slugs import Slug
-from app.dependencies import AuditContextDep, get_current_user
+from app.dependencies import AuditContextDep, IdempotencyKeyDep, get_current_user
 from app.models.enums import PublicationStatus
 from app.schemas.project import (
     ProjectAdminRead,
@@ -151,9 +151,13 @@ async def add_project_image(
     context: AuditContextDep,
     session: SessionDep,
     url_endpoint: MediaUrlEndpointDep,
+    idempotency_key: IdempotencyKeyDep = None,
 ) -> ProjectImageRead:
-    """Add an image from the media library to the gallery."""
-    return await projects_service.add_image(session, url_endpoint, context, project_id, body)
+    """Add an image from the media library to the gallery. A repeat with the same
+    `Idempotency-Key` returns the first one."""
+    return await projects_service.add_image(
+        session, url_endpoint, context, project_id, body, idempotency_key
+    )
 
 
 @admin_router.patch("/{project_id}/images/{image_id}", responses=error_responses(404))

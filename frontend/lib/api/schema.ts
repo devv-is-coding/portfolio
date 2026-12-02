@@ -244,7 +244,8 @@ export interface paths {
         put?: never;
         /**
          * Add Social Link
-         * @description Add a social link (http/https URL). The profile must exist.
+         * @description Add a social link (http/https URL). The profile must exist. A repeat with the same
+         *     `Idempotency-Key` returns the first one.
          */
         post: operations["add_social_link_admin_profile_social_links_post"];
         delete?: never;
@@ -471,7 +472,8 @@ export interface paths {
         put?: never;
         /**
          * Add Project Image
-         * @description Add an image from the media library to the gallery.
+         * @description Add an image from the media library to the gallery. A repeat with the same
+         *     `Idempotency-Key` returns the first one.
          */
         post: operations["add_project_image_admin_projects__project_id__images_post"];
         delete?: never;
@@ -537,7 +539,7 @@ export interface paths {
         /**
          * Create Experience
          * @description Add a job. No `end_date` means it is the current one; an end date before the
-         *     start date is a 422.
+         *     start date is a 422. A repeat with the same `Idempotency-Key` returns the first one.
          */
         post: operations["create_experience_admin_experiences_post"];
         delete?: never;
@@ -606,7 +608,8 @@ export interface paths {
         put?: never;
         /**
          * Create Education
-         * @description Add an entry; an end date before the start date is a 422.
+         * @description Add an entry; an end date before the start date is a 422. A repeat with the same
+         *     `Idempotency-Key` returns the first one.
          */
         post: operations["create_education_admin_education_post"];
         delete?: never;
@@ -677,7 +680,7 @@ export interface paths {
         /**
          * Create Certification
          * @description Add a certification; an expiry before the issue date is a 422. The picture must be an
-         *     image from the media library.
+         *     image from the media library. A repeat with the same `Idempotency-Key` returns the first one.
          */
         post: operations["create_certification_admin_certifications_post"];
         delete?: never;
@@ -978,7 +981,8 @@ export interface paths {
         /**
          * Send Message
          * @description Send a message to the site owner. Answers 202 with no body; after too many
-         *     messages from one IP, 429 with `Retry-After`.
+         *     messages from one IP, 429 with `Retry-After`. A repeat with the same
+         *     `Idempotency-Key` answers 202 again without storing, sending or counting it.
          */
         post: operations["send_message_contact_post"];
         delete?: never;
@@ -3491,7 +3495,10 @@ export interface operations {
     add_social_link_admin_profile_social_links_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional. One random value (such as a UUID) per create. Repeating the request with the same key within a day returns what the first one created instead of a second copy. */
+                "Idempotency-Key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -4429,7 +4436,10 @@ export interface operations {
     add_project_image_admin_projects__project_id__images_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional. One random value (such as a UUID) per create. Repeating the request with the same key within a day returns what the first one created instead of a second copy. */
+                "Idempotency-Key"?: string | null;
+            };
             path: {
                 project_id: number;
             };
@@ -4656,7 +4666,10 @@ export interface operations {
     create_experience_admin_experiences_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional. One random value (such as a UUID) per create. Repeating the request with the same key within a day returns what the first one created instead of a second copy. */
+                "Idempotency-Key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -4928,7 +4941,10 @@ export interface operations {
     create_education_admin_education_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional. One random value (such as a UUID) per create. Repeating the request with the same key within a day returns what the first one created instead of a second copy. */
+                "Idempotency-Key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -5200,7 +5216,10 @@ export interface operations {
     create_certification_admin_certifications_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional. One random value (such as a UUID) per create. Repeating the request with the same key within a day returns what the first one created instead of a second copy. */
+                "Idempotency-Key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6477,7 +6496,10 @@ export interface operations {
     send_message_contact_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional. One random value (such as a UUID) per create. Repeating the request with the same key within a day returns what the first one created instead of a second copy. */
+                "Idempotency-Key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };

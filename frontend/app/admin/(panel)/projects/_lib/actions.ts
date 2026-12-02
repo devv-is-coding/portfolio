@@ -9,6 +9,7 @@ import { ApiError } from "@/lib/api/errors";
 import type { components } from "@/lib/api/schema";
 import { asAdmin } from "@/lib/auth/session";
 import { IMAGE_EDIT_FIELDS, PROJECT_FIELDS } from "./fields";
+import { idempotencyHeader } from "@/lib/idempotency";
 
 type Schemas = components["schemas"];
 const TAGS = [CACHE_TAGS.projects];
@@ -76,7 +77,7 @@ export async function addProjectImages(
     try {
       await asAdmin((api) =>
         api.POST("/admin/projects/{project_id}/images", {
-          params: { path: { project_id: id } },
+          params: { path: { project_id: id }, header: idempotencyHeader(formData, mediaId) },
           body: { media_id: mediaId, display_order: firstOrder + index },
         }),
       );

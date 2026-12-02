@@ -3,7 +3,8 @@
 import { type ReactNode, useActionState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { type FormAction, IDLE } from "@/lib/admin/form-state";
+import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
+import { type FormAction, type FormState, IDLE } from "@/lib/admin/form-state";
 
 type GalleryPickerProps = {
   action: FormAction;
@@ -13,7 +14,16 @@ type GalleryPickerProps = {
 
 /** Adds every ticked picture to the gallery in one go, and says how it went. */
 export function GalleryPicker({ action, children }: GalleryPickerProps) {
-  const [state, formAction] = useActionState(action, IDLE);
+  // One key per submit; a retry after a partial failure replays the pictures already added.
+  const idempotency = useIdempotencyKey();
+  const [state, formAction] = useActionState<FormState, FormData>(async (previous, formData) => {
+    idempotency.attach(formData);
+    const result = await action(previous, formData);
+    if (result.status === "saved") {
+      idempotency.reset();
+    }
+    return result;
+  }, IDLE);
   return (
     <form action={formAction} className="flex flex-col gap-5">
       {state.status === "failed" && <Alert>{state.error}</Alert>}

@@ -41,12 +41,20 @@ async def get_education(session: AsyncSession, education_id: int) -> EducationRe
 
 
 async def create_education(
-    session: AsyncSession, context: AuditContext, body: EducationCreate
+    session: AsyncSession,
+    context: AuditContext,
+    body: EducationCreate,
+    idempotency_key: str | None = None,
 ) -> EducationRead:
     ensure_date_order(body.start_date, body.end_date, field="end_date")
     education = Education(**body.model_dump())
-    await crud.create(
-        session, context, education, entity_type=ENTITY_TYPE, details=_details(education)
+    education = await crud.create(
+        session,
+        context,
+        education,
+        entity_type=ENTITY_TYPE,
+        details=_details(education),
+        idempotency_key=idempotency_key,
     )
     await EducationRepository(session).refresh(education)
     return EducationRead.model_validate(education)

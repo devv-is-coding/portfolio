@@ -10,7 +10,8 @@ Run from `frontend/`:
 |---|---|
 | `npm run dev` | Development server on http://localhost:3000 (in Docker: `docker compose up --watch` from the repo root) |
 | `npm run check` | Conventions, ESLint, TypeScript and unit tests (run before every commit) |
-| `npm test` | Unit tests (Vitest), e.g. `npm test -- lib/api` |
+| `npm test` | Unit and component tests (Vitest), e.g. `npm test -- lib/api`; component tests (`*.test.tsx` with `// @vitest-environment jsdom`) render with React Testing Library |
+| `npm run test:coverage` | The tests with coverage, as CI; fails below the floor in `vitest.config.mts` |
 | `npm run api:types` | Regenerate `lib/api/schema.ts` from the running backend's `/openapi.json` (after an API change) |
 | `npm run build` | Production build |
 | `npm run check:budgets` | Lighthouse CI on the production build (run `npm run build` first) |

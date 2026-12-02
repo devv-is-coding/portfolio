@@ -20,13 +20,29 @@ def clock(*readings: float) -> Callable[[], float]:
     return lambda: next(values)
 
 
-def sqlite_engine(threshold_ms: int, *readings: float) -> Engine:
-    engine = create_engine("sqlite://")
-    log_slow_queries(engine, threshold_ms, clock(*readings))
-    return engine
+type EngineFactory = Callable[..., Engine]
 
 
-def test_a_slow_query_is_logged_without_its_values(caplog: pytest.LogCaptureFixture) -> None:
+@pytest.fixture
+def sqlite_engine() -> Iterator[EngineFactory]:
+    """In-memory SQLite engines with the slow-query log and a fake clock, disposed after
+    the test (an undisposed one leaves its connection for the garbage collector)."""
+    engines: list[Engine] = []
+
+    def make(threshold_ms: int, *readings: float) -> Engine:
+        engine = create_engine("sqlite://")
+        log_slow_queries(engine, threshold_ms, clock(*readings))
+        engines.append(engine)
+        return engine
+
+    yield make
+    for engine in engines:
+        engine.dispose()
+
+
+def test_a_slow_query_is_logged_without_its_values(
+    caplog: pytest.LogCaptureFixture, sqlite_engine: EngineFactory
+) -> None:
     engine = sqlite_engine(200, 0.0, 0.25)
 
     with caplog.at_level("WARNING", logger=SLOW_LOGGER), engine.connect() as conn:
@@ -38,7 +54,9 @@ def test_a_slow_query_is_logged_without_its_values(caplog: pytest.LogCaptureFixt
     assert "visitor@example.com" not in caplog.text
 
 
-def test_a_fast_query_is_not_logged(caplog: pytest.LogCaptureFixture) -> None:
+def test_a_fast_query_is_not_logged(
+    caplog: pytest.LogCaptureFixture, sqlite_engine: EngineFactory
+) -> None:
     engine = sqlite_engine(200, 0.0, 0.199)
 
     with caplog.at_level("WARNING", logger=SLOW_LOGGER), engine.connect() as conn:
@@ -47,7 +65,9 @@ def test_a_fast_query_is_not_logged(caplog: pytest.LogCaptureFixture) -> None:
     assert not [r for r in caplog.records if r.name == SLOW_LOGGER]
 
 
-def test_zero_turns_the_slow_query_log_off(caplog: pytest.LogCaptureFixture) -> None:
+def test_zero_turns_the_slow_query_log_off(
+    caplog: pytest.LogCaptureFixture, sqlite_engine: EngineFactory
+) -> None:
     engine = sqlite_engine(0)  # a clock read would raise StopIteration
 
     with caplog.at_level("WARNING", logger=SLOW_LOGGER), engine.connect() as conn:
@@ -56,7 +76,9 @@ def test_zero_turns_the_slow_query_log_off(caplog: pytest.LogCaptureFixture) -> 
     assert not [r for r in caplog.records if r.name == SLOW_LOGGER]
 
 
-def test_a_failed_query_doesnt_skew_the_next_timing(caplog: pytest.LogCaptureFixture) -> None:
+def test_a_failed_query_doesnt_skew_the_next_timing(
+    caplog: pytest.LogCaptureFixture, sqlite_engine: EngineFactory
+) -> None:
     # The failed statement reads the clock once (start only); the next one 10 -> 10.3.
     engine = sqlite_engine(200, 0.0, 10.0, 10.3)
 
@@ -69,7 +91,9 @@ def test_a_failed_query_doesnt_skew_the_next_timing(caplog: pytest.LogCaptureFix
     assert messages == ["Slow query (300 ms): SELECT 1"]
 
 
-def test_long_sql_is_cut_and_kept_on_one_line(caplog: pytest.LogCaptureFixture) -> None:
+def test_long_sql_is_cut_and_kept_on_one_line(
+    caplog: pytest.LogCaptureFixture, sqlite_engine: EngineFactory
+) -> None:
     engine = sqlite_engine(200, 0.0, 1.0)
     columns = ",\n    ".join(f"{n} AS c{n}" for n in range(200))
 

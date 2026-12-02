@@ -6,6 +6,7 @@ import { adminDelete, adminWrite } from "@/lib/admin/save";
 import { CACHE_TAGS } from "@/lib/api/cache-tags";
 import type { components } from "@/lib/api/schema";
 import { EXPERIENCE_FIELDS } from "./fields";
+import { idempotencyHeader } from "@/lib/idempotency";
 
 type Schemas = components["schemas"];
 const TAGS = [CACHE_TAGS.experiences];
@@ -14,7 +15,7 @@ export async function saveJob(id: number | null, _state: FormState, formData: Fo
   const body = parseFields(EXPERIENCE_FIELDS, formData);
   if (id === null) {
     return adminWrite({
-      call: (api) => api.POST("/admin/experiences", { body: body as Schemas["ExperienceCreate"] }),
+      call: (api) => api.POST("/admin/experiences", { params: { header: idempotencyHeader(formData) }, body: body as Schemas["ExperienceCreate"] }),
       tags: TAGS,
       redirectTo: (item) => `/admin/experience/${item.id}`,
     });

@@ -44,8 +44,14 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Unit tests (Vitest)
-        run: npm test
+      # Unit and component tests with coverage; below the floor in vitest.config.mts fails.
+      - name: Tests with coverage (Vitest)
+        run: npm run test:coverage
+
+      # On the run's summary page, also when the floor failed (to see what dropped).
+      - name: Coverage summary
+        if: ${{ !cancelled() && hashFiles('frontend/coverage/coverage-summary.json') != '' }}
+        run: node scripts/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build
         run: npm run build
@@ -106,11 +112,22 @@ jobs:
         run: uv run alembic check
 
       # After the migrations: tests/integration needs the tables. Each test rolls back.
-      - name: Test
-        run: uv run pytest
+      # With coverage: below `fail_under` in pyproject.toml fails.
+      - name: Test with coverage
+        run: uv run pytest --cov
         env:
           # Fail instead of skipping tests/integration when MariaDB is unreachable.
           TESTS_REQUIRE_DATABASE: "1"
+
+      # On the run's summary page, also when the floor failed (to see what dropped).
+      - name: Coverage summary
+        if: ${{ !cancelled() && hashFiles('backend/.coverage') != '' }}
+        run: |
+          {
+            echo "### Backend coverage"
+            echo
+            uv run coverage report --format=markdown --fail-under=0
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Migrations roll back and re-apply
         run: |

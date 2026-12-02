@@ -21,7 +21,7 @@ from app.schemas.profile import (
     SocialLinkRead,
     SocialLinkUpdate,
 )
-from app.services import audit
+from app.services import audit, crud
 from app.services.audit import AuditContext
 from app.services.media import require_media, to_public
 
@@ -123,22 +123,21 @@ async def update_profile(
 
 
 async def add_social_link(
-    session: AsyncSession, context: AuditContext, body: SocialLinkCreate
+    session: AsyncSession,
+    context: AuditContext,
+    body: SocialLinkCreate,
+    idempotency_key: str | None = None,
 ) -> SocialLinkRead:
     await _load(session)  # 404 until the profile exists
-    repo = SocialLinkRepository(session)
     link = SocialLink(profile_id=PROFILE_ID, **body.model_dump(mode="json"))
-    repo.add(link)
-    await repo.flush()
-    audit.record(
+    link = await crud.create(
         session,
         context,
-        "social_link.create",
+        link,
         entity_type="social_link",
-        entity_id=link.id,
         details={"platform": link.platform, "url": link.url},
+        idempotency_key=idempotency_key,
     )
-    await session.commit()
     return SocialLinkRead.model_validate(link)
 
 

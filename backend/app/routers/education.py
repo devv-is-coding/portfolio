@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Path, Response, status
 from app.core.database import SessionDep
 from app.core.errors import error_responses
 from app.core.pagination import Page, PageParamsDep, SearchQuery
-from app.dependencies import AuditContextDep, get_current_user
+from app.dependencies import AuditContextDep, IdempotencyKeyDep, get_current_user
 from app.schemas.education import EducationCreate, EducationRead, EducationUpdate
 from app.services import education as education_service
 
@@ -31,10 +31,14 @@ async def list_education(
 
 @admin_router.post("", status_code=status.HTTP_201_CREATED)
 async def create_education(
-    body: EducationCreate, context: AuditContextDep, session: SessionDep
+    body: EducationCreate,
+    context: AuditContextDep,
+    session: SessionDep,
+    idempotency_key: IdempotencyKeyDep = None,
 ) -> EducationRead:
-    """Add an entry; an end date before the start date is a 422."""
-    return await education_service.create_education(session, context, body)
+    """Add an entry; an end date before the start date is a 422. A repeat with the same
+    `Idempotency-Key` returns the first one."""
+    return await education_service.create_education(session, context, body, idempotency_key)
 
 
 @admin_router.get("/{education_id}", responses=error_responses(404))

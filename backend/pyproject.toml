@@ -22,6 +22,7 @@ dev = [
     "celery-types>=0.26.0",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.3",
 ]
 
@@ -52,6 +53,19 @@ plugins = ["pydantic.mypy"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+# `uv run pytest --cov` (CI): line and branch coverage of the app code.
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+# A floor just under the measured level (2026-12-01: 86% with branches): a run that drops
+# below it fails. Raise it as tests are added; never lower it to make a run pass.
+fail_under = 85
+skip_covered = true
+show_missing = true
+exclude_also = ["if TYPE_CHECKING:"]
 
 [tool.alembic]
 # The database URL comes from app settings (see alembic/env.py), never from config files.

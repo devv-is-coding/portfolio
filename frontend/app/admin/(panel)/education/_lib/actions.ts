@@ -6,6 +6,7 @@ import { adminDelete, adminWrite } from "@/lib/admin/save";
 import { CACHE_TAGS } from "@/lib/api/cache-tags";
 import type { components } from "@/lib/api/schema";
 import { EDUCATION_FIELDS } from "./fields";
+import { idempotencyHeader } from "@/lib/idempotency";
 
 type Schemas = components["schemas"];
 const TAGS = [CACHE_TAGS.education];
@@ -14,7 +15,7 @@ export async function saveSchool(id: number | null, _state: FormState, formData:
   const body = parseFields(EDUCATION_FIELDS, formData);
   if (id === null) {
     return adminWrite({
-      call: (api) => api.POST("/admin/education", { body: body as Schemas["EducationCreate"] }),
+      call: (api) => api.POST("/admin/education", { params: { header: idempotencyHeader(formData) }, body: body as Schemas["EducationCreate"] }),
       tags: TAGS,
       redirectTo: (item) => `/admin/education/${item.id}`,
     });

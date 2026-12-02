@@ -6,7 +6,7 @@ from app.core.database import SessionDep
 from app.core.errors import error_responses
 from app.core.imagekit import MediaUrlEndpointDep
 from app.core.pagination import Page, PageParamsDep, SearchQuery
-from app.dependencies import AuditContextDep, get_current_user
+from app.dependencies import AuditContextDep, IdempotencyKeyDep, get_current_user
 from app.schemas.certification import CertificationCreate, CertificationRead, CertificationUpdate
 from app.services import certifications as certifications_service
 
@@ -42,10 +42,13 @@ async def create_certification(
     context: AuditContextDep,
     session: SessionDep,
     url_endpoint: MediaUrlEndpointDep,
+    idempotency_key: IdempotencyKeyDep = None,
 ) -> CertificationRead:
     """Add a certification; an expiry before the issue date is a 422. The picture must be an
-    image from the media library."""
-    return await certifications_service.create_certification(session, url_endpoint, context, body)
+    image from the media library. A repeat with the same `Idempotency-Key` returns the first one."""
+    return await certifications_service.create_certification(
+        session, url_endpoint, context, body, idempotency_key
+    )
 
 
 @admin_router.get("/{certification_id}", responses=error_responses(404))
