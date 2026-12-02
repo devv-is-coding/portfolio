@@ -41,12 +41,20 @@ async def get_experience(session: AsyncSession, experience_id: int) -> Experienc
 
 
 async def create_experience(
-    session: AsyncSession, context: AuditContext, body: ExperienceCreate
+    session: AsyncSession,
+    context: AuditContext,
+    body: ExperienceCreate,
+    idempotency_key: str | None = None,
 ) -> ExperienceRead:
     ensure_date_order(body.start_date, body.end_date, field="end_date")
     experience = Experience(**body.model_dump())
-    await crud.create(
-        session, context, experience, entity_type=ENTITY_TYPE, details=_details(experience)
+    experience = await crud.create(
+        session,
+        context,
+        experience,
+        entity_type=ENTITY_TYPE,
+        details=_details(experience),
+        idempotency_key=idempotency_key,
     )
     await ExperienceRepository(session).refresh(experience)
     return ExperienceRead.model_validate(experience)

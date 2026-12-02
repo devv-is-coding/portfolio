@@ -259,16 +259,18 @@ async def add_image(
     context: AuditContext,
     project_id: int,
     body: ProjectImageCreate,
+    idempotency_key: str | None = None,
 ) -> ProjectImageRead:
     await _load(session, project_id)
     await require_media(session, body.media_id, MediaKind.IMAGE, "media_id")
     image = ProjectImage(project_id=project_id, **body.model_dump())
-    await crud.create(
+    image = await crud.create(
         session,
         context,
         image,
         entity_type=IMAGE_ENTITY_TYPE,
         details={"project_id": project_id, "media_id": body.media_id},
+        idempotency_key=idempotency_key,
     )
     return await _image(session, url_endpoint, project_id, image.id)
 

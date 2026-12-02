@@ -83,12 +83,18 @@ async def create_certification(
     url_endpoint: str | None,
     context: AuditContext,
     body: CertificationCreate,
+    idempotency_key: str | None = None,
 ) -> CertificationRead:
     ensure_date_order(body.issued_at, body.expires_at, field="expires_at", message=EXPIRY_MESSAGE)
     await _require_image(session, body.image_media_id)
     certification = Certification(**_column_values(body))
-    await crud.create(
-        session, context, certification, entity_type=ENTITY_TYPE, details=_details(certification)
+    certification = await crud.create(
+        session,
+        context,
+        certification,
+        entity_type=ENTITY_TYPE,
+        details=_details(certification),
+        idempotency_key=idempotency_key,
     )
     return to_read(await _load(session, certification.id), url_endpoint)
 

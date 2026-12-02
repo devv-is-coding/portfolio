@@ -5,6 +5,7 @@ import { Alert } from "@/components/ui/alert";
 import { MediaField } from "@/components/admin/media-field";
 import { CheckboxField, SelectField, TextAreaField, TextField } from "@/components/ui/fields";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import { type Field, type FieldValues, inputValue } from "@/lib/admin/fields";
 import { type FormAction, type FormState, IDLE } from "@/lib/admin/form-state";
 import type { MediaChoice } from "@/lib/admin/media-options";
@@ -30,8 +31,15 @@ function snapshot(fields: readonly Field[], formData: FormData): FieldValues {
 
 /** An admin form built from its field list; shows the API's answer and field errors. */
 export function ResourceForm({ fields, action, values = {}, media, submitLabel = "Save" }: ResourceFormProps) {
+  // Creates send it as Idempotency-Key; edits ignore it. Kept for retries of a failed
+  // submit, renewed after a successful one (the "add a social link" form stays on screen).
+  const idempotency = useIdempotencyKey();
   const [state, formAction] = useActionState<ShownState, FormData>(async (previous, formData) => {
+    idempotency.attach(formData);
     const result = await action(previous, formData);
+    if (result.status !== "failed") {
+      idempotency.reset();
+    }
     return result.status === "failed" ? { ...result, submitted: snapshot(fields, formData) } : result;
   }, IDLE);
   const errors = state.status === "failed" ? state.fieldErrors : {};

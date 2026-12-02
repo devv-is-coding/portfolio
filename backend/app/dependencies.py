@@ -3,7 +3,7 @@
 from typing import Annotated
 
 import jwt
-from fastapi import Depends, Request
+from fastapi import Depends, Header, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.core.config import SettingsDep
@@ -59,3 +59,20 @@ async def get_audit_context(user: CurrentUserDep, client_ip: ClientIpDep) -> Aud
 
 
 AuditContextDep = Annotated[AuditContext, Depends(get_audit_context)]
+
+# One random value per create request, sent by the Next.js server. A repeat of the request
+# with the same key (a double submit, a retry) creates nothing new: see services/idempotency.
+IdempotencyKeyDep = Annotated[
+    str | None,
+    Header(
+        alias="Idempotency-Key",
+        min_length=8,
+        max_length=64,
+        pattern=r"^[A-Za-z0-9_-]+$",
+        description=(
+            "Optional. One random value (such as a UUID) per create. Repeating the request "
+            "with the same key within a day returns what the first one created instead of "
+            "a second copy."
+        ),
+    ),
+]

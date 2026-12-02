@@ -14,6 +14,7 @@ from app.models.certification import Certification
 from app.models.contact_message import ContactMessage
 from app.models.education import Education
 from app.models.experience import Experience
+from app.models.idempotency_key import IdempotencyKey
 from app.models.media import Media
 from app.models.profile import Profile
 from app.models.project import Project
@@ -36,6 +37,7 @@ __all__ = [
     "ContactMessage",
     "Education",
     "Experience",
+    "IdempotencyKey",
     "Media",
     "Profile",
     "Project",

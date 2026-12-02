@@ -12,7 +12,7 @@ from app.models import ContactMessage
 from app.models.enums import ContactMessageStatus
 from app.repositories.contact_messages import ContactMessageRepository
 from app.schemas.contact import ContactMessageCreate, ContactMessageRead, ContactMessageUpdate
-from app.services import crud
+from app.services import crud, idempotency
 from app.services.audit import AuditContext
 from app.services.rate_limit import RateLimiter
 
@@ -33,13 +33,17 @@ async def submit(
     notify: Notifier | None,
     client_ip: str | None,
     body: ContactMessageCreate,
+    idempotency_key: str | None = None,
 ) -> None:
     """Store the message and queue the email (when SMTP is configured).
 
     Every submission counts against the per-IP limit, spam included. A filled spam
     trap gets the same answer as a real message, so bots learn nothing, but nothing
-    is stored or sent.
+    is stored or sent. A repeat with the same `idempotency_key` (a double submit, a
+    retry) gets the same answer and is not stored, sent or counted again.
     """
+    if await idempotency.earlier(session, idempotency_key, ENTITY_TYPE) is not None:
+        return
     limiter_key = client_ip or "unknown"
     retry_after = await limiter.retry_after(limiter_key)
     if retry_after is not None:
@@ -52,8 +56,11 @@ async def submit(
         **body.model_dump(exclude={"website"}),
         ip_address=client_ip,
     )
-    ContactMessageRepository(session).add(message)
-    await session.commit()
+    repository = ContactMessageRepository(session)
+    repository.add(message)
+    await repository.flush()
+    if not await idempotency.commit_once(session, idempotency_key, ENTITY_TYPE, message.id):
+        return  # a concurrent copy of this request already stored it
     if notify is not None:
         notify(
             ContactNotification(

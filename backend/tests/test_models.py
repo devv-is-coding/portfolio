@@ -39,6 +39,7 @@ def test_every_table_is_registered() -> None:
         "contact_messages",
         "site_settings",
         "audit_logs",
+        "idempotency_keys",
     }
 
 

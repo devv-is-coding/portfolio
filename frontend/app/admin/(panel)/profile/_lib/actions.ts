@@ -6,6 +6,7 @@ import { adminDelete, adminWrite } from "@/lib/admin/save";
 import { CACHE_TAGS } from "@/lib/api/cache-tags";
 import type { components } from "@/lib/api/schema";
 import { PROFILE_FIELDS, SOCIAL_LINK_FIELDS } from "./fields";
+import { idempotencyHeader } from "@/lib/idempotency";
 
 type Schemas = components["schemas"];
 const TAGS = [CACHE_TAGS.profile];
@@ -24,7 +25,7 @@ export async function saveSocialLink(id: number | null, _state: FormState, formD
   const body = parseFields(SOCIAL_LINK_FIELDS, formData);
   if (id === null) {
     return adminWrite({
-      call: (api) => api.POST("/admin/profile/social-links", { body: body as Schemas["SocialLinkCreate"] }),
+      call: (api) => api.POST("/admin/profile/social-links", { params: { header: idempotencyHeader(formData) }, body: body as Schemas["SocialLinkCreate"] }),
       tags: TAGS,
       message: "Link added.",
     });

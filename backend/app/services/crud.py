@@ -1,26 +1,40 @@
 """The create / update / delete steps every admin resource shares: write, audit
-(`<entity_type>.create|update|delete`) and commit in one transaction."""
+(`<entity_type>.create|update|delete`) and commit in one transaction. Creates also take an
+optional `Idempotency-Key` (services/idempotency)."""
 
 from collections.abc import Mapping, Sequence
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.errors import ValidationFailedError
+from app.core.errors import ConflictError, ValidationFailedError
 from app.models.base import IdMixin
 from app.schemas.errors import ErrorDetail
-from app.services import audit
+from app.services import audit, idempotency
 from app.services.audit import AuditContext, AuditDetails
 
 
-async def create(
+class CreatedThenDeletedError(ConflictError):
+    default_message = "This Idempotency-Key created an item that has since been deleted"
+
+
+async def create[ModelT: IdMixin](
     session: AsyncSession,
     context: AuditContext,
-    instance: IdMixin,
+    instance: ModelT,
     *,
     entity_type: str,
     details: AuditDetails | None = None,
-) -> None:
-    """Insert `instance`, audit it and commit. Unique conflicts surface as 409."""
+    idempotency_key: str | None = None,
+) -> ModelT:
+    """Insert `instance`, audit it, commit and return it. Unique conflicts surface as 409.
+
+    With an `idempotency_key` an earlier request already used, nothing is written: the row
+    that request created comes back instead (see services/idempotency).
+    """
+    if (
+        replayed := await _created_earlier(session, instance, entity_type, idempotency_key)
+    ) is not None:
+        return replayed
     session.add(instance)
     await session.flush()
     audit.record(
@@ -31,7 +45,25 @@ async def create(
         entity_id=instance.id,
         details=details,
     )
-    await session.commit()
+    if await idempotency.commit_once(session, idempotency_key, entity_type, instance.id):
+        return instance
+    # A concurrent copy of this request won the race: answer with its row.
+    replayed = await _created_earlier(session, instance, entity_type, idempotency_key)
+    if replayed is None:
+        raise CreatedThenDeletedError
+    return replayed
+
+
+async def _created_earlier[ModelT: IdMixin](
+    session: AsyncSession, instance: ModelT, entity_type: str, key: str | None
+) -> ModelT | None:
+    earlier = await idempotency.earlier(session, key, entity_type)
+    if earlier is None:
+        return None
+    existing = await session.get(type(instance), earlier.entity_id) if earlier.entity_id else None
+    if existing is None:
+        raise CreatedThenDeletedError
+    return existing
 
 
 async def update(

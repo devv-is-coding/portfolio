@@ -4,6 +4,7 @@ import { apiClient, unwrap } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import { isDatabaseDown } from "@/lib/api/status";
 import { clientIp } from "@/lib/request";
+import { idempotencyHeader } from "@/lib/idempotency";
 
 export type ContactValues = { name: string; email: string; subject: string; message: string };
 
@@ -37,6 +38,7 @@ export async function sendMessage(_state: ContactState, formData: FormData): Pro
   try {
     await unwrap(
       apiClient({ clientIp: await clientIp() }).POST("/contact", {
+        params: { header: idempotencyHeader(formData) },
         body: { ...values, subject: values.subject || null, website: text(formData, "website") || null },
       }),
     );

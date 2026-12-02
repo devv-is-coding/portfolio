@@ -8,7 +8,7 @@ from app.core.email import ContactNotification, SmtpConfig
 from app.core.errors import error_responses
 from app.core.pagination import Page, PageParamsDep, SearchQuery, Sort, sort_query
 from app.core.redis import RedisDep
-from app.dependencies import AuditContextDep, ClientIpDep, get_current_user
+from app.dependencies import AuditContextDep, ClientIpDep, IdempotencyKeyDep, get_current_user
 from app.models.enums import ContactMessageStatus
 from app.schemas.contact import ContactMessageCreate, ContactMessageRead, ContactMessageUpdate
 from app.services import contact as contact_service
@@ -55,11 +55,13 @@ async def send_message(
     redis: RedisDep,
     settings: SettingsDep,
     notify: NotifierDep,
+    idempotency_key: IdempotencyKeyDep = None,
 ) -> Response:
     """Send a message to the site owner. Answers 202 with no body; after too many
-    messages from one IP, 429 with `Retry-After`."""
+    messages from one IP, 429 with `Retry-After`. A repeat with the same
+    `Idempotency-Key` answers 202 again without storing, sending or counting it."""
     limiter = contact_rate_limiter(redis, settings)
-    await contact_service.submit(session, limiter, notify, client_ip, body)
+    await contact_service.submit(session, limiter, notify, client_ip, body, idempotency_key)
     return Response(status_code=status.HTTP_202_ACCEPTED)
 
 

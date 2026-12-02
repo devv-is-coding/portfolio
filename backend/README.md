@@ -181,6 +181,13 @@ A request goes **router → service → repository → model**. Services raise t
   `{"items": [...], "total": 42, "page": 1, "size": 20, "pages": 3}`.
 - **Slugs** are made from the title or name when left out; send one explicitly for
   titles without Latin letters.
+- **Idempotency**: `GET`, `PUT`, `PATCH` and `DELETE` can be repeated safely; creates
+  with a unique slug or file id answer a repeat with 409. The other creates (contact,
+  experience, education, certifications, social links, gallery images) take an optional
+  `Idempotency-Key` header (8–64 of `A-Z a-z 0-9 _ -`, one random value per create): a
+  repeat within a day returns what the first request created instead of a second copy
+  (a repeated contact message is not stored, emailed or counted again). The Next.js
+  forms send one per submit.
 - **Media**: the browser uploads to ImageKit with a signature from
   `GET /admin/media/upload-auth`, then registers the file with `POST /admin/media`.
   Other resources reference media by id (`thumbnail_media_id`, ...); reads return the URL.
