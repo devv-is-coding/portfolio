@@ -117,3 +117,15 @@ SessionDep = Annotated[AsyncSession, Depends(get_session)]
 async def ping(session: AsyncSession) -> None:
     """Run `SELECT 1`. Raises SQLAlchemyError when MariaDB can't be reached."""
     await session.execute(text("SELECT 1"))
+
+
+async def database_size_bytes(session: AsyncSession) -> int:
+    """Data and indexes of the current database, as MariaDB counts them (allocated pages,
+    so a little above the rows' own size)."""
+    size = await session.scalar(
+        text(
+            "SELECT COALESCE(SUM(data_length + index_length), 0)"
+            " FROM information_schema.tables WHERE table_schema = DATABASE()"
+        )
+    )
+    return int(size or 0)

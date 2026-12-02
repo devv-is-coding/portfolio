@@ -1,0 +1,50 @@
+name: Usage
+
+# Weekly: how much of the free plans the site uses (Layerbase database size, ImageKit
+# storage, bandwidth and processing this month), from `python -m app.commands.usage`. The
+# table lands on the run's summary page; at 80% of any limit the run fails, and GitHub
+# emails the repository owner. One short database connection a week: the database may
+# sleep again 30 minutes later. FastAPI Cloud, Vercel and Sentry usage: their dashboards
+# (docs/operations.md).
+#
+# Needs the repository secrets DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD,
+# IMAGEKIT_PUBLIC_KEY, IMAGEKIT_PRIVATE_KEY and IMAGEKIT_URL_ENDPOINT.
+
+on:
+  schedule:
+    - cron: "23 7 * * 1" # Mondays 07:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  usage:
+    name: Free-plan usage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Report
+        shell: bash
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_SSL: "true"
+          DB_CONNECT_TIMEOUT: "30"
+          IMAGEKIT_PUBLIC_KEY: ${{ secrets.IMAGEKIT_PUBLIC_KEY }}
+          IMAGEKIT_PRIVATE_KEY: ${{ secrets.IMAGEKIT_PRIVATE_KEY }}
+          IMAGEKIT_URL_ENDPOINT: ${{ secrets.IMAGEKIT_URL_ENDPOINT }}
+        run: uv run --locked python -m app.commands.usage | tee -a "$GITHUB_STEP_SUMMARY"
