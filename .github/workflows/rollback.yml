@@ -1,0 +1,103 @@
+name: Roll back API
+
+# Puts the API back on an earlier commit, by hand only (Actions -> Roll back API -> Run
+# workflow). If that commit's code expects an older database schema, the migrations made
+# since are undone first, with the newer code (only it knows how). A downgrade that drops a
+# column or table deletes its data: take a backup first (deploy/database/backup.sh) and read
+# the migrations' downgrade() steps. Main still holds the bad change, so the next deploy
+# brings it back: revert or fix it on main next. The frontend rolls back in Vercel
+# (Instant Rollback). Runbook: docs/operations.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit SHA or tag to return the API to (an earlier commit on main)
+        required: true
+        type: string
+      confirm:
+        description: Type "roll back" to confirm
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  API_URL: https://portfolio-backend-d84362e9.fastapicloud.dev
+
+jobs:
+  rollback:
+    name: Roll back to ${{ inputs.ref }}
+    if: inputs.confirm == 'roll back'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB_HOST: ${{ secrets.DB_HOST }}
+      DB_PORT: ${{ secrets.DB_PORT }}
+      DB_NAME: ${{ secrets.DB_NAME }}
+      DB_USER: ${{ secrets.DB_USER }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      DB_SSL: "true"
+      DB_CONNECT_TIMEOUT: "30"
+    steps:
+      # main knows every migration (downgrades run from it); target is what gets deployed.
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          path: current
+          fetch-depth: 0
+
+      - name: The commit must be on main
+        working-directory: current
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          sha=$(git rev-parse --verify --quiet "$REF^{commit}") || { echo "::error::Unknown commit: $REF"; exit 1; }
+          git merge-base --is-ancestor "$sha" origin/main || { echo "::error::$REF is not on main"; exit 1; }
+
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+          path: target
+
+      - uses: astral-sh/setup-uv@v6
+
+      # `alembic heads` reads the migration files only, no database.
+      - name: Schema the target commit expects
+        id: target
+        working-directory: target/backend
+        run: echo "revision=$(uv run --locked alembic heads | awk '{print $1}')" >> "$GITHUB_OUTPUT"
+
+      - name: Undo newer migrations
+        working-directory: current/backend
+        env:
+          TARGET: ${{ steps.target.outputs.revision }}
+        run: |
+          now=$(uv run --locked alembic current | awk '{print $1}')
+          echo "Database at $now, target commit expects $TARGET" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$now" != "$TARGET" ]; then
+            uv run --locked alembic downgrade "$TARGET"
+          fi
+          # Checked from main's code: commits older than DB_SSL would connect without TLS.
+          after=$(uv run --locked alembic current | awk '{print $1}')
+          [ "$after" = "$TARGET" ] || { echo "::error::Database at $after, expected $TARGET"; exit 1; }
+
+      - name: Deploy the target commit
+        working-directory: target/backend
+        env:
+          FASTAPI_CLOUD_TOKEN: ${{ secrets.FASTAPI_CLOUD_TOKEN }}
+          FASTAPI_CLOUD_APP_ID: ${{ secrets.FASTAPI_CLOUD_APP_ID }}
+        run: uv run --locked fastapi deploy
+
+      - name: Smoke test
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          curl -fsS --retry 6 --retry-delay 10 --retry-all-errors --max-time 30 "$API_URL/health/live"
+          curl -fsS --retry 3 --retry-delay 10 --retry-all-errors --max-time 30 "$API_URL/health"
+          echo "API rolled back to $REF; /health ok." >> "$GITHUB_STEP_SUMMARY"
