@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Commit SHA or tag to return the API to (an earlier commit on main)
+        description: Commit SHA (short or full) or tag to return the API to (an earlier commit on main)
         required: true
         type: string
       confirm:
@@ -52,17 +52,21 @@ jobs:
           path: current
           fetch-depth: 0
 
+      # Also turns a short SHA into the full one: actions/checkout reads anything shorter
+      # as a branch or tag name.
       - name: The commit must be on main
+        id: commit
         working-directory: current
         env:
           REF: ${{ inputs.ref }}
         run: |
           sha=$(git rev-parse --verify --quiet "$REF^{commit}") || { echo "::error::Unknown commit: $REF"; exit 1; }
           git merge-base --is-ancestor "$sha" origin/main || { echo "::error::$REF is not on main"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v5
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ steps.commit.outputs.sha }}
           path: target
 
       - uses: astral-sh/setup-uv@v6
@@ -96,8 +100,8 @@ jobs:
 
       - name: Smoke test
         env:
-          REF: ${{ inputs.ref }}
+          SHA: ${{ steps.commit.outputs.sha }}
         run: |
           curl -fsS --retry 6 --retry-delay 10 --retry-all-errors --max-time 30 "$API_URL/health/live"
           curl -fsS --retry 3 --retry-delay 10 --retry-all-errors --max-time 30 "$API_URL/health"
-          echo "API rolled back to $REF; /health ok." >> "$GITHUB_STEP_SUMMARY"
+          echo "API rolled back to $SHA; /health ok." >> "$GITHUB_STEP_SUMMARY"
