@@ -10,7 +10,7 @@ How the live site is deployed, rolled back and watched, on free plans only. Losi
 | Pictures and PDFs | ImageKit free | 3 GB storage; 20 GB bandwidth, 500 video units and 650 extension units a month |
 | Errors, logs, uptime | Sentry free | One uptime monitor |
 
-Every automatic check below is built so that the database is woken only by real visitors, deploys and the weekly usage report.
+Every automatic check below is built so that the database is woken only by real visitors, deploys and the weekly usage report and purge (Mondays, ten minutes apart, so one wake covers both). The purge ([`purge.yml`](../.github/workflows/purge.yml)) deletes personal data past its retention period; production has no Celery worker to do it daily.
 
 ## Deploying
 

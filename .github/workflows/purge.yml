@@ -1,0 +1,46 @@
+name: Purge
+
+# Weekly: deletes personal data past its retention period (app/services/retention.py):
+# contact messages after 12 months, their IP addresses after 30 days, audit entries after
+# a year, refresh tokens a week after they expire. Production runs on FastAPI Cloud
+# without a Celery worker, so the daily task never runs there; this does instead. Right
+# after the usage report, so the database wakes once for both. What it removed lands on
+# the run's summary page.
+#
+# Needs the repository secrets DB_HOST, DB_PORT, DB_NAME, DB_USER and DB_PASSWORD.
+
+on:
+  schedule:
+    - cron: "33 7 * * 1" # Mondays 07:33 UTC, ten minutes after usage.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  purge:
+    name: Purge expired personal data
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Purge
+        shell: bash
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_SSL: "true"
+          DB_CONNECT_TIMEOUT: "30"
+        run: uv run --locked python -m app.commands.purge | tee -a "$GITHUB_STEP_SUMMARY"

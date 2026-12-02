@@ -23,5 +23,6 @@ class ContactMessage(IdMixin, TimestampMixin, Base):
     status: Mapped[ContactMessageStatus] = status_column(
         CONTACT_MESSAGE_STATUS_CODES, default=ContactMessageStatus.UNREAD
     )
-    # Sender's IP (IPv6 fits in 45 characters), for spam rate limiting.
+    # Sender's IP (IPv6 fits in 45 characters), against spam and abuse; erased after
+    # 30 days (app/services/retention.py).
     ip_address: Mapped[str | None] = mapped_column(String(45))
