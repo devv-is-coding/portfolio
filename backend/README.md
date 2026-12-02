@@ -84,6 +84,7 @@ Run from `backend/`.
 | Admin account | `uv run python -m app.commands.create_admin --email you@example.com [--reset-password]` |
 | Test data | `uv run python -m app.commands.seed` (add) / `--clear` (remove) |
 | Load test | `uv run python -m app.commands.load_test [--base-url URL] [--requests 500] [--concurrency 100]` |
+| Free-plan usage | `uv run python -m app.commands.usage` (database size and ImageKit usage against the free limits; exit 1 at 80%) |
 | Dependency audit | `uv export --frozen --no-emit-project --format requirements-txt > req.txt && uvx pip-audit -r req.txt --disable-pip` |
 
 Notes:
@@ -122,7 +123,7 @@ missing from `.env.example`.
 | `IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_PRIVATE_KEY`, `IMAGEKIT_URL_ENDPOINT` | empty | ImageKit account; media endpoints answer 503 without them; required in production. |
 | `LOG_LEVEL`, `LOG_FORMAT` | `INFO`, `text` | `json` writes one JSON object per line (use it in production). |
 | `JWT_SECRET_KEY` | development key | Signs access tokens; 32+ random characters, required in production. |
-| `FRONTEND_API_KEY` | empty | Shared with the Next.js server (`X-Frontend-Key`); in production the API answers only requests with it (and `/health`). 32+ random characters, required in production, not checked in development. |
+| `FRONTEND_API_KEY` | empty | Shared with the Next.js server (`X-Frontend-Key`); in production the API answers only requests with it (and `/health`, `/health/live`). 32+ random characters, required in production, not checked in development. |
 | `ACCESS_TOKEN_EXPIRE_MINUTES`, `REFRESH_TOKEN_EXPIRE_DAYS` | `15`, `30` | Token lifetimes. |
 | `LOGIN_MAX_ATTEMPTS`, `LOGIN_WINDOW_SECONDS` | `5`, `900` | Failed logins per IP before 429. |
 | `CONTACT_MAX_MESSAGES`, `CONTACT_WINDOW_SECONDS` | `5`, `3600` | Contact messages per IP before 429. |
@@ -147,7 +148,7 @@ app/
   core/            config, database, errors, pagination, logging, security, ImageKit, email,
                    HTTP caching and security middleware
   tasks/           Celery tasks; worker.py holds the Celery app and the beat schedule
-  commands/        CLI tools: create_admin, seed, load_test
+  commands/        CLI tools: create_admin, seed, load_test, usage
 alembic/           migrations (one per model change, reviewed before applying)
 tests/             unit tests (no services needed) and tests/integration (MariaDB)
 ```
@@ -255,9 +256,10 @@ Before going live:
   CIDR) so the per-IP limits see visitors. Never `*` while the API is also reachable
   directly: clients could fake their IP.
 - Migrations run with `alembic upgrade head` before the new version starts (the
-  `migrate` service in both compose files does this).
+  `migrate` service in both compose files; on FastAPI Cloud, `.github/workflows/deploy.yml`).
+  Deploys, rollbacks and monitoring of the live site: `docs/operations.md`.
 - Only the Next.js server can call the API: every request without `X-Frontend-Key`
-  answers 403, except `/health` (health checks). `/docs`, `/redoc` and `/openapi.json`
+  answers 403, except `/health` and `/health/live` (health checks). `/docs`, `/redoc` and `/openapi.json`
   don't exist in production; use a local development API to read them.
 - Monitoring: set `SENTRY_DSN` (the `portfolio-backend` Sentry project) so errors reach
   you by email. A database outage is logged as an error ("Database unavailable",
@@ -266,4 +268,5 @@ Before going live:
   personal data is sent (no IP addresses, cookies or request bodies). Tests never report
   to Sentry (`tests/__init__.py` empties `SENTRY_DSN`). Don't point
   an uptime monitor at `/health` when the database sleeps when idle (Layerbase's free
-  plan): its database check would keep it awake, which the plan forbids.
+  plan): its database check would keep it awake, which the plan forbids. Use
+  `/health/live` (answers without touching the database).

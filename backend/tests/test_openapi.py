@@ -21,6 +21,8 @@ OPERATIONS = [
 ]
 # The only token-protected route outside /admin: the current admin's own account.
 TOKEN_ROUTES_OUTSIDE_ADMIN = {"/auth/me"}
+# Answered without the database: the liveness check for scheduled uptime checks.
+DATABASE_FREE_ROUTES = {"/health/live"}
 # Read by uvicorn (`fastapi run`), not by the app's Settings.
 SERVER_VARIABLES = {"FORWARDED_ALLOW_IPS", "WEB_CONCURRENCY"}
 # The main create bodies carry a full request example for Swagger's "Try it out".
@@ -74,8 +76,10 @@ def test_bearer_auth_and_errors_are_documented(name: str, operation: dict[str, A
     if operation.get("parameters") or operation.get("requestBody"):
         assert "422" in responses, name
     # Every operation reads the database (admin routes at least load the admin), so each
-    # can answer 503 "Database unavailable" during an outage.
-    assert "503" in responses, name
+    # can answer 503 "Database unavailable" during an outage. Except the liveness check,
+    # which exists to never touch it.
+    if path not in DATABASE_FREE_ROUTES:
+        assert "503" in responses, name
 
 
 def _body_models() -> dict[str, type[BaseModel]]:

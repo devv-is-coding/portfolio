@@ -22,7 +22,7 @@ HSTS_HEADER = ("Strict-Transport-Security", "max-age=31536000")
 # The header the Next.js server sends FRONTEND_API_KEY in.
 FRONTEND_KEY_HEADER = "x-frontend-key"
 # Answered without the key: platform and container health checks can't send it.
-OPEN_PATHS = frozenset({"/health"})
+OPEN_PATHS = frozenset({"/health", "/health/live"})
 FORBIDDEN = 403
 FORBIDDEN_MESSAGE = "This API only answers the site's own server"
 

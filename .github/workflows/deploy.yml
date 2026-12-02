@@ -1,0 +1,102 @@
+name: Deploy API
+
+# Deploys the backend to FastAPI Cloud once CI has passed on main: migrations first (the
+# deployed code may need the new tables), then the code, then a smoke test. The frontend
+# deploys itself: Vercel builds every push to main. Run by hand (Actions -> Deploy API ->
+# Run workflow) to redeploy main, e.g. after changing a FastAPI Cloud environment variable.
+# Going back to an earlier version: rollback.yml. Runbook: docs/operations.md.
+#
+# Needs the repository secrets FASTAPI_CLOUD_TOKEN, FASTAPI_CLOUD_APP_ID
+# (`fastapi cloud setup-ci --secrets-only`) and DB_HOST, DB_PORT, DB_NAME, DB_USER,
+# DB_PASSWORD (the production database). FastAPI Cloud's own GitHub integration must be
+# disconnected, or every push deploys twice and the code can go out before its migration.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time, never cancelled halfway (a migration may be running).
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  API_URL: https://portfolio-backend-d84362e9.fastapicloud.dev
+
+jobs:
+  deploy:
+    name: Migrate and deploy
+    # A push to main whose CI passed (not a pull request's run), or a manual run.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The commit CI tested, not whatever main points at by now.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 2
+
+      # A merge that only touched the frontend or docs leaves the API alone: no build
+      # minutes spent and the free database isn't woken. A manual run always deploys.
+      - name: Backend changed?
+        id: changes
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || ! git diff --quiet HEAD^1 HEAD -- . ; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "No backend changes in this commit: nothing to deploy." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: astral-sh/setup-uv@v6
+        if: steps.changes.outputs.deploy == 'true'
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      # Development mode on purpose: migrations need only the database settings, while
+      # production mode would also demand every API secret. TLS verified (DB_SSL); the
+      # long connect timeout covers the database waking from its nap.
+      - name: Migrate the production database
+        if: steps.changes.outputs.deploy == 'true'
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_SSL: "true"
+          DB_CONNECT_TIMEOUT: "30"
+        run: |
+          uv run --locked alembic upgrade head
+          uv run --locked alembic check
+          echo "Database at $(uv run --locked alembic current 2>/dev/null | tail -n1)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Deploy to FastAPI Cloud
+        if: steps.changes.outputs.deploy == 'true'
+        env:
+          FASTAPI_CLOUD_TOKEN: ${{ secrets.FASTAPI_CLOUD_TOKEN }}
+          FASTAPI_CLOUD_APP_ID: ${{ secrets.FASTAPI_CLOUD_APP_ID }}
+        run: uv run --locked fastapi deploy
+
+      # /health/live answers once the new code runs; /health also checks the database
+      # (awake anyway: the migration just used it). Retries cover a cold start.
+      - name: Smoke test
+        if: steps.changes.outputs.deploy == 'true'
+        run: |
+          curl -fsS --retry 6 --retry-delay 10 --retry-all-errors --max-time 30 "$API_URL/health/live"
+          curl -fsS --retry 3 --retry-delay 10 --retry-all-errors --max-time 30 "$API_URL/health"
+          echo "Deployed $(git rev-parse --short HEAD); /health ok." >> "$GITHUB_STEP_SUMMARY"

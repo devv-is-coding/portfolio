@@ -128,6 +128,7 @@ def _gated_client(key: str | None) -> TestClient:
     app = FastAPI()
 
     @app.get("/health")
+    @app.get("/health/live")
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
@@ -171,8 +172,9 @@ def test_the_gate_lets_the_frontend_through() -> None:
     assert (response.status_code, response.json()) == (200, {"items": "listed"})
 
 
-def test_health_stays_open_for_health_checks() -> None:
-    response = _gated_client(FRONTEND_KEY).get("/health")
+@pytest.mark.parametrize("path", ["/health", "/health/live"])
+def test_health_stays_open_for_health_checks(path: str) -> None:
+    response = _gated_client(FRONTEND_KEY).get(path)
 
     assert (response.status_code, response.json()) == (200, {"status": "ok"})
 

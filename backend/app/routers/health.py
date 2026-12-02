@@ -24,3 +24,11 @@ async def check_database(session: SessionDep) -> None:
 async def health() -> HealthResponse:
     """Liveness and database check: 200 when MariaDB answers, else 503. Never cached."""
     return HealthResponse(status="ok")
+
+
+@router.get("/health/live")
+async def live() -> HealthResponse:
+    """Liveness only: 200 once the API runs, without touching the database. For scheduled
+    uptime checks: a free serverless database must be left to sleep (Layerbase forbids
+    keep-alive pings), so only real requests and deploys wake it. Never cached."""
+    return HealthResponse(status="ok")

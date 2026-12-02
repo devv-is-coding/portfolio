@@ -14,6 +14,7 @@ import time
 import uuid
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
+from datetime import date
 from typing import Annotated, Self
 from urllib.parse import quote
 
@@ -109,6 +110,24 @@ class _FilePayload(BaseModel):
     height: int | None = None
 
 
+@dataclass(frozen=True)
+class AccountUsage:
+    """What the account used in a date range: bandwidth and processing in the range,
+    storage as it stands."""
+
+    bandwidth_bytes: int
+    storage_bytes: int
+    video_units: int
+    extension_units: int
+
+
+class _UsagePayload(BaseModel):
+    bandwidth_bytes: int = Field(alias="bandwidthBytes", ge=0)
+    storage_bytes: int = Field(alias="mediaLibraryStorageBytes", ge=0)
+    video_units: int = Field(alias="videoProcessingUnitsCount", ge=0)
+    extension_units: int = Field(alias="extensionUnitsCount", ge=0)
+
+
 # A file that is already gone counts as deleted.
 _MISSING = frozenset({httpx.codes.NOT_FOUND})
 # ImageKit answers 404 for a well-formed id it doesn't know and 400 for a string that
@@ -146,12 +165,31 @@ class ImageKitClient:
         """Delete the file. A file that is already gone counts as deleted."""
         await self._request("DELETE", f"/files/{quote(file_id, safe='')}")
 
+    async def get_usage(self, start: date, end: date) -> AccountUsage:
+        """The account's usage from `start` to `end` (ImageKit allows at most 90 days)."""
+        response = await self._request(
+            "GET",
+            "/accounts/usage",
+            params={"startDate": start.isoformat(), "endDate": end.isoformat()},
+        )
+        try:
+            payload = _UsagePayload.model_validate(response.json())
+        except (ValueError, ValidationError) as exc:
+            logger.warning("Unexpected ImageKit usage response")
+            raise ImageKitUnavailableError from exc
+        return AccountUsage(**payload.model_dump())
+
     async def _request(
-        self, method: str, path: str, *, expected_errors: frozenset[int] = _MISSING
+        self,
+        method: str,
+        path: str,
+        *,
+        params: dict[str, str] | None = None,
+        expected_errors: frozenset[int] = _MISSING,
     ) -> httpx.Response:
         """Any error status outside `expected_errors` means ImageKit failed (502)."""
         try:
-            response = await self._http.request(method, path)
+            response = await self._http.request(method, path, params=params)
         except httpx.HTTPError as exc:
             logger.warning("ImageKit %s %s failed: %s", method, path, type(exc).__name__)
             raise ImageKitUnavailableError from exc
