@@ -77,6 +77,7 @@ Run from `backend/`.
 | All checks (as CI) | `uv run ruff check . && uv run ruff format --check . && uv run mypy app tests alembic && uv run pytest` |
 | Pylance / Pyright | `uv run --with pyright pyright app tests alembic` |
 | Integration tests must run | `TESTS_REQUIRE_DATABASE=1 uv run pytest` (otherwise skipped without MariaDB) |
+| Coverage (as CI) | `uv run pytest --cov` (lines and branches of `app/`; fails below `fail_under` in `pyproject.toml`, 85%) |
 | New migration | `uv run alembic revision --autogenerate -m "add x to y"` (read it before applying) |
 | Apply / undo migrations | `uv run alembic upgrade head` / `uv run alembic downgrade -1` |
 | Models match migrations | `uv run alembic check` |

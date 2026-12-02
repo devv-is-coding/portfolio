@@ -12,6 +12,7 @@
     "check": "npm run check:conventions && npm run lint && npm run typecheck && npm run test",
     "check:budgets": "npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.js",
     "test": "node scripts/run-vitest.mjs run",
+    "test:coverage": "node scripts/run-vitest.mjs run --coverage",
     "api:types": "openapi-typescript http://127.0.0.1:8000/openapi.json --output lib/api/schema.ts"
   },
   "dependencies": {
@@ -27,18 +28,19 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "^16.4.5",
-    "openapi-typescript": "^7.13.0",
-    "tailwindcss": "^4",
-    "typescript": "^5",
-    "vitest": "^4.1.12",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",
-    "jsdom": "^29.1.1"
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^4.1.12",
+    "eslint": "^9",
+    "eslint-config-next": "^16.4.5",
+    "jsdom": "^29.1.1",
+    "openapi-typescript": "^7.13.0",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   }
 }
