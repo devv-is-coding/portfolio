@@ -213,8 +213,10 @@ function checkContent(rel, logical, ext, source) {
   }
 
   // 3. Interactive/client-only code in .tsx/.jsx needs "use client" (recommended: mark the files
-  //    that define interactive components, not whole trees).
-  if ((top === "app" || isComponentsPath(logical)) && (ext === ".tsx" || ext === ".jsx") && !isClient) {
+  //    that define interactive components, not whole trees). Not test files: Next.js never
+  //    bundles them, and component tests use event handlers and the DOM by design.
+  const isTest = /\.test\.[jt]sx$/.test(rel);
+  if ((top === "app" || isComponentsPath(logical)) && (ext === ".tsx" || ext === ".jsx") && !isClient && !isTest) {
     const clientOnly = [
       [/\buse(State|Effect|LayoutEffect|InsertionEffect|Ref|Reducer|Context|Transition|Optimistic|ActionState|ImperativeHandle|SyncExternalStore|EffectEvent)\s*[<(]/, "React client hooks"],
       [/\buse(Router|Pathname|SearchParams|Params|SelectedLayoutSegments?)\s*\(/, "next/navigation client hooks"],
