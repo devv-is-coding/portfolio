@@ -21,7 +21,10 @@ A merged pull request deploys itself:
 
 Migrations run before the new code goes live, and the old code keeps serving for the minute in between. So a migration must work with both versions: add columns and tables in one release, and drop what the old code still reads only in a later release.
 
-Setup (once): in FastAPI Cloud, disconnect the GitHub integration (otherwise every push deploys twice, and the code can go live before its migration). In the repository's Settings → Secrets and variables → Actions, add `FASTAPI_CLOUD_TOKEN` and `FASTAPI_CLOUD_APP_ID` (`fastapi cloud setup-ci --secrets-only` from `backend/` creates and sets both), plus `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` from `backend/.env.production`.
+Setup (once):
+
+- In FastAPI Cloud, disconnect the GitHub integration (otherwise every push deploys twice, and the code can go live before its migration) and clear the app's **App directory** setting: the workflow uploads `backend/` itself, so a leftover `backend` makes FastAPI Cloud look for `backend/backend`.
+- In the repository's Settings → Secrets and variables → Actions → **Secrets** (repository secrets, not variables), add `FASTAPI_CLOUD_TOKEN`, `FASTAPI_CLOUD_APP_ID`, and `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` from `backend/.env.production`. Make the token from `backend/` with `fastapi cloud tokens create --app-id <app id> --name "GitHub Actions deploy" --output-file <file>` (it lasts a year), and the app id comes from `fastapi cloud apps list`. Without `FASTAPI_CLOUD_APP_ID`, `fastapi deploy` reports "The specified token is not valid".
 
 ## Rolling back
 
@@ -48,6 +51,8 @@ First decide what broke. Rolling back the website is instant and touches no data
 | Function calls, transfer | Vercel → Usage | The website's share of the Hobby limits. Going over pauses the feature for 30 days |
 | Replica-hours, outbound, builds | FastAPI Cloud → Usage | The API's share of the Hobby limits |
 | Database storage, sleep | Layerbase dashboard | Whether it still sleeps (it must, for at least 25% of any 7 days) |
+
+Vercel's Bot Protection answers every request that isn't from a browser with a challenge (429), Sentry's checker included, so the website monitor needs a Vercel Firewall custom rule: Request Path equals `/api/live` → Bypass (published). Bot Protection stays on for everything else. The monitor emails through the Sentry alert connected to it ("Email when the website is down"); a monitor without a connected alert creates issues but sends nothing.
 
 `usage.yml` also needs the secrets `IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_PRIVATE_KEY` and `IMAGEKIT_URL_ENDPOINT`. GitHub turns off scheduled workflows in a public repository after 60 days without a commit; re-enable them under Actions if that happens.
 
