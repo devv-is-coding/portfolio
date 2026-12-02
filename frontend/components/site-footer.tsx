@@ -39,7 +39,15 @@ export function SiteFooter() {
           <HiddenOn path="/contact">{close}</HiddenOn>
         </Suspense>
         <div className="flex flex-col gap-6 pt-8 md:flex-row md:items-start md:justify-between">
-          <p className="font-semibold">© {SITE.name} · Built with Next.js and FastAPI</p>
+          <div className="flex flex-col gap-2">
+            <p className="font-semibold">© {SITE.name} · Built with Next.js and FastAPI</p>
+            <Link
+              href="/privacy"
+              className="inline-flex w-fit items-center font-semibold underline-offset-4 hover:underline pointer-coarse:min-h-11"
+            >
+              Privacy policy
+            </Link>
+          </div>
           {/* From the profile; nothing when the API has none or fails (the footer still shows). */}
           <SectionErrorBoundary fallback={null}>
             <Suspense fallback={null}>

@@ -17,17 +17,17 @@ def _tasks_loaded() -> None:
 
 def test_every_task_module_is_included() -> None:
     assert celery_app.conf.include == [
-        "app.tasks.auth",
         "app.tasks.contact",
         "app.tasks.media",
+        "app.tasks.privacy",
         "app.tasks.system",
     ]
 
 
-def test_refresh_tokens_are_cleaned_up_daily() -> None:
-    entry = celery_app.conf.beat_schedule["cleanup-refresh-tokens"]
+def test_expired_data_is_purged_daily() -> None:
+    entry = celery_app.conf.beat_schedule["purge-expired-data"]
 
-    assert entry["task"] == "auth.cleanup_refresh_tokens"
+    assert entry["task"] == "privacy.purge_expired"
     assert entry["task"] in celery_app.tasks
     assert entry["schedule"] == crontab(hour=3, minute=0)
 

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import ColumnElement, select
+from sqlalchemy import ColumnElement, delete, select
 
 from app.core.pagination import PageParams, Sort
 from app.models import AuditLog
@@ -40,3 +40,7 @@ class AuditLogRepository(BaseRepository[AuditLog]):
             conditions.append(AuditLog.created_at < until)
         statement = apply_sort(select(AuditLog).where(*conditions), sort, SORT_COLUMNS, AuditLog.id)
         return await self.paginate(statement, page)
+
+    async def delete_created_before(self, cutoff: datetime) -> int:
+        """Delete the entries written before `cutoff`; returns how many."""
+        return await self.execute_bulk(delete(AuditLog).where(AuditLog.created_at < cutoff))

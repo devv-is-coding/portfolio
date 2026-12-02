@@ -85,6 +85,7 @@ Run from `backend/`.
 | Test data | `uv run python -m app.commands.seed` (add) / `--clear` (remove) |
 | Load test | `uv run python -m app.commands.load_test [--base-url URL] [--requests 500] [--concurrency 100]` |
 | Free-plan usage | `uv run python -m app.commands.usage` (database size and ImageKit usage against the free limits; exit 1 at 80%) |
+| Purge expired personal data | `uv run python -m app.commands.purge` (the retention purge, now) |
 | Dependency audit | `uv export --frozen --no-emit-project --format requirements-txt > req.txt && uvx pip-audit -r req.txt --disable-pip` |
 
 Notes:
@@ -207,7 +208,7 @@ A request goes **router → service → repository → model**. Services raise t
 | --- | --- | --- |
 | `media.delete_file` | after `DELETE /admin/media/{id}` | Deletes the file in ImageKit (retries with backoff). |
 | `contact.notify_admin` | after a contact message, when SMTP is set | Emails `CONTACT_NOTIFY_EMAIL` (retries with backoff). |
-| `auth.cleanup_refresh_tokens` | daily at 03:00 UTC (beat) | Deletes refresh tokens that expired over 7 days ago. |
+| `privacy.purge_expired` | daily at 03:00 UTC (beat) | Deletes personal data past its retention (`app/services/retention.py`): contact messages after 12 months, their IP addresses after 30 days, audit entries after a year, refresh tokens 7 days after they expire. Without a worker (FastAPI Cloud), `.github/workflows/purge.yml` runs `python -m app.commands.purge` weekly instead. |
 | `system.ping` | on demand | Worker check: returns `pong`. |
 
 Beat runs inside the worker (`--beat`), which is right for one worker. Exactly one beat

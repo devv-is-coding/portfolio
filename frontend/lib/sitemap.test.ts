@@ -39,6 +39,7 @@ const STATIC_URLS = [
   "https://bendanodevinp.online/about",
   "https://bendanodevinp.online/blog",
   "https://bendanodevinp.online/contact",
+  "https://bendanodevinp.online/privacy",
 ];
 
 describe("sitemapEntries", () => {
@@ -64,7 +65,7 @@ describe("sitemapEntries", () => {
 
     const urls = (await sitemapEntries()).map((entry) => entry.url);
 
-    expect(urls).toHaveLength(5 + 250 + 3);
+    expect(urls).toHaveLength(STATIC_URLS.length + 250 + 3);
     expect(urls).toContain("https://bendanodevinp.online/projects/project-1");
     expect(urls).toContain("https://bendanodevinp.online/projects/project-250");
     expect(urls.slice(-3)).toEqual([

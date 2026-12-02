@@ -35,3 +35,7 @@ CI (`.github/workflows/ci.yml`) runs the frontend checks, the backend checks, a 
 [`docs/operations.md`](docs/operations.md): how the live site deploys (GitHub Actions for the API, Vercel for the site), rolls back, and is watched (Sentry errors, logs and uptime, free-plan usage), within the free plans.
 
 [`docs/disaster-recovery.md`](docs/disaster-recovery.md): encrypted database backups outside Layerbase (`deploy/database/`), restoring them, and the recovery targets.
+
+[`docs/privacy.md`](docs/privacy.md): what personal data the site holds, who processes it, how long it is kept (enforced by a daily/weekly purge), and the Philippine Data Privacy Act; the public policy is `/privacy`.
+
+[`docs/incident-response.md`](docs/incident-response.md): what to do when someone gets in, a secret leaks or personal data is exposed, including notifying the National Privacy Commission within 72 hours.

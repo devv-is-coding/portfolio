@@ -32,7 +32,7 @@ celery_app = Celery(
     "portfolio",
     broker=settings.redis_url,
     backend=settings.redis_url,
-    include=["app.tasks.auth", "app.tasks.contact", "app.tasks.media", "app.tasks.system"],
+    include=["app.tasks.contact", "app.tasks.media", "app.tasks.privacy", "app.tasks.system"],
 )
 
 celery_app.conf.update(
@@ -50,8 +50,8 @@ celery_app.conf.update(
     broker_use_ssl=redis_ssl_options(settings.redis_url),
     redis_backend_use_ssl=redis_ssl_options(settings.redis_url),
     beat_schedule={
-        "cleanup-refresh-tokens": {
-            "task": "auth.cleanup_refresh_tokens",
+        "purge-expired-data": {
+            "task": "privacy.purge_expired",
             "schedule": crontab(hour=3, minute=0),  # daily, 03:00 UTC
         },
     },

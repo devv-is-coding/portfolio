@@ -1,7 +1,17 @@
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from sqlalchemy import ColumnElement, Select, func, inspect, or_, select
+from sqlalchemy import (
+    ColumnElement,
+    CursorResult,
+    Delete,
+    Select,
+    Update,
+    func,
+    inspect,
+    or_,
+    select,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import QueryableAttribute
 
@@ -44,6 +54,13 @@ class BaseRepository[ModelT: Base]:
     async def flush(self) -> None:
         """Send pending changes, so generated ids and constraint errors appear now."""
         await self.session.flush()
+
+    async def execute_bulk(self, statement: Delete | Update) -> int:
+        """Run a bulk DELETE or UPDATE; returns how many rows it touched."""
+        result = await self.session.execute(statement)
+        if not isinstance(result, CursorResult):  # DELETE and UPDATE always return one
+            raise TypeError(f"unexpected result type {type(result).__name__}")
+        return result.rowcount
 
     async def paginate(
         self, statement: Select[ModelT], params: PageParams
