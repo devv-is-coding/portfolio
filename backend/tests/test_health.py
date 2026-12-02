@@ -62,3 +62,24 @@ def test_failing_health_checks_are_logged(
     [access] = [r for r in caplog.records if r.name == "app.access"]
     assert access.levelno == logging.INFO
     assert access.getMessage().startswith("GET /health 503 ")
+
+
+def test_liveness_answers_without_touching_the_database(client: TestClient) -> None:
+    # The database is unreachable, and the check never asks it.
+    app.dependency_overrides.pop(check_database)
+    app.dependency_overrides[get_session] = _unreachable_session
+
+    response = client.get("/health/live")
+
+    assert (response.status_code, response.json()) == (200, {"status": "ok"})
+    assert response.headers["Cache-Control"] == "no-store"
+
+
+def test_passing_liveness_checks_stay_out_of_the_info_log(
+    client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.INFO, logger="app.access")
+
+    client.get("/health/live")
+
+    assert [r for r in caplog.records if r.name == "app.access"] == []

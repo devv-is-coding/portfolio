@@ -25,7 +25,7 @@ REQUEST_ID_HEADER = "X-Request-ID"
 _VALID_REQUEST_ID = re.compile(r"[A-Za-z0-9._-]{1,64}")
 TEXT_FORMAT = "%(asctime)s %(levelname)s [%(request_id)s] %(name)s: %(message)s"
 # Successful requests to these paths are logged at DEBUG instead of INFO.
-_QUIET_PATHS = frozenset({"/health"})
+_QUIET_PATHS = frozenset({"/health", "/health/live"})
 # Structured fields the access log adds with `extra=`; JSON output includes them.
 _ACCESS_FIELDS = ("method", "path", "status", "duration_ms", "user_id")
 

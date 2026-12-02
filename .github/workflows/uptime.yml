@@ -1,0 +1,28 @@
+name: Uptime
+
+# Once a day: is the API still served? Asks /health/live only, which never touches the
+# database: Layerbase's free plan forbids keep-alive pings, and FastAPI Cloud's free plan has
+# 180 replica-hours a month, so the API is checked daily, not every few minutes. The site
+# itself is watched every 5 minutes by a Sentry uptime monitor on /api/live (no API call).
+# A failed run emails the repository owner (GitHub's notification for failed scheduled
+# runs). GitHub turns schedules off after 60 days without a commit: re-enable it then.
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # 06:17 UTC daily (off the hour: scheduled runs bunch up at :00)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API answers
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Retries cover a cold start (the API scales to zero when idle).
+      - name: GET /health/live
+        run: |
+          curl -fsS --retry 5 --retry-delay 15 --retry-all-errors --max-time 30 \
+            https://portfolio-backend-d84362e9.fastapicloud.dev/health/live
