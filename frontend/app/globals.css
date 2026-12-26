@@ -31,12 +31,12 @@
   --radius-card: 20px;
 
   /* Headline sizes for the bold narrow cut (`font-display`): set tight, as a poster. */
-  /* The hero headline: 21% of its column's width, so its longest line ("solutions.") fills it,
-     and capped by the screen's height so four lines fit one screen. The column's width comes
-     from the screen width and the page's padding and gap (the wider screens' values are in
-     the base layer below) instead of a container query, which cost an extra layout pass. */
-  --text-display: min(calc((100vw - 2.5rem) * 0.21), 11svh);
-  --text-display--line-height: 0.88;
+  /* The hero headline: two lines, the longer one ("creating solutions.") a little narrower than
+     its column, and capped by the screen's height. The column's width comes from the screen
+     width and the page's padding and gap (the wider screens' values are in the base layer
+     below) instead of a container query, which cost an extra layout pass. */
+  --text-display: min(calc((100vw - 2.5rem) * 0.15), 13svh);
+  --text-display--line-height: 0.92;
   --text-display--letter-spacing: -0.035em;
   /* A home section's poster headline ("Selected work", "Skills"). */
   --text-poster: clamp(3rem, 7.2vw, 6.75rem);
@@ -77,19 +77,19 @@
      the 80rem container. */
   @media (width >= 40rem) {
     :root {
-      --text-display: min(calc((100vw - 4rem) * 0.21), 11svh);
+      --text-display: min(calc((100vw - 4rem) * 0.15), 13svh);
     }
   }
 
   @media (width >= 48rem) {
     :root {
-      --text-display: min(calc((min(100vw, 80rem) - 6.5rem) * 0.105), 11svh);
+      --text-display: min(calc((min(100vw, 80rem) - 6.5rem) * 0.075), 13svh);
     }
   }
 
   @media (width >= 64rem) {
     :root {
-      --text-display: min(calc((min(100vw, 80rem) - 7.5rem) * 0.105), 11svh);
+      --text-display: min(calc((min(100vw, 80rem) - 7.5rem) * 0.075), 13svh);
     }
   }
 
@@ -313,9 +313,10 @@ html[data-intro="leaving"] .intro-content {
  * is complete about when the panel lands (0.9 s).
  */
 .hero-mask {
+  /* Room for the letters' tails (the "g" hangs below its tight line), taken back outside. */
   overflow: hidden;
-  padding-block: 0.06em;
-  margin-block: -0.06em;
+  padding-block: 0.06em 0.18em;
+  margin-block: -0.06em -0.18em;
 }
 
 .hero-line {
