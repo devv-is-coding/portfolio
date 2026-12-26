@@ -13,12 +13,19 @@ from app.models.base import (
     IdMixin,
     TimestampMixin,
     UnsignedBigInt,
+    code_column,
     status_column,
 )
-from app.models.enums import PUBLICATION_STATUS_CODES, PublicationStatus
+from app.models.enums import (
+    PROJECT_TYPE_CODES,
+    PUBLICATION_STATUS_CODES,
+    ProjectType,
+    PublicationStatus,
+)
 
 if TYPE_CHECKING:
     from app.models.media import Media
+    from app.models.project_folder import ProjectFolder
     from app.models.project_image import ProjectImage
     from app.models.skill import Skill
 
@@ -53,6 +60,9 @@ class Project(IdMixin, TimestampMixin, Base):
     status: Mapped[PublicationStatus] = status_column(
         PUBLICATION_STATUS_CODES, default=PublicationStatus.DRAFT
     )
+    project_type: Mapped[ProjectType] = code_column(
+        "project_type", PROJECT_TYPE_CODES, default=ProjectType.WORK
+    )
     is_featured: Mapped[bool] = mapped_column(default=False, server_default=false())
     display_order: Mapped[int] = mapped_column(default=0, server_default=text("0"))
     published_at: Mapped[datetime | None] = mapped_column(DateTime)
@@ -73,6 +83,14 @@ class Project(IdMixin, TimestampMixin, Base):
         passive_deletes=True,
         # Stable order for images with the same display_order.
         order_by="(ProjectImage.display_order, ProjectImage.id)",
+    )
+    folders: Mapped[list[ProjectFolder]] = relationship(
+        back_populates="project",
+        lazy="raise",
+        # The database deletes them, loaded or not: the ORM doesn't know a folder's parent
+        # and could delete it before the folders inside it.
+        passive_deletes="all",
+        order_by="(ProjectFolder.display_order, ProjectFolder.id)",
     )
     skills: Mapped[list[Skill]] = relationship(
         secondary="project_skills",

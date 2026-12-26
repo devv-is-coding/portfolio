@@ -4,7 +4,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.slugs import Slug
-from app.models.enums import PublicationStatus
+from app.models.enums import ProjectType, PublicationStatus
 from app.schemas.fields import (
     BlankToNone,
     DisplayOrder,
@@ -28,6 +28,8 @@ EndedOn = Annotated[date | None, Field(description="When it ended; left out or n
 Role = Annotated[str | None, Field(max_length=200, examples=["Full-stack developer"]), BlankToNone]
 Problem = Annotated[str | None, Field(max_length=500), BlankToNone]
 Outcome = Annotated[str | None, Field(max_length=500), BlankToNone]
+FolderName = Annotated[RequiredText, Field(max_length=100)]
+FolderId = Annotated[int | None, Field(ge=1)]
 
 
 class ProjectCreate(BaseModel):
@@ -42,6 +44,7 @@ class ProjectCreate(BaseModel):
                     "live_url": "https://shop.example.com",
                     "repository_url": "https://github.com/ada/shop",
                     "status": "published",
+                    "project_type": "work",
                     "is_featured": True,
                     "display_order": 1,
                     "started_on": "2025-03-01",
@@ -62,6 +65,9 @@ class ProjectCreate(BaseModel):
     live_url: WebUrl | None = None
     repository_url: WebUrl | None = None
     status: PublicationStatus = PublicationStatus.DRAFT
+    project_type: ProjectType = Field(
+        default=ProjectType.WORK, description="The tab it is under on the projects page."
+    )
     is_featured: bool = False
     display_order: DisplayOrder = 0
     published_at: UtcDateTime | None = Field(
@@ -87,6 +93,7 @@ class ProjectUpdate(BaseModel):
     live_url: WebUrl | None = None
     repository_url: WebUrl | None = None
     status: Annotated[PublicationStatus | None, NotNull] = None
+    project_type: Annotated[ProjectType | None, NotNull] = None
     is_featured: Annotated[bool | None, NotNull] = None
     display_order: Annotated[DisplayOrder | None, NotNull] = None
     published_at: UtcDateTime | None = None
@@ -97,6 +104,28 @@ class ProjectUpdate(BaseModel):
     outcome: Outcome = None
 
 
+class ProjectFolderCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: FolderName
+    cover_media_id: MediaId = Field(description="An image; every folder needs a cover.")
+    parent_id: FolderId = Field(
+        default=None, description="The folder it goes in; left out or null: the gallery itself."
+    )
+    display_order: DisplayOrder = 0
+
+
+class ProjectFolderUpdate(BaseModel):
+    """Only the fields sent change; `parent_id: null` moves it to the gallery itself."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: Annotated[FolderName | None, NotNull] = None
+    cover_media_id: Annotated[MediaId | None, NotNull] = None
+    parent_id: FolderId = None
+    display_order: Annotated[DisplayOrder | None, NotNull] = None
+
+
 class ProjectImageCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -104,12 +133,18 @@ class ProjectImageCreate(BaseModel):
     alt_text: Annotated[str | None, Field(max_length=255), BlankToNone] = Field(
         default=None, description="Overrides the media's own alt text."
     )
+    folder_id: FolderId = Field(
+        default=None, description="The folder it goes in; left out or null: the gallery itself."
+    )
     display_order: DisplayOrder = 0
 
 
 class ProjectImageUpdate(BaseModel):
+    """Only the fields sent change; `folder_id: null` moves it to the gallery itself."""
+
     model_config = ConfigDict(extra="forbid")
 
+    folder_id: FolderId = None
     alt_text: Annotated[str | None, Field(max_length=255), BlankToNone] = None
     display_order: Annotated[DisplayOrder | None, NotNull] = None
 
@@ -130,8 +165,20 @@ class SkillSummary(BaseModel):
     slug: str
 
 
+class ProjectFolderRead(BaseModel):
+    """A gallery folder; the tree is a flat list, linked by `parent_id`."""
+
+    id: int
+    parent_id: int | None = Field(description="The folder it is in; null: the gallery itself.")
+    name: str
+    cover_media_id: int
+    cover: PublicMedia
+    display_order: int
+
+
 class ProjectImageRead(BaseModel):
     id: int
+    folder_id: int | None = Field(description="The folder it is in; null: the gallery itself.")
     media_id: int
     image: PublicMedia = Field(description="`alt_text` is the override, else the media's.")
     display_order: int
@@ -147,6 +194,7 @@ class ProjectSummary(BaseModel):
     thumbnail: PublicMedia | None
     live_url: str | None
     repository_url: str | None
+    project_type: ProjectType
     is_featured: bool
     display_order: int
     published_at: datetime | None
@@ -160,7 +208,8 @@ class ProjectDetail(ProjectSummary):
     role: str | None
     problem: str | None
     outcome: str | None
-    images: list[ProjectImageRead]
+    folders: list[ProjectFolderRead] = Field(description="Every gallery folder, at any depth.")
+    images: list[ProjectImageRead] = Field(description="Every gallery image, in any folder.")
     updated_at: datetime
 
 

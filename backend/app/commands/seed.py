@@ -34,14 +34,16 @@ from app.models import (
     Experience,
     Media,
     Project,
+    ProjectFolder,
     ProjectImage,
     SiteSetting,
     Skill,
 )
-from app.models.enums import ContactMessageStatus, PublicationStatus
+from app.models.enums import ContactMessageStatus, ProjectType, PublicationStatus
 
 PROJECTS = 100
 IMAGES_PER_PROJECT = 3
+FOLDER_PATH = ("Tenant", "Staff")
 SKILLS = 30
 SKILLS_PER_PROJECT = 4
 POSTS = 100
@@ -94,9 +96,26 @@ async def _already_seeded(session: AsyncSession) -> bool:
     return bool(count)
 
 
+async def _seed_folders(session: AsyncSession, project: Project, n: int) -> None:
+    """Folders inside each other in the project's gallery, with an image in each."""
+    parent_id: int | None = None
+    for name in FOLDER_PATH:
+        slug = f"folder-{n}-{name.lower()}"
+        folder = ProjectFolder(
+            project_id=project.id, parent_id=parent_id, name=name, cover=_media(f"cover-{slug}")
+        )
+        session.add(folder)
+        await session.flush()
+        parent_id = folder.id
+        session.add(
+            ProjectImage(project_id=project.id, folder_id=folder.id, media=_media(f"shot-{slug}"))
+        )
+
+
 async def seed(session: AsyncSession, rng: random.Random) -> None:
     now = utc_now()
 
+    projects: list[Project] = []
     skills = [
         Skill(
             name=f"Seed skill {n}",
@@ -119,6 +138,13 @@ async def seed(session: AsyncSession, rng: random.Random) -> None:
             thumbnail=_media(f"thumb-{n}"),
             live_url=f"https://example.com/seed/{n}",
             status=status,
+            # Mostly work, as many hobby as personal projects.
+            project_type=(
+                ProjectType.WORK,
+                ProjectType.PERSONAL,
+                ProjectType.WORK,
+                ProjectType.HOBBY,
+            )[n % 4],
             is_featured=n % 10 == 0,
             display_order=n,
             published_at=now - timedelta(days=n) if status is PublicationStatus.PUBLISHED else None,
@@ -129,6 +155,10 @@ async def seed(session: AsyncSession, rng: random.Random) -> None:
         ]
         project.skills = rng.sample(skills, SKILLS_PER_PROJECT)
         session.add(project)
+        projects.append(project)
+    await session.flush()  # the projects' ids
+    for n, project in enumerate(projects):
+        await _seed_folders(session, project, n)
 
     categories = [
         BlogCategory(name=f"Seed category {n}", slug=f"seed-category-{n}")

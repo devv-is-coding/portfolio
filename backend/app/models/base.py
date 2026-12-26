@@ -54,11 +54,11 @@ class StatusCode[EnumT: StrEnum](TypeDecorator[EnumT]):
         return None if value is None else self._to_member[value]
 
 
-def status_column[EnumT: StrEnum](
-    codes: Mapping[EnumT, int], *, default: EnumT
+def code_column[EnumT: StrEnum](
+    name: str, codes: Mapping[EnumT, int], *, default: EnumT
 ) -> MappedColumn[EnumT]:
-    """A `status` column: TINYINT UNSIGNED with CHECK `ck_<table>_status`, not a native
-    ENUM or a string.
+    """The enum column `name` (the attribute it is assigned to): TINYINT UNSIGNED with
+    CHECK `ck_<table>_<name>`, not a native ENUM or a string.
 
     `codes` fixes each member's number once and for all: never renumber a member, since
     stored rows keep their numbers. Adding a member needs a hand-written migration that
@@ -67,10 +67,17 @@ def status_column[EnumT: StrEnum](
     allowed = ", ".join(str(code) for code in sorted(codes.values()))
     return mapped_column(
         StatusCode(codes),
-        CheckConstraint(f"status IN ({allowed})", name="status"),
+        CheckConstraint(f"{name} IN ({allowed})", name=name),
         default=default,
         server_default=text(str(codes[default])),
     )
+
+
+def status_column[EnumT: StrEnum](
+    codes: Mapping[EnumT, int], *, default: EnumT
+) -> MappedColumn[EnumT]:
+    """A `status` column (see `code_column`)."""
+    return code_column("status", codes, default=default)
 
 
 class Base(DeclarativeBase):

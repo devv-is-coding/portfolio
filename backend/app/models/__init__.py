@@ -18,6 +18,7 @@ from app.models.idempotency_key import IdempotencyKey
 from app.models.media import Media
 from app.models.profile import Profile
 from app.models.project import Project
+from app.models.project_folder import ProjectFolder
 from app.models.project_image import ProjectImage
 from app.models.project_skill import ProjectSkill
 from app.models.refresh_token import RefreshToken
@@ -41,6 +42,7 @@ __all__ = [
     "Media",
     "Profile",
     "Project",
+    "ProjectFolder",
     "ProjectImage",
     "ProjectSkill",
     "RefreshToken",

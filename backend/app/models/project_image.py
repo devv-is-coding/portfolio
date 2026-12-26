@@ -20,6 +20,10 @@ class ProjectImage(IdMixin, TimestampMixin, Base):
     project_id: Mapped[int] = mapped_column(
         UnsignedBigInt, ForeignKey("projects.id", ondelete="CASCADE")
     )
+    # The folder it is in; null: directly in the gallery (the root).
+    folder_id: Mapped[int | None] = mapped_column(
+        UnsignedBigInt, ForeignKey("project_folders.id", ondelete="CASCADE")
+    )
     # Deleting the media file removes it from every gallery.
     media_id: Mapped[int] = mapped_column(
         UnsignedBigInt, ForeignKey("media.id", ondelete="CASCADE")

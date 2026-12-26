@@ -8,7 +8,11 @@ from sqlalchemy import Table
 
 from app.models import Base
 from app.models.base import TABLE_OPTIONS, StatusCode
-from app.models.enums import CONTACT_MESSAGE_STATUS_CODES, PUBLICATION_STATUS_CODES
+from app.models.enums import (
+    CONTACT_MESSAGE_STATUS_CODES,
+    PROJECT_TYPE_CODES,
+    PUBLICATION_STATUS_CODES,
+)
 
 TABLES = sorted(Base.metadata.tables.values(), key=lambda table: table.name)
 
@@ -27,6 +31,7 @@ def test_every_table_is_registered() -> None:
         "social_links",
         "skills",
         "projects",
+        "project_folders",
         "project_images",
         "project_skills",
         "experiences",
@@ -99,6 +104,7 @@ def test_status_is_a_tinyint_code_for_every_member(table: Table) -> None:
     ("codes", "expected"),
     [
         (PUBLICATION_STATUS_CODES, {"draft": 0, "published": 1, "archived": 2}),
+        (PROJECT_TYPE_CODES, {"work": 0, "personal": 1, "hobby": 2}),
         (CONTACT_MESSAGE_STATUS_CODES, {"unread": 0, "read": 1, "replied": 2, "archived": 3}),
     ],
 )

@@ -11,6 +11,7 @@ from app.models import Media
 from app.models.enums import MediaKind
 from app.models.media import media_kind
 from app.repositories.media import MediaRepository
+from app.repositories.project_folders import ProjectFolderRepository
 from app.schemas.errors import ErrorDetail
 from app.schemas.media import MediaCreate, MediaRead, MediaUpdate, PublicMedia
 from app.services import audit
@@ -178,10 +179,17 @@ async def update(
 async def delete(
     session: AsyncSession, context: AuditContext, media_id: int, delete_file: FileDeleter
 ) -> None:
-    """Delete the row (references are cleared or removed by the database rules), then
-    queue the deletion in ImageKit, only once the row is really gone."""
+    """Delete the row (references are cleared or removed by the database rules; a gallery
+    folder's cover is refused with a 409), then queue the deletion in ImageKit, only once
+    the row is really gone."""
     media_repo = MediaRepository(session)
     media = await _get(session, media_id)
+    folder = await ProjectFolderRepository(session).get_by_cover(media_id)
+    if folder is not None:  # a folder must have a cover, so its file can't just disappear
+        raise ConflictError(
+            f'This is the cover of the folder "{folder.name}" in "{folder.project.title}": '
+            "give the folder another cover first"
+        )
     file_id, file_path = media.file_id, media.file_path
     await media_repo.delete(media)
     audit.record(

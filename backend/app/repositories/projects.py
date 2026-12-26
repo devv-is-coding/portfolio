@@ -3,8 +3,8 @@ from sqlalchemy.orm import joinedload, selectinload
 from sqlalchemy.sql.base import ExecutableOption
 
 from app.core.pagination import PageParams, Sort
-from app.models import Project, ProjectImage, Skill
-from app.models.enums import PublicationStatus
+from app.models import Project, ProjectFolder, ProjectImage, Skill
+from app.models.enums import ProjectType, PublicationStatus
 from app.repositories.base import BaseRepository, SortColumns, apply_sort, search_filter
 
 SORT_COLUMNS: SortColumns = {
@@ -22,6 +22,7 @@ def _summary_options() -> list[ExecutableOption]:
 def _detail_options() -> list[ExecutableOption]:
     return [
         *_summary_options(),
+        selectinload(Project.folders).joinedload(ProjectFolder.cover),
         selectinload(Project.images).joinedload(ProjectImage.media),
     ]
 
@@ -49,6 +50,7 @@ class ProjectRepository(BaseRepository[Project]):
         *,
         published_only: bool,
         status: PublicationStatus | None = None,
+        project_type: ProjectType | None,
         featured: bool | None = None,
         skill_slug: str | None = None,
         q: str | None,
@@ -60,6 +62,8 @@ class ProjectRepository(BaseRepository[Project]):
             conditions.append(Project.status == PublicationStatus.PUBLISHED)
         elif status is not None:
             conditions.append(Project.status == status)
+        if project_type is not None:
+            conditions.append(Project.project_type == project_type)
         if featured is not None:
             conditions.append(Project.is_featured.is_(featured))
         if skill_slug is not None:
