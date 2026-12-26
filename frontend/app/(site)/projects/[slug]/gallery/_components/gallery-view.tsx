@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Collage } from "@/components/collage";
 import { FolderCard } from "@/components/folder-card";
 import { GalleryTrail } from "@/components/gallery-trail";
 import { JsonLd } from "@/components/json-ld";
@@ -93,24 +94,7 @@ export async function GalleryView({ slug, folderId }: { slug: string; folderId: 
           ))}
         </section>
       )}
-      {images.length > 0 && (
-        <section aria-label="Pictures" className="grid gap-6 md:grid-cols-2">
-          {images.map(({ id, image }, index) => (
-            // No scroll entrance: whoever opens a folder wants its pictures at once.
-            <div key={id} className="h-fit overflow-hidden rounded-card border border-line">
-              <MediaImage
-                src={image.url}
-                alt={image.alt_text ?? ""}
-                width={image.width}
-                height={image.height}
-                sizes="(min-width: 768px) 600px, 100vw"
-                loading={folders.length === 0 && index < 2 ? "eager" : "lazy"}
-                className="block h-auto w-full"
-              />
-            </div>
-          ))}
-        </section>
-      )}
+      {images.length > 0 && <Collage images={images} first={folders.length === 0} />}
       {folders.length === 0 && images.length === 0 && (
         <EmptyState title="Nothing in here yet">The pictures are on their way.</EmptyState>
       )}
