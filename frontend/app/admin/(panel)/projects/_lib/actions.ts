@@ -8,8 +8,9 @@ import { CACHE_TAGS } from "@/lib/api/cache-tags";
 import { ApiError } from "@/lib/api/errors";
 import type { components } from "@/lib/api/schema";
 import { asAdmin } from "@/lib/auth/session";
-import { IMAGE_EDIT_FIELDS, PROJECT_FIELDS } from "./fields";
+import { adminGalleryHref } from "@/lib/gallery";
 import { idempotencyHeader } from "@/lib/idempotency";
+import { folderFields, imageFields, NEW_FOLDER_FIELDS, PROJECT_FIELDS } from "./fields";
 
 type Schemas = components["schemas"];
 const TAGS = [CACHE_TAGS.projects];
@@ -57,13 +58,69 @@ export async function saveProjectSkills(id: number, _state: FormState, formData:
 
 const pictures = (count: number) => (count === 1 ? "1 picture" : `${count} pictures`);
 
+/** An id chosen in a select, which sends text; nothing chosen is null (the gallery itself). */
+function chosenId(value: unknown): number | null {
+  return value === null ? null : Number(value);
+}
+
+/** Adds a folder to the gallery (`parentId` null) or inside another one, and opens it. */
+export async function addFolder(
+  projectId: number,
+  parentId: number | null,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const body = { ...parseFields(NEW_FOLDER_FIELDS, formData), parent_id: parentId };
+  return adminWrite({
+    call: (api) =>
+      api.POST("/admin/projects/{project_id}/folders", {
+        params: { path: { project_id: projectId }, header: idempotencyHeader(formData) },
+        body: body as Schemas["ProjectFolderCreate"],
+      }),
+    tags: TAGS,
+    redirectTo: (folder) => adminGalleryHref(projectId, folder.id),
+  });
+}
+
+export async function saveFolder(
+  projectId: number,
+  folderId: number,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const body = parseFields(folderFields(), formData);
+  body.parent_id = chosenId(body.parent_id);
+  return adminWrite({
+    call: (api) =>
+      api.PATCH("/admin/projects/{project_id}/folders/{folder_id}", {
+        params: { path: { project_id: projectId, folder_id: folderId } },
+        body: body as Schemas["ProjectFolderUpdate"],
+      }),
+    tags: TAGS,
+  });
+}
+
+/** Deletes the folder with everything inside it and opens the folder it was in. */
+export async function deleteFolder(projectId: number, folderId: number, parentId: number | null): Promise<void> {
+  await adminDelete({
+    call: (api) =>
+      api.DELETE("/admin/projects/{project_id}/folders/{folder_id}", {
+        params: { path: { project_id: projectId, folder_id: folderId } },
+      }),
+    tags: TAGS,
+    redirectTo: adminGalleryHref(projectId, parentId),
+  });
+}
+
 /**
- * Adds the ticked pictures (`ids`) to the end of the gallery, in the order shown: one API call
+ * Adds the ticked pictures (`ids`) to the end of a folder (null: the gallery itself), in the
+ * order shown: one API call
  * each, one after the other, so their display order follows `firstOrder`. Pictures the API
  * refuses are reported; the others are still added.
  */
 export async function addProjectImages(
   id: number,
+  folderId: number | null,
   firstOrder: number,
   _state: FormState,
   formData: FormData,
@@ -78,7 +135,7 @@ export async function addProjectImages(
       await asAdmin((api) =>
         api.POST("/admin/projects/{project_id}/images", {
           params: { path: { project_id: id }, header: idempotencyHeader(formData, mediaId) },
-          body: { media_id: mediaId, display_order: firstOrder + index },
+          body: { media_id: mediaId, folder_id: folderId, display_order: firstOrder + index },
         }),
       );
     } catch (error) {
@@ -96,7 +153,7 @@ export async function addProjectImages(
     refresh();
   }
   if (errors.length === 0) {
-    return { status: "saved", message: `${pictures(added)} added to the gallery.` };
+    return { status: "saved", message: `${pictures(added)} added.` };
   }
   const reasons = [...new Set(errors)].join(" ");
   return {
@@ -112,7 +169,8 @@ export async function saveProjectImage(
   _state: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const body = parseFields(IMAGE_EDIT_FIELDS, formData);
+  const body = parseFields(imageFields(), formData);
+  body.folder_id = chosenId(body.folder_id);
   return adminWrite({
     call: (api) =>
       api.PATCH("/admin/projects/{project_id}/images/{image_id}", {

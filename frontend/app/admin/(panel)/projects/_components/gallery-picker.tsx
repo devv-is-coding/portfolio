@@ -12,7 +12,7 @@ type GalleryPickerProps = {
   children: ReactNode;
 };
 
-/** Adds every ticked picture to the gallery in one go, and says how it went. */
+/** Adds every ticked picture to the folder in one go, and says how it went. */
 export function GalleryPicker({ action, children }: GalleryPickerProps) {
   // One key per submit; a retry after a partial failure replays the pictures already added.
   const idempotency = useIdempotencyKey();

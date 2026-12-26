@@ -6,6 +6,7 @@ import { asAdmin } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
 import { ListPagination } from "@/components/admin/list-pagination";
 import { ADMIN_PAGE_SIZE, keepPageInRange } from "@/lib/admin/list-pages";
+import { projectTypeLabel } from "@/lib/projects";
 import { pageParam } from "@/lib/search-params";
 
 // Session-gated: blocks on the server (see the panel layout).
@@ -37,6 +38,7 @@ export default async function ProjectsAdminPage({ searchParams }: PageProps<"/ad
         empty="No projects yet"
         columns={[
           { label: "Title", value: (project) => project.title },
+          { label: "Type", value: (project) => projectTypeLabel(project.project_type) },
           { label: "Status", value: (project) => statusLabel(project.status) },
           { label: "Featured", value: (project) => (project.is_featured ? "Yes" : "—") },
           { label: "Published", value: (project) => (project.published_at ? formatDate(project.published_at) : "—") },

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { type CSSProperties, Suspense } from "react";
+import { Suspense } from "react";
+import { FolderCard } from "@/components/folder-card";
 import { JsonLd } from "@/components/json-ld";
 import { Markdown } from "@/components/markdown";
 import { MediaImage } from "@/components/media-image";
@@ -10,8 +11,11 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
 import { Tag } from "@/components/ui/tag";
 import { getProject, type ProjectDetail } from "@/lib/api/public";
+import { cn } from "@/lib/cn";
 import { formatWorkPeriod } from "@/lib/format";
+import { describeContents, folderContents, GALLERY, galleryHref } from "@/lib/gallery";
 import { pageMetadata } from "@/lib/metadata";
+import { projectTypeLabel } from "@/lib/projects";
 import { listHref } from "@/lib/search-params";
 import { breadcrumbs } from "@/lib/structured-data";
 
@@ -57,8 +61,8 @@ async function ProjectDetails({ params }: Pick<PageProps<"/projects/[slug]">, "p
         ]}
       />
       <Container className="flex flex-col gap-12 py-16 sm:py-24">
-        <Link href="/projects" className="inline-flex w-fit items-center text-sm font-semibold text-muted hover:text-accent pointer-coarse:min-h-11">
-          ← All projects
+        <Link href={listHref("/projects", { type: project.project_type })} className="inline-flex w-fit items-center text-sm font-semibold text-muted hover:text-accent pointer-coarse:min-h-11">
+          ← {projectTypeLabel(project.project_type)} projects
         </Link>
         <header className="flex flex-col gap-8">
           {(period || project.skills.length > 0) && (
@@ -110,29 +114,46 @@ async function ProjectDetails({ params }: Pick<PageProps<"/projects/[slug]">, "p
         )}
         <ProjectSummaryBlock project={project} />
         {project.description && <Markdown className="max-w-3xl text-lg">{project.description}</Markdown>}
-        {project.images.length > 0 && (
-          <section aria-label="Gallery" className="grid gap-6 md:grid-cols-2">
-            {project.images.map(({ id, image }, index) => (
-              <div
-                key={id}
-                data-reveal
-                style={{ "--reveal": index % 2 } as CSSProperties}
-                className="h-fit overflow-hidden rounded-card border border-line"
-              >
-                <MediaImage
-                  src={image.url}
-                  alt={image.alt_text ?? ""}
-                  width={image.width}
-                  height={image.height}
-                  sizes="(min-width: 768px) 600px, 100vw"
-                  className="block h-auto w-full"
-                />
-              </div>
-            ))}
-          </section>
-        )}
+        <GalleryFolderLink project={project} />
       </Container>
     </article>
+  );
+}
+
+// The gallery has no cover of its own: its card shows the first pictures in it.
+const PREVIEWS = 4;
+
+/** The project's gallery as one folder that opens its own page; left out while it's empty. */
+function GalleryFolderLink({ project }: { project: ProjectDetail }) {
+  const contents = folderContents(project, null);
+  const previews = [
+    ...contents.folders.map((folder) => ({ key: `folder-${folder.id}`, media: folder.cover })),
+    ...contents.images.map(({ id, image }) => ({ key: `image-${id}`, media: image })),
+  ].slice(0, PREVIEWS);
+  if (previews.length === 0) {
+    return null;
+  }
+  return (
+    <section aria-label={GALLERY}>
+      <FolderCard href={galleryHref(project.slug, null)} name={GALLERY} details={describeContents(contents)}>
+        <div className="flex gap-1.5">
+          {previews.map(({ key, media }, index) => (
+            <MediaImage
+              key={key}
+              src={media.url}
+              // Decorative: the pictures and their descriptions are on the gallery's page.
+              alt=""
+              width={media.width}
+              height={media.height}
+              sizes="(min-width: 768px) 300px, 50vw"
+              loading="lazy"
+              // Two on phones, up to four side by side on wider screens.
+              className={cn("aspect-[4/3] min-w-0 flex-1 object-cover object-top", index > 1 && "max-md:hidden", previews.length === 1 && "md:aspect-[16/7]")}
+            />
+          ))}
+        </div>
+      </FolderCard>
+    </section>
   );
 }
 

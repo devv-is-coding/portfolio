@@ -17,6 +17,7 @@ type Schemas = components["schemas"];
 export type Profile = Schemas["ProfileRead"];
 export type ProjectSummary = Schemas["ProjectSummary"];
 export type ProjectDetail = Schemas["ProjectDetail"];
+export type ProjectType = Schemas["ProjectType"];
 export type Skill = Schemas["SkillRead"];
 export type Experience = Schemas["ExperienceRead"];
 export type Education = Schemas["EducationRead"];
@@ -63,13 +64,13 @@ export async function getProfile(): Promise<Profile | null> {
   return unwrap(apiClient().GET("/profile")).catch(nullIfNotFound);
 }
 
-export type ProjectQuery = { page?: number; size?: number; featured?: boolean; skill?: string };
+export type ProjectQuery = { page?: number; size?: number; featured?: boolean; skill?: string; type?: ProjectType };
 
-export async function getProjects(query: ProjectQuery = {}): Promise<Page<ProjectSummary>> {
+export async function getProjects({ type, ...query }: ProjectQuery = {}): Promise<Page<ProjectSummary>> {
   "use cache";
   cacheLife(PUBLIC_CACHE_LIFE);
   cacheTag(CACHE_TAGS.projects);
-  return unwrap(apiClient().GET("/projects", { params: { query } }));
+  return unwrap(apiClient().GET("/projects", { params: { query: { ...query, project_type: type } } }));
 }
 
 /** A published project, or null for an unknown, draft or archived one. */
@@ -82,27 +83,27 @@ export async function getProject(slug: string): Promise<ProjectDetail | null> {
   );
 }
 
+/** What a published project counts towards: its tab, and the skills (slugs) it uses. */
+export type ProjectIndexEntry = { type: ProjectType; skills: string[] };
+
 /**
- * How many published projects use each skill, by slug; a skill no project uses is absent.
- * Only skills with projects lead somewhere as a link or filter (the rest would open "No
- * projects here"), and the counts pick the filters worth offering. Cached under both tags,
- * since editing a project's skills or a skill's slug changes the answer.
+ * Every published project's type and skills, for the tabs' counts and for the skills that
+ * lead to projects (lib/projects.ts, lib/skills.ts). Cached under both tags, since editing a
+ * project's skills or a skill's slug changes the answer.
  */
-export async function getSkillProjectCounts(): Promise<Record<string, number>> {
+export async function getProjectIndex(): Promise<ProjectIndexEntry[]> {
   "use cache";
   cacheLife(PUBLIC_CACHE_LIFE);
   cacheTag(CACHE_TAGS.projects, CACHE_TAGS.skills);
-  const counts: Record<string, number> = {};
+  const index: ProjectIndexEntry[] = [];
   for (let page = 1, pages = 1; page <= pages; page += 1) {
     const list = await unwrap(apiClient().GET("/projects", { params: { query: { page, size: ALL } } }));
     for (const project of list.items) {
-      for (const skill of project.skills) {
-        counts[skill.slug] = (counts[skill.slug] ?? 0) + 1;
-      }
+      index.push({ type: project.project_type, skills: project.skills.map((skill) => skill.slug) });
     }
     pages = list.pages;
   }
-  return counts;
+  return index;
 }
 
 export async function getSkills(): Promise<Skill[]> {

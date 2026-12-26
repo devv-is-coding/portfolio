@@ -24,6 +24,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/health/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live
+         * @description Liveness only: 200 once the API runs, without touching the database. For scheduled
+         *     uptime checks: a free serverless database must be left to sleep (Layerbase forbids
+         *     keep-alive pings), so only real requests and deploys wake it. Never cached.
+         */
+        get: operations["live_health_live_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/login": {
         parameters: {
             query?: never;
@@ -174,6 +196,7 @@ export interface paths {
          * Delete Media
          * @description Delete the file. Uses of it are cleared (avatar, thumbnail, icon, cover) or
          *     removed (gallery images); the file is then deleted from ImageKit in the background.
+         *     The cover of a gallery folder is a 409: give the folder another cover first.
          */
         delete: operations["delete_media_admin_media__media_id__delete"];
         options?: never;
@@ -428,7 +451,8 @@ export interface paths {
         post?: never;
         /**
          * Delete Project
-         * @description Delete the project with its gallery and skill links (media files stay).
+         * @description Delete the project with its gallery, folders included, and skill links (media files
+         *     stay).
          */
         delete: operations["delete_project_admin_projects__project_id__delete"];
         options?: never;
@@ -472,8 +496,8 @@ export interface paths {
         put?: never;
         /**
          * Add Project Image
-         * @description Add an image from the media library to the gallery. A repeat with the same
-         *     `Idempotency-Key` returns the first one.
+         * @description Add an image from the media library to the gallery or one of its folders. A repeat
+         *     with the same `Idempotency-Key` returns the first one.
          */
         post: operations["add_project_image_admin_projects__project_id__images_post"];
         delete?: never;
@@ -501,9 +525,57 @@ export interface paths {
         head?: never;
         /**
          * Update Project Image
-         * @description Change the alt text override or the position in the gallery.
+         * @description Change the alt text override, the folder or the position in it.
          */
         patch: operations["update_project_image_admin_projects__project_id__images__image_id__patch"];
+        trace?: never;
+    };
+    "/admin/projects/{project_id}/folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Project Folder
+         * @description Add a folder to the gallery, or inside another folder (`parent_id`), at most 10
+         *     levels deep. A cover image is required. A repeat with the same `Idempotency-Key`
+         *     returns the first one.
+         */
+        post: operations["add_project_folder_admin_projects__project_id__folders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/projects/{project_id}/folders/{folder_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Project Folder
+         * @description Delete the folder with every folder and image inside it; media files stay in the
+         *     library.
+         */
+        delete: operations["delete_project_folder_admin_projects__project_id__folders__folder_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Project Folder
+         * @description Rename a folder, change its cover or position, or move it with everything inside.
+         *     Moving a folder into itself or a folder it holds is a 422.
+         */
+        patch: operations["update_project_folder_admin_projects__project_id__folders__folder_id__patch"];
         trace?: never;
     };
     "/experiences": {
@@ -2210,6 +2282,7 @@ export interface components {
             live_url: string | null;
             /** Repository Url */
             repository_url: string | null;
+            project_type: components["schemas"]["ProjectType"];
             /** Is Featured */
             is_featured: boolean;
             /** Display Order */
@@ -2230,7 +2303,15 @@ export interface components {
             problem: string | null;
             /** Outcome */
             outcome: string | null;
-            /** Images */
+            /**
+             * Folders
+             * @description Every gallery folder, at any depth.
+             */
+            folders: components["schemas"]["ProjectFolderRead"][];
+            /**
+             * Images
+             * @description Every gallery image, in any folder.
+             */
             images: components["schemas"]["ProjectImageRead"][];
             /**
              * Updated At
@@ -2256,6 +2337,7 @@ export interface components {
          *       "live_url": "https://shop.example.com",
          *       "outcome": "Orders and payments in one place; checkout in under a minute.",
          *       "problem": "The shop sold through social media messages only.",
+         *       "project_type": "work",
          *       "repository_url": "https://github.com/ada/shop",
          *       "role": "Full-stack developer, solo",
          *       "short_description": "A small shop with Stripe payments.",
@@ -2290,6 +2372,11 @@ export interface components {
             repository_url?: string | null;
             /** @default draft */
             status: components["schemas"]["PublicationStatus"];
+            /**
+             * @description The tab it is under on the projects page.
+             * @default work
+             */
+            project_type: components["schemas"]["ProjectType"];
             /**
              * Is Featured
              * @default false
@@ -2341,6 +2428,7 @@ export interface components {
             live_url: string | null;
             /** Repository Url */
             repository_url: string | null;
+            project_type: components["schemas"]["ProjectType"];
             /** Is Featured */
             is_featured: boolean;
             /** Display Order */
@@ -2361,13 +2449,76 @@ export interface components {
             problem: string | null;
             /** Outcome */
             outcome: string | null;
-            /** Images */
+            /**
+             * Folders
+             * @description Every gallery folder, at any depth.
+             */
+            folders: components["schemas"]["ProjectFolderRead"][];
+            /**
+             * Images
+             * @description Every gallery image, in any folder.
+             */
             images: components["schemas"]["ProjectImageRead"][];
             /**
              * Updated At
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** ProjectFolderCreate */
+        ProjectFolderCreate: {
+            /** Name */
+            name: string;
+            /**
+             * Cover Media Id
+             * @description An image; every folder needs a cover.
+             */
+            cover_media_id: number;
+            /**
+             * Parent Id
+             * @description The folder it goes in; left out or null: the gallery itself.
+             */
+            parent_id?: number | null;
+            /**
+             * Display Order
+             * @description Lower comes first.
+             * @default 0
+             */
+            display_order: number;
+        };
+        /**
+         * ProjectFolderRead
+         * @description A gallery folder; the tree is a flat list, linked by `parent_id`.
+         */
+        ProjectFolderRead: {
+            /** Id */
+            id: number;
+            /**
+             * Parent Id
+             * @description The folder it is in; null: the gallery itself.
+             */
+            parent_id: number | null;
+            /** Name */
+            name: string;
+            /** Cover Media Id */
+            cover_media_id: number;
+            cover: components["schemas"]["PublicMedia"];
+            /** Display Order */
+            display_order: number;
+        };
+        /**
+         * ProjectFolderUpdate
+         * @description Only the fields sent change; `parent_id: null` moves it to the gallery itself.
+         */
+        ProjectFolderUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Cover Media Id */
+            cover_media_id?: number | null;
+            /** Parent Id */
+            parent_id?: number | null;
+            /** Display Order */
+            display_order?: number | null;
         };
         /** ProjectImageCreate */
         ProjectImageCreate: {
@@ -2382,6 +2533,11 @@ export interface components {
              */
             alt_text?: string | null;
             /**
+             * Folder Id
+             * @description The folder it goes in; left out or null: the gallery itself.
+             */
+            folder_id?: number | null;
+            /**
              * Display Order
              * @description Lower comes first.
              * @default 0
@@ -2392,6 +2548,11 @@ export interface components {
         ProjectImageRead: {
             /** Id */
             id: number;
+            /**
+             * Folder Id
+             * @description The folder it is in; null: the gallery itself.
+             */
+            folder_id: number | null;
             /** Media Id */
             media_id: number;
             /** @description `alt_text` is the override, else the media's. */
@@ -2399,8 +2560,13 @@ export interface components {
             /** Display Order */
             display_order: number;
         };
-        /** ProjectImageUpdate */
+        /**
+         * ProjectImageUpdate
+         * @description Only the fields sent change; `folder_id: null` moves it to the gallery itself.
+         */
         ProjectImageUpdate: {
+            /** Folder Id */
+            folder_id?: number | null;
             /** Alt Text */
             alt_text?: string | null;
             /** Display Order */
@@ -2432,6 +2598,7 @@ export interface components {
             live_url: string | null;
             /** Repository Url */
             repository_url: string | null;
+            project_type: components["schemas"]["ProjectType"];
             /** Is Featured */
             is_featured: boolean;
             /** Display Order */
@@ -2445,6 +2612,12 @@ export interface components {
             /** Skills */
             skills: components["schemas"]["SkillSummary"][];
         };
+        /**
+         * ProjectType
+         * @description Which tab of the projects page a project is under.
+         * @enum {string}
+         */
+        ProjectType: "work" | "personal" | "hobby";
         /**
          * ProjectUpdate
          * @description Only the fields sent change; `null` clears optional fields.
@@ -2465,6 +2638,7 @@ export interface components {
             /** Repository Url */
             repository_url?: string | null;
             status?: components["schemas"]["PublicationStatus"] | null;
+            project_type?: components["schemas"]["ProjectType"] | null;
             /** Is Featured */
             is_featured?: boolean | null;
             /** Display Order */
@@ -2784,6 +2958,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    live_health_live_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
                 };
             };
         };
@@ -3247,6 +3441,15 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3976,6 +4179,8 @@ export interface operations {
                 size?: number;
                 /** @description Case-insensitive text search. */
                 q?: string | null;
+                /** @description Only this type. */
+                project_type?: components["schemas"]["ProjectType"] | null;
                 /** @description Only featured (or not). */
                 featured?: boolean | null;
                 /** @description A skill slug. */
@@ -4079,6 +4284,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Only this status. */
                 status?: components["schemas"]["PublicationStatus"] | null;
+                /** @description Only this type. */
+                project_type?: components["schemas"]["ProjectType"] | null;
                 /** @description Comma-separated fields, `-` prefix for descending. Allowed: display_order, published_at, title, created_at. Default: `-created_at`. */
                 sort?: string | null;
             };
@@ -4578,6 +4785,191 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectImageRead"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    add_project_folder_admin_projects__project_id__folders_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional. One random value (such as a UUID) per create. Repeating the request with the same key within a day returns what the first one created instead of a second copy. */
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectFolderCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectFolderRead"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_project_folder_admin_projects__project_id__folders__folder_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+                folder_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_project_folder_admin_projects__project_id__folders__folder_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+                folder_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectFolderUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectFolderRead"];
                 };
             };
             /** @description Unauthorized */

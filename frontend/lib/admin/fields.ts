@@ -13,7 +13,12 @@ export type Field =
   | (FieldBase & { kind: "date" })
   | (FieldBase & { kind: "datetime" })
   | (FieldBase & { kind: "checkbox" })
-  | (FieldBase & { kind: "select"; options: readonly { value: string; label: string }[] })
+  | (FieldBase & {
+      kind: "select";
+      options: readonly { value: string; label: string }[];
+      /** What leaving an optional select empty means; "None" unless given. */
+      emptyLabel?: string;
+    })
   | (FieldBase & {
       kind: "media";
       mediaKind: "image" | "document";

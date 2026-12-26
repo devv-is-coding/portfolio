@@ -17,7 +17,7 @@ export default async function NewProjectPage() {
       <ResourceForm
         fields={PROJECT_FIELDS}
         action={saveProject.bind(null, null)}
-        values={{ status: "draft" }}
+        values={{ status: "draft", project_type: "work" }}
         media={await mediaOptions()}
         submitLabel="Create project"
       />
