@@ -24,6 +24,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/health/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live
+         * @description Liveness only: 200 once the API runs, without touching the database. For scheduled
+         *     uptime checks: a free serverless database must be left to sleep (Layerbase forbids
+         *     keep-alive pings), so only real requests and deploys wake it. Never cached.
+         */
+        get: operations["live_health_live_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/login": {
         parameters: {
             query?: never;
@@ -2210,6 +2232,7 @@ export interface components {
             live_url: string | null;
             /** Repository Url */
             repository_url: string | null;
+            project_type: components["schemas"]["ProjectType"];
             /** Is Featured */
             is_featured: boolean;
             /** Display Order */
@@ -2256,6 +2279,7 @@ export interface components {
          *       "live_url": "https://shop.example.com",
          *       "outcome": "Orders and payments in one place; checkout in under a minute.",
          *       "problem": "The shop sold through social media messages only.",
+         *       "project_type": "work",
          *       "repository_url": "https://github.com/ada/shop",
          *       "role": "Full-stack developer, solo",
          *       "short_description": "A small shop with Stripe payments.",
@@ -2290,6 +2314,11 @@ export interface components {
             repository_url?: string | null;
             /** @default draft */
             status: components["schemas"]["PublicationStatus"];
+            /**
+             * @description The tab it is under on the projects page.
+             * @default work
+             */
+            project_type: components["schemas"]["ProjectType"];
             /**
              * Is Featured
              * @default false
@@ -2341,6 +2370,7 @@ export interface components {
             live_url: string | null;
             /** Repository Url */
             repository_url: string | null;
+            project_type: components["schemas"]["ProjectType"];
             /** Is Featured */
             is_featured: boolean;
             /** Display Order */
@@ -2432,6 +2462,7 @@ export interface components {
             live_url: string | null;
             /** Repository Url */
             repository_url: string | null;
+            project_type: components["schemas"]["ProjectType"];
             /** Is Featured */
             is_featured: boolean;
             /** Display Order */
@@ -2445,6 +2476,12 @@ export interface components {
             /** Skills */
             skills: components["schemas"]["SkillSummary"][];
         };
+        /**
+         * ProjectType
+         * @description Which tab of the projects page a project is under.
+         * @enum {string}
+         */
+        ProjectType: "work" | "personal" | "hobby";
         /**
          * ProjectUpdate
          * @description Only the fields sent change; `null` clears optional fields.
@@ -2465,6 +2502,7 @@ export interface components {
             /** Repository Url */
             repository_url?: string | null;
             status?: components["schemas"]["PublicationStatus"] | null;
+            project_type?: components["schemas"]["ProjectType"] | null;
             /** Is Featured */
             is_featured?: boolean | null;
             /** Display Order */
@@ -2784,6 +2822,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    live_health_live_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
                 };
             };
         };
@@ -3976,6 +4034,8 @@ export interface operations {
                 size?: number;
                 /** @description Case-insensitive text search. */
                 q?: string | null;
+                /** @description Only this type. */
+                project_type?: components["schemas"]["ProjectType"] | null;
                 /** @description Only featured (or not). */
                 featured?: boolean | null;
                 /** @description A skill slug. */
@@ -4079,6 +4139,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Only this status. */
                 status?: components["schemas"]["PublicationStatus"] | null;
+                /** @description Only this type. */
+                project_type?: components["schemas"]["ProjectType"] | null;
                 /** @description Comma-separated fields, `-` prefix for descending. Allowed: display_order, published_at, title, created_at. Default: `-created_at`. */
                 sort?: string | null;
             };

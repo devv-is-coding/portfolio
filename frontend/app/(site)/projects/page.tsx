@@ -6,8 +6,10 @@ import { ProjectListSkeleton } from "@/components/skeletons";
 import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Tag } from "@/components/ui/tag";
-import { getProjects, getSkillProjectCounts, getSkills } from "@/lib/api/public";
+import { getProjectIndex, getProjects, getSkills, type ProjectIndexEntry, type ProjectType } from "@/lib/api/public";
+import { cn } from "@/lib/cn";
 import { projectGridClass } from "@/lib/project-grid";
+import { countByType, openTab, PROJECT_TYPES, projectTypeLabel } from "@/lib/projects";
 import { firstParam, listHref, pageParam } from "@/lib/search-params";
 import { pageMetadata } from "@/lib/metadata";
 import { SITE } from "@/lib/site";
@@ -39,28 +41,27 @@ async function ProjectList({ searchParams }: Pick<PageProps<"/projects">, "searc
   const params = await searchParams;
   const page = pageParam(params.page);
   const skill = firstParam(params.skill);
-  const [projects, allSkills, projectCounts] = await Promise.all([
-    getProjects({ page, size: PAGE_SIZE, skill }),
-    getSkills(),
-    getSkillProjectCounts(),
-  ]);
-  // Only skills that lead to projects: a filter for every skill opened "No projects here".
-  const skills = filterSkills(allSkills, projectCounts, skill);
+  const [allSkills, index] = await Promise.all([getSkills(), getProjectIndex()]);
+  const type = openTab(index, firstParam(params.type), skill);
+  const projects = await getProjects({ page, size: PAGE_SIZE, skill, type });
+  // Only skills that lead to projects in this tab: the others opened "No projects here".
+  const skills = filterSkills(allSkills, index.filter((project) => project.type === type), skill);
 
   // At least a screen tall, like the fallback: a short (empty) list never pulls the footer up.
   return (
     <div className="flex min-h-svh flex-col gap-10">
+      <ProjectTabs index={index} current={type} />
       {skills.length > 0 && (
         <nav aria-label="Filter by skill">
           <ul className="flex flex-wrap gap-2">
             <li>
-              <Tag href="/projects" active={!skill}>
+              <Tag href={listHref("/projects", { type })} active={!skill}>
                 All
               </Tag>
             </li>
             {skills.map((item) => (
               <li key={item.id}>
-                <Tag href={listHref("/projects", { skill: item.slug })} active={item.slug === skill}>
+                <Tag href={listHref("/projects", { type, skill: item.slug })} active={item.slug === skill}>
                   {item.name}
                 </Tag>
               </li>
@@ -82,15 +83,43 @@ async function ProjectList({ searchParams }: Pick<PageProps<"/projects">, "searc
           ))}
         </div>
       ) : (
-        <EmptyState title={skill || page > 1 ? "No projects here" : "No projects yet"}>
+        <EmptyState title={skill || page > 1 ? "No projects here" : `No ${projectTypeLabel(type).toLowerCase()} projects yet`}>
           {skill || page > 1 ? "Try another filter or the first page." : "The first ones are on their way."}
         </EmptyState>
       )}
       <Pagination
         page={projects.page}
         pages={projects.pages}
-        href={(target) => listHref("/projects", { skill, page: target })}
+        href={(target) => listHref("/projects", { type, skill, page: target })}
       />
     </div>
+  );
+}
+
+/** Work, Personal and Hobby, each with how many projects it has. Links, so a tab can be shared. */
+function ProjectTabs({ index, current }: { index: readonly ProjectIndexEntry[]; current: ProjectType }) {
+  return (
+    <nav aria-label="Project type" className="border-b border-line">
+      <ul className="flex gap-6 sm:gap-10">
+        {PROJECT_TYPES.map(({ value, label }) => (
+          <li key={value}>
+            <a
+              href={listHref("/projects", { type: value })}
+              aria-current={value === current ? "page" : undefined}
+              className={cn(
+                "-mb-px inline-flex min-h-11 items-start gap-1.5 border-b-4 pb-3 font-display text-[clamp(1.5rem,3.4vw,2.5rem)] leading-none tracking-[-0.02em] transition-colors",
+                value === current ? "border-accent text-paper" : "border-transparent text-muted hover:text-accent",
+              )}
+            >
+              {label}
+              <span className="text-sm leading-none tracking-normal text-accent">
+                {countByType(index, value)}
+                <span className="sr-only"> projects</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

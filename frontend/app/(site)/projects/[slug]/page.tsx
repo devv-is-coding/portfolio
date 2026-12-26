@@ -12,6 +12,7 @@ import { Tag } from "@/components/ui/tag";
 import { getProject, type ProjectDetail } from "@/lib/api/public";
 import { formatWorkPeriod } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
+import { projectTypeLabel } from "@/lib/projects";
 import { listHref } from "@/lib/search-params";
 import { breadcrumbs } from "@/lib/structured-data";
 
@@ -57,8 +58,8 @@ async function ProjectDetails({ params }: Pick<PageProps<"/projects/[slug]">, "p
         ]}
       />
       <Container className="flex flex-col gap-12 py-16 sm:py-24">
-        <Link href="/projects" className="inline-flex w-fit items-center text-sm font-semibold text-muted hover:text-accent pointer-coarse:min-h-11">
-          ← All projects
+        <Link href={listHref("/projects", { type: project.project_type })} className="inline-flex w-fit items-center text-sm font-semibold text-muted hover:text-accent pointer-coarse:min-h-11">
+          ← {projectTypeLabel(project.project_type)} projects
         </Link>
         <header className="flex flex-col gap-8">
           {(period || project.skills.length > 0) && (

@@ -1,9 +1,11 @@
 import type { Field } from "@/lib/admin/fields";
 import { PUBLICATION_STATUS_OPTIONS } from "@/lib/admin/options";
+import { PROJECT_TYPES } from "@/lib/projects";
 
 export const PROJECT_FIELDS: readonly Field[] = [
   { kind: "text", name: "title", label: "Title", required: true, maxLength: 200 },
   { kind: "text", name: "slug", label: "Slug", maxLength: 220, hint: "The URL: /projects/<slug>. Left empty: made from the title." },
+  { kind: "select", name: "project_type", label: "Type", required: true, options: PROJECT_TYPES, hint: "The tab it is under on the projects page." },
   { kind: "select", name: "status", label: "Status", required: true, options: PUBLICATION_STATUS_OPTIONS, hint: "Only published projects show on the site." },
   { kind: "datetime", name: "published_at", label: "Published at (UTC)", hint: "Empty: set when you publish." },
   { kind: "textarea", name: "short_description", label: "Short description", maxLength: 500, rows: 3, hint: "For the cards, which show up to 3 lines: about 140 characters." },

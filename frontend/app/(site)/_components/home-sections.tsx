@@ -2,7 +2,7 @@ import { ScrollHere } from "@/components/scroll-here";
 import { SectionHeading } from "@/components/section-heading";
 import { SkillGroups } from "@/components/skill-groups";
 import { Container } from "@/components/ui/container";
-import { getSkillProjectCounts, getSkills, readAtRequestTimeWithoutApi } from "@/lib/api/public";
+import { getProjectIndex, getSkills, readAtRequestTimeWithoutApi } from "@/lib/api/public";
 import { slugsWithProjects } from "@/lib/skills";
 
 /**
@@ -11,7 +11,7 @@ import { slugsWithProjects } from "@/lib/skills";
  */
 export async function SkillsOverview() {
   await readAtRequestTimeWithoutApi();
-  const [skills, projectCounts] = await Promise.all([getSkills(), getSkillProjectCounts()]);
+  const [skills, projectIndex] = await Promise.all([getSkills(), getProjectIndex()]);
   if (skills.length === 0) {
     return null;
   }
@@ -19,7 +19,7 @@ export async function SkillsOverview() {
     <section id="skills" className="scroll-mt-16 border-t border-line py-20 sm:py-28">
       <Container className="flex flex-col gap-12">
         <SectionHeading title="Skills" />
-        <SkillGroups skills={skills} withProjects={slugsWithProjects(projectCounts)} />
+        <SkillGroups skills={skills} withProjects={slugsWithProjects(projectIndex)} />
         <ScrollHere id="skills" />
       </Container>
     </section>

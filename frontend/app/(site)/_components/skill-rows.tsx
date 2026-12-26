@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { PosterHeading } from "@/components/poster-heading";
 import { Container } from "@/components/ui/container";
 import { TextLink } from "@/components/ui/text-link";
-import { getSkillProjectCounts, getSkills, readAtRequestTimeWithoutApi } from "@/lib/api/public";
+import { getProjectIndex, getSkills, readAtRequestTimeWithoutApi } from "@/lib/api/public";
 import { groupSkills, HOME_SKILL_GROUPS, slugsWithProjects } from "@/lib/skills";
 
 /**
@@ -14,13 +14,13 @@ import { groupSkills, HOME_SKILL_GROUPS, slugsWithProjects } from "@/lib/skills"
  */
 export async function SkillRows() {
   await readAtRequestTimeWithoutApi();
-  const [skills, projectCounts] = await Promise.all([getSkills(), getSkillProjectCounts()]);
+  const [skills, projectIndex] = await Promise.all([getSkills(), getProjectIndex()]);
   const groups = groupSkills(skills);
   if (groups.length === 0) {
     return null;
   }
   const shown = groups.slice(0, HOME_SKILL_GROUPS);
-  const withProjects = slugsWithProjects(projectCounts);
+  const withProjects = slugsWithProjects(projectIndex);
   return (
     // overflow-x-clip: the flood runs to the screen's edges, never past them.
     <section className="below-fold overflow-x-clip border-t border-line py-20 sm:py-28">
