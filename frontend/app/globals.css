@@ -39,10 +39,10 @@
   --text-display--line-height: 0.88;
   --text-display--letter-spacing: -0.035em;
   /* A home section's poster headline ("Selected work", "Skills"). */
-  --text-poster: clamp(3.5rem, 9vw, 8.5rem);
+  --text-poster: clamp(3rem, 7.2vw, 6.75rem);
   --text-poster--line-height: 0.86;
   --text-poster--letter-spacing: -0.035em;
-  --text-headline: clamp(2.5rem, 3.2vw + 1.5rem, 4.75rem);
+  --text-headline: clamp(2.25rem, 2.6vw + 1.35rem, 3.875rem);
   --text-headline--line-height: 0.92;
   --text-headline--letter-spacing: -0.03em;
   /* Labels, dates and meta: 13px at 500, sentence case (never tracked capitals). */

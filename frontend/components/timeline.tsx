@@ -27,13 +27,13 @@ export function Timeline({ entries }: { entries: readonly TimelineEntry[] }) {
           className="grid gap-4 border-t border-line py-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12"
         >
           <div className="flex flex-col items-start gap-3">
-            <p className="font-display text-[clamp(1.75rem,3vw,2.75rem)] leading-none tracking-[-0.02em] text-muted">
+            <p className="font-display text-[clamp(1.5rem,2.5vw,2.25rem)] leading-none tracking-[-0.02em] text-muted">
               {entry.period}
             </p>
             {entry.badge}
           </div>
           <div className="flex flex-col gap-2">
-            <h3 className="font-display text-[clamp(1.75rem,2.6vw,2.5rem)] leading-[0.95] tracking-[-0.02em]">{entry.title}</h3>
+            <h3 className="font-display text-[clamp(1.5rem,2.2vw,2.125rem)] leading-[0.95] tracking-[-0.02em]">{entry.title}</h3>
             <p className="text-muted">{entry.subtitle}</p>
             {entry.description && (
               <Markdown minHeading={4} className="mt-2 max-w-prose">

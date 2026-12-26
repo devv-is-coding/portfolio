@@ -22,7 +22,7 @@ export const metadata = pageMetadata({
 export default function AboutPage() {
   return (
     <>
-      <Container className="pt-16 sm:pt-24">
+      <Container className="pt-14 sm:pt-20">
         <PosterHeading as="h1" title="About me" />
       </Container>
       {/*

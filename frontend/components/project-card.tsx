@@ -37,7 +37,7 @@ export function ProjectCard({ project, sizes, headingLevel: Heading = "h3", prio
           // placeholder). Decorative: the skills list below says the same to screen readers.
           <div aria-hidden="true" className="flex size-full flex-col justify-end gap-2 p-6">
             {project.skills.length > 0 && <span className="text-sm font-semibold text-muted">Built with</span>}
-            <span className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-[0.95] text-paper">
+            <span className="font-display text-[clamp(1.5rem,2.5vw,2.125rem)] leading-[0.95] text-paper">
               {project.skills
                 .slice(0, MAX_SKILLS)
                 .map((skill) => skill.name)
@@ -48,7 +48,7 @@ export function ProjectCard({ project, sizes, headingLevel: Heading = "h3", prio
       </div>
       <div className="flex flex-1 flex-col gap-3">
         {period && <p className="text-sm font-semibold text-muted">{period}</p>}
-        <Heading className="font-display text-[clamp(1.75rem,2.6vw,2.5rem)] leading-[0.95] tracking-[-0.02em] transition-colors group-hover:text-accent">
+        <Heading className="font-display text-[clamp(1.5rem,2.2vw,2.125rem)] leading-[0.95] tracking-[-0.02em] transition-colors group-hover:text-accent">
           <Link href={`/projects/${project.slug}`} className="after:absolute after:inset-0">
             {project.title}
           </Link>

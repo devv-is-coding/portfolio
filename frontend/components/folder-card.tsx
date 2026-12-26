@@ -22,7 +22,7 @@ export function FolderCard({ href, name, details, children }: FolderCardProps) {
         <div className="overflow-hidden rounded-panel">{children}</div>
         <div className="flex items-end justify-between gap-4 px-2">
           <div className="flex min-w-0 flex-col gap-1.5">
-            <h2 className="font-display text-[clamp(1.5rem,2.2vw,2rem)] leading-none tracking-[-0.02em] wrap-anywhere transition-colors group-hover:text-accent">
+            <h2 className="font-display text-[clamp(1.375rem,1.9vw,1.75rem)] leading-none tracking-[-0.02em] wrap-anywhere transition-colors group-hover:text-accent">
               <Link href={href} className="after:absolute after:inset-0 after:rounded-card">
                 {name}
               </Link>

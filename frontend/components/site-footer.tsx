@@ -12,11 +12,11 @@ const MAIN_ACTION = "Get in touch";
 /** The close: the page ends on gold as the welcome began, with the main action set huge. */
 // Its divider is part of it, so on /contact (no close) the footer starts without a stray line.
 const close = (
-  <div className="flex flex-col gap-6 border-b-[1.5px] border-accent-ink pt-16 pb-16 sm:pt-24">
+  <div className="flex flex-col gap-6 border-b-[1.5px] border-accent-ink pt-14 pb-12 sm:pt-20">
     <p className="text-lg font-semibold">Have a role or a project in mind?</p>
     <Link
       href="/contact"
-      className="group flex items-center justify-between gap-6 font-display text-[clamp(4rem,13vw,13rem)] leading-[0.86] tracking-[-0.035em]"
+      className="group flex items-center justify-between gap-6 font-display text-[clamp(3.5rem,10.5vw,10rem)] leading-[0.86] tracking-[-0.035em]"
     >
       {MAIN_ACTION}
       {/* The circle is sized in the link's em (huge); the arrow inside is set smaller. */}

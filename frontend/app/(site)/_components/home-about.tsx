@@ -34,18 +34,18 @@ export async function HomeAbout() {
       : []),
   ];
   return (
-    <section className="below-fold border-t border-line py-20 sm:py-28">
+    <section className="below-fold border-t border-line py-16 sm:py-22">
       <Container className="flex flex-col gap-12">
         <PosterHeading title="About me" action={<TextLink href="/about">See the full story</TextLink>} />
         <div className="grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-16">
           {profile.biography ? (
-            <LitMarkdown className="font-display text-[clamp(1.75rem,3.4vw,3rem)] leading-[1.08] tracking-[-0.02em]">
+            <LitMarkdown className="font-display text-[clamp(1.5rem,2.8vw,2.5rem)] leading-[1.08] tracking-[-0.02em]">
               {profile.biography}
             </LitMarkdown>
           ) : (
             // Without a biography the headline stands in, so the section still says who he is.
             profile.headline && (
-              <p className="font-display text-[clamp(1.75rem,3.4vw,3rem)] leading-[1.08] tracking-[-0.02em]">
+              <p className="font-display text-[clamp(1.5rem,2.8vw,2.5rem)] leading-[1.08] tracking-[-0.02em]">
                 {profile.full_name}, {profile.headline.toLowerCase()}.
               </p>
             )

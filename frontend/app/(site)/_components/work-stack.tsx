@@ -35,7 +35,7 @@ export async function WorkStack() {
     return null;
   }
   return (
-    <section className="below-fold border-t border-line py-20 sm:py-28">
+    <section className="below-fold border-t border-line py-16 sm:py-22">
       <Container className="flex flex-col gap-12">
         <PosterHeading
           title="Selected work"
@@ -76,7 +76,7 @@ function ProjectFacts({ project }: { project: ProjectSummary }) {
       {rows.map((row) => (
         <div key={row.label} className="flex flex-col gap-1.5 border-t border-current/25 pt-3">
           <dt className="text-sm font-semibold opacity-75">{row.label}</dt>
-          <dd className={row.large ? "font-display text-[clamp(1.75rem,3vw,2.75rem)] leading-[0.95]" : "font-semibold"}>
+          <dd className={row.large ? "font-display text-[clamp(1.5rem,2.5vw,2.25rem)] leading-[0.95]" : "font-semibold"}>
             {row.value}
           </dd>
         </div>
@@ -102,7 +102,7 @@ function WorkCard({ project, index }: { project: ProjectSummary; index: number }
       >
         <div data-reveal className="flex flex-col justify-between gap-6">
           <div className="flex flex-col gap-3">
-            <h3 className="font-display text-[clamp(2.5rem,4.6vw,4.75rem)] leading-[0.9] tracking-[-0.03em]">
+            <h3 className="font-display text-[clamp(2.25rem,3.9vw,4rem)] leading-[0.9] tracking-[-0.03em]">
               {/* The whole card is the link (its box covers the card). */}
               <Link href={`/projects/${project.slug}`} className="after:absolute after:inset-0 after:rounded-card">
                 {project.title}

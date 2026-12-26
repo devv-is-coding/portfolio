@@ -38,7 +38,7 @@ function SentConfirmation({ onSendAnother }: { onSendAnother: () => void }) {
       <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full bg-accent-ink text-2xl text-accent">
         ✓
       </span>
-      <h2 className="font-display text-[clamp(2.5rem,5vw,4rem)] leading-[0.9] tracking-[-0.03em]">Message sent</h2>
+      <h2 className="font-display text-[clamp(2.25rem,4.2vw,3.25rem)] leading-[0.9] tracking-[-0.03em]">Message sent</h2>
       <p className="max-w-md text-lg">I read every message myself and reply to the email you gave.</p>
       <button
         type="button"

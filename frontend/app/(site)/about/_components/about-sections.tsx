@@ -19,7 +19,7 @@ import { formatMonthYear, formatPeriod } from "@/lib/format";
 import { platformName } from "@/lib/social";
 import { aboutStructuredData } from "@/lib/structured-data";
 
-const SECTION = "border-t border-line py-20 sm:py-28";
+const SECTION = "border-t border-line py-16 sm:py-22";
 
 /** Name, headline, biography, avatar and the ways to get in touch. */
 export async function ProfileIntro() {
@@ -32,7 +32,7 @@ export async function ProfileIntro() {
   return (
     <div className="grid gap-12 lg:grid-cols-[1fr_20rem]">
       <div className="flex flex-col gap-8">
-        <p className="font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-[0.92] tracking-[-0.03em]">
+        <p className="font-display text-[clamp(2.25rem,4.2vw,3.75rem)] leading-[0.92] tracking-[-0.03em]">
           {profile.full_name}
           {profile.headline && <span className="block text-accent">{profile.headline}</span>}
         </p>

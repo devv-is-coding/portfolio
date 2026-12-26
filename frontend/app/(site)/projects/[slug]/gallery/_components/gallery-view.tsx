@@ -49,7 +49,7 @@ export async function GalleryView({ slug, folderId }: { slug: string; folderId: 
   const projectPath = `/projects/${slug}`;
 
   return (
-    <Container className="flex min-h-svh flex-col gap-12 py-16 sm:py-24">
+    <Container className="flex min-h-svh flex-col gap-12 py-14 sm:py-20">
       <JsonLd
         nodes={[
           breadcrumbs([
@@ -66,7 +66,7 @@ export async function GalleryView({ slug, folderId }: { slug: string; folderId: 
           path={path}
           href={(id) => galleryHref(slug, id)}
         />
-        <h1 className="font-display text-[clamp(3rem,8vw,7.5rem)] leading-[0.88] tracking-[-0.035em] wrap-anywhere">
+        <h1 className="font-display text-[clamp(2.75rem,6.5vw,6rem)] leading-[0.88] tracking-[-0.035em] wrap-anywhere">
           {path.at(-1)?.name ?? GALLERY}
         </h1>
         <p className="font-semibold text-muted">{describeContents(contents)}</p>

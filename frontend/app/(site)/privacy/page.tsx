@@ -81,7 +81,7 @@ When this policy changes, the date at the top changes with it.
 
 export default function PrivacyPage() {
   return (
-    <Container className="flex flex-col gap-12 py-16 sm:py-24">
+    <Container className="flex flex-col gap-12 py-14 sm:py-20">
       <div className="flex flex-col gap-6">
         <PosterHeading as="h1" title="Privacy" />
         <p className="text-sm text-muted">Last updated {UPDATED}</p>

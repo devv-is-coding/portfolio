@@ -41,7 +41,7 @@ export async function HeroFacts() {
             index >= 2 && "max-md:border-t max-md:border-line",
           )}
         >
-          <span className="font-display text-[clamp(2rem,3vw,2.75rem)] leading-none tracking-[-0.03em]">
+          <span className="font-display text-[clamp(1.75rem,2.5vw,2.25rem)] leading-none tracking-[-0.03em]">
             {fact.value}
           </span>
           <span className="max-w-[18ch] text-sm leading-snug text-muted">{fact.label}</span>

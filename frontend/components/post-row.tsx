@@ -27,7 +27,7 @@ export function PostRow({ post, index, headingLevel: Heading = "h3" }: PostRowPr
         {post.published_at && <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>}
         {post.category && <span className="block">{post.category.name}</span>}
       </p>
-      <Heading className="flood-title font-display text-[clamp(2rem,4vw,3.75rem)] leading-[0.92] tracking-[-0.03em]">
+      <Heading className="flood-title font-display text-[clamp(1.75rem,3.3vw,3rem)] leading-[0.92] tracking-[-0.03em]">
         {/* The whole row is the link (its box covers the row). */}
         <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0">
           {post.title}
