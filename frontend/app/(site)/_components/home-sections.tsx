@@ -16,7 +16,7 @@ export async function SkillsOverview() {
     return null;
   }
   return (
-    <section id="skills" className="scroll-mt-16 border-t border-line py-20 sm:py-28">
+    <section id="skills" className="scroll-mt-16 border-t border-line py-16 sm:py-22">
       <Container className="flex flex-col gap-12">
         <SectionHeading title="Skills" />
         <SkillGroups skills={skills} withProjects={slugsWithProjects(projectIndex)} />

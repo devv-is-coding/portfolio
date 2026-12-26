@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Collage } from "@/components/collage";
 import { FolderCard } from "@/components/folder-card";
 import { GalleryTrail } from "@/components/gallery-trail";
 import { JsonLd } from "@/components/json-ld";
@@ -48,7 +49,7 @@ export async function GalleryView({ slug, folderId }: { slug: string; folderId: 
   const projectPath = `/projects/${slug}`;
 
   return (
-    <Container className="flex min-h-svh flex-col gap-12 py-16 sm:py-24">
+    <Container className="flex min-h-svh flex-col gap-12 py-14 sm:py-20">
       <JsonLd
         nodes={[
           breadcrumbs([
@@ -65,7 +66,7 @@ export async function GalleryView({ slug, folderId }: { slug: string; folderId: 
           path={path}
           href={(id) => galleryHref(slug, id)}
         />
-        <h1 className="font-display text-[clamp(3rem,8vw,7.5rem)] leading-[0.88] tracking-[-0.035em] wrap-anywhere">
+        <h1 className="font-display text-[clamp(2.75rem,6.5vw,6rem)] leading-[0.88] tracking-[-0.035em] wrap-anywhere">
           {path.at(-1)?.name ?? GALLERY}
         </h1>
         <p className="font-semibold text-muted">{describeContents(contents)}</p>
@@ -93,24 +94,7 @@ export async function GalleryView({ slug, folderId }: { slug: string; folderId: 
           ))}
         </section>
       )}
-      {images.length > 0 && (
-        <section aria-label="Pictures" className="grid gap-6 md:grid-cols-2">
-          {images.map(({ id, image }, index) => (
-            // No scroll entrance: whoever opens a folder wants its pictures at once.
-            <div key={id} className="h-fit overflow-hidden rounded-card border border-line">
-              <MediaImage
-                src={image.url}
-                alt={image.alt_text ?? ""}
-                width={image.width}
-                height={image.height}
-                sizes="(min-width: 768px) 600px, 100vw"
-                loading={folders.length === 0 && index < 2 ? "eager" : "lazy"}
-                className="block h-auto w-full"
-              />
-            </div>
-          ))}
-        </section>
-      )}
+      {images.length > 0 && <Collage images={images} first={folders.length === 0} />}
       {folders.length === 0 && images.length === 0 && (
         <EmptyState title="Nothing in here yet">The pictures are on their way.</EmptyState>
       )}

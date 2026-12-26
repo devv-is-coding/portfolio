@@ -23,7 +23,7 @@ export default function BlogPage({ searchParams }: PageProps<"/blog">) {
   return (
     // overflow-x-clip: a row's hover flood runs to the screen's edges, never past them.
     <div className="overflow-x-clip">
-      <Container className="flex flex-col gap-12 py-16 sm:py-24">
+      <Container className="flex flex-col gap-12 py-14 sm:py-20">
         <PosterHeading as="h1" title="Writing" />
         {/* The fallback fills the screen, so the footer never jumps when the list streams in. */}
         <Suspense fallback={<PostListSkeleton />}>

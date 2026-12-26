@@ -60,7 +60,7 @@ async function ProjectDetails({ params }: Pick<PageProps<"/projects/[slug]">, "p
           ]),
         ]}
       />
-      <Container className="flex flex-col gap-12 py-16 sm:py-24">
+      <Container className="flex flex-col gap-12 py-14 sm:py-20">
         <Link href={listHref("/projects", { type: project.project_type })} className="inline-flex w-fit items-center text-sm font-semibold text-muted hover:text-accent pointer-coarse:min-h-11">
           ← {projectTypeLabel(project.project_type)} projects
         </Link>
@@ -79,7 +79,7 @@ async function ProjectDetails({ params }: Pick<PageProps<"/projects/[slug]">, "p
               )}
             </div>
           )}
-          <h1 className="font-display text-[clamp(3rem,8vw,7.5rem)] leading-[0.88] tracking-[-0.035em]">{project.title}</h1>
+          <h1 className="font-display text-[clamp(2.75rem,6.5vw,6rem)] leading-[0.88] tracking-[-0.035em]">{project.title}</h1>
           {project.short_description && (
             <p className="max-w-2xl text-xl leading-relaxed text-muted">{project.short_description}</p>
           )}
@@ -175,7 +175,7 @@ function ProjectSummaryBlock({ project }: { project: ProjectDetail }) {
       {items.map((item, index) => (
         <div key={item.label} className="flex flex-col gap-4 border-t-[1.5px] border-paper/80 pt-5">
           <dt className="flex items-baseline gap-3">
-            <span aria-hidden="true" className="font-display text-5xl leading-none text-accent">
+            <span aria-hidden="true" className="font-display text-4xl leading-none text-accent">
               {String(index + 1).padStart(2, "0")}
             </span>
             <span className="text-sm font-semibold text-muted">{item.label}</span>

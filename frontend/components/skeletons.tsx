@@ -32,7 +32,7 @@ function HeadingSkeleton() {
   return (
     <div className="flex flex-col gap-4">
       <Bone className="h-3 w-28" />
-      <Bone className="h-[clamp(2.25rem,6vw,4.75rem)] w-3/5 max-w-xl" />
+      <Bone className="h-[clamp(2rem,5vw,4rem)] w-3/5 max-w-xl" />
     </div>
   );
 }
@@ -127,9 +127,9 @@ export function PostListSkeleton() {
 /** The home page below the hero: its first section (the work stack's headline and first card), a screen tall. */
 export function HomeSectionsSkeleton() {
   return (
-    <Loading label="Loading" className="min-h-svh border-t border-line py-20 sm:py-28">
+    <Loading label="Loading" className="min-h-svh border-t border-line py-16 sm:py-22">
       <Container className="flex flex-col gap-12">
-        <Bone className="h-[clamp(3rem,7.5vw,7.25rem)] w-[min(36rem,80%)]" />
+        <Bone className="h-[clamp(2.625rem,6.2vw,5.75rem)] w-[min(36rem,80%)]" />
         <Bone className="h-[26rem] rounded-card md:h-[min(72svh,40rem)]" />
       </Container>
     </Loading>
@@ -154,7 +154,7 @@ export function AboutSkeleton() {
           <Bone className="h-12 w-36 rounded-btn" />
         </div>
       </Container>
-      <div className="border-t border-line py-20 sm:py-28">
+      <div className="border-t border-line py-16 sm:py-22">
         <Container className="flex flex-col gap-10">
           <HeadingSkeleton />
           <div>
@@ -172,10 +172,10 @@ export function AboutSkeleton() {
 export function GallerySkeleton() {
   return (
     <Loading label="Loading the gallery" className="min-h-svh">
-      <Container className="flex flex-col gap-12 py-16 sm:py-24">
+      <Container className="flex flex-col gap-12 py-14 sm:py-20">
         <div className="flex flex-col gap-6">
           <Bone className="h-4 w-56" />
-          <Bone className="h-[clamp(2.75rem,7vw,6.5rem)] w-3/5" />
+          <Bone className="h-[clamp(2.5rem,5.7vw,5.25rem)] w-3/5" />
           <Bone className="h-4 w-40" />
         </div>
         <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
@@ -192,11 +192,11 @@ export function GallerySkeleton() {
 export function ArticleSkeleton({ narrow = false }: { narrow?: boolean }) {
   return (
     <Loading label="Loading">
-      <Container className={cn("flex flex-col gap-10 py-16 sm:py-24", narrow && "max-w-3xl")}>
+      <Container className={cn("flex flex-col gap-10 py-14 sm:py-20", narrow && "max-w-3xl")}>
         <Bone className="h-3 w-28" />
         <div className="flex flex-col gap-6">
           <Bone className="h-3 w-32" />
-          <Bone className="h-[clamp(2.25rem,6vw,4.75rem)] w-4/5" />
+          <Bone className="h-[clamp(2rem,5vw,4rem)] w-4/5" />
           <div className="flex max-w-2xl flex-col gap-3">
             <Bone className="h-6 w-full" />
             <Bone className="h-6 w-2/3" />

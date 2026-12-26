@@ -27,7 +27,7 @@ const FIRST_ROW = 3;
 
 export default function ProjectsPage({ searchParams }: PageProps<"/projects">) {
   return (
-    <Container className="flex flex-col gap-12 py-16 sm:py-24">
+    <Container className="flex flex-col gap-12 py-14 sm:py-20">
       <PosterHeading as="h1" title="Projects" />
       {/* The fallback fills the screen, so the footer never jumps when the list streams in. */}
       <Suspense fallback={<ProjectListSkeleton />}>
@@ -107,7 +107,7 @@ function ProjectTabs({ index, current }: { index: readonly ProjectIndexEntry[]; 
               href={listHref("/projects", { type: value })}
               aria-current={value === current ? "page" : undefined}
               className={cn(
-                "-mb-px inline-flex min-h-11 items-start gap-1.5 border-b-4 pb-3 font-display text-[clamp(1.5rem,3.4vw,2.5rem)] leading-none tracking-[-0.02em] transition-colors",
+                "-mb-px inline-flex min-h-11 items-start gap-1.5 border-b-4 pb-3 font-display text-[clamp(1.375rem,2.8vw,2.125rem)] leading-none tracking-[-0.02em] transition-colors",
                 value === current ? "border-accent text-paper" : "border-transparent text-muted hover:text-accent",
               )}
             >

@@ -47,7 +47,7 @@ async function PostArticle({ params }: Pick<PageProps<"/blog/[slug]">, "params">
   return (
     <article>
       <JsonLd nodes={postStructuredData(post)} />
-      <Container className="flex flex-col gap-12 py-16 sm:py-24">
+      <Container className="flex flex-col gap-12 py-14 sm:py-20">
         <Link href="/blog" className="inline-flex w-fit items-center text-sm font-semibold text-muted hover:text-accent pointer-coarse:min-h-11">
           ← All posts
         </Link>
@@ -60,7 +60,7 @@ async function PostArticle({ params }: Pick<PageProps<"/blog/[slug]">, "params">
               </Link>
             )}
           </p>
-          <h1 className="font-display text-[clamp(2.75rem,6.5vw,6rem)] leading-[0.9] tracking-[-0.035em]">{post.title}</h1>
+          <h1 className="font-display text-[clamp(2.5rem,5.4vw,5rem)] leading-[0.9] tracking-[-0.035em]">{post.title}</h1>
           {post.excerpt && <p className="max-w-2xl text-xl leading-relaxed text-muted">{post.excerpt}</p>}
         </header>
         {cover && (

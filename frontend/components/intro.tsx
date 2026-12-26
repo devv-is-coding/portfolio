@@ -166,7 +166,7 @@ export function Intro() {
     >
       {/* In the headline cut (bold, narrow) like the counter, so the whole screen reads as one poster. */}
       {/* Phones: one under the other, so neither wraps. */}
-      <div className="intro-content flex flex-col gap-2 font-display text-[clamp(1.5rem,2.6vw,2.5rem)] leading-none tracking-[-0.02em] sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+      <div className="intro-content flex flex-col gap-2 font-display text-[clamp(1.375rem,2.2vw,2.125rem)] leading-none tracking-[-0.02em] sm:flex-row sm:items-start sm:justify-between sm:gap-6">
         <span className="motion-word">
           <span className="motion-word-inner">{SITE.name}</span>
         </span>
@@ -179,7 +179,7 @@ export function Intro() {
           paint near the end and push LCP past 2.5 s). */}
       {/* At the bar's right end, where the fill is heading; the blank leading digits fall on
           the left, so the number and its % stay together. */}
-      <p className="intro-content intro-count flex items-end self-end justify-self-end font-display text-[clamp(7rem,30vw,22rem)] leading-none tracking-[-0.04em] tabular-nums">
+      <p className="intro-content intro-count flex items-end self-end justify-self-end font-display text-[clamp(6.25rem,25vw,18rem)] leading-none tracking-[-0.04em] tabular-nums">
         {DIGIT_STRIPS.map((strip, column) => (
           <span key={column} className="intro-digit">
             <span className="intro-strip">{strip}</span>

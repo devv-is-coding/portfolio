@@ -23,7 +23,7 @@ export async function SkillRows() {
   const withProjects = slugsWithProjects(projectIndex);
   return (
     // overflow-x-clip: the flood runs to the screen's edges, never past them.
-    <section className="below-fold overflow-x-clip border-t border-line py-20 sm:py-28">
+    <section className="below-fold overflow-x-clip border-t border-line py-16 sm:py-22">
       <Container className="flex flex-col gap-12">
         <PosterHeading
           title="Skills"
@@ -39,7 +39,7 @@ export async function SkillRows() {
             >
               <h3 className="flood-soft text-sm font-semibold text-muted">{group.category}</h3>
               <ul
-                className="flood-title flex flex-wrap items-baseline gap-x-3 gap-y-1 font-display text-[clamp(1.75rem,3.4vw,3.25rem)] leading-none tracking-[-0.02em]"
+                className="flood-title flex flex-wrap items-baseline gap-x-3 gap-y-1 font-display text-[clamp(1.5rem,2.8vw,2.625rem)] leading-none tracking-[-0.02em]"
                 aria-label={`${group.category} skills`}
               >
                 {group.skills.map((skill, position) => (

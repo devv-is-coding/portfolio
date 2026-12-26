@@ -31,18 +31,18 @@
   --radius-card: 20px;
 
   /* Headline sizes for the bold narrow cut (`font-display`): set tight, as a poster. */
-  /* The hero headline: 21% of its column's width, so its longest line ("solutions.") fills it,
-     and capped by the screen's height so four lines fit one screen. The column's width comes
-     from the screen width and the page's padding and gap (the wider screens' values are in
-     the base layer below) instead of a container query, which cost an extra layout pass. */
-  --text-display: min(calc((100vw - 2.5rem) * 0.21), 11svh);
-  --text-display--line-height: 0.88;
+  /* The hero headline: two lines, the longer one ("creating solutions.") a little narrower than
+     its column, and capped by the screen's height. The column's width comes from the screen
+     width and the page's padding and gap (the wider screens' values are in the base layer
+     below) instead of a container query, which cost an extra layout pass. */
+  --text-display: min(calc((100vw - 2.5rem) * 0.15), 13svh);
+  --text-display--line-height: 0.92;
   --text-display--letter-spacing: -0.035em;
   /* A home section's poster headline ("Selected work", "Skills"). */
-  --text-poster: clamp(3.5rem, 9vw, 8.5rem);
+  --text-poster: clamp(3rem, 7.2vw, 6.75rem);
   --text-poster--line-height: 0.86;
   --text-poster--letter-spacing: -0.035em;
-  --text-headline: clamp(2.5rem, 3.2vw + 1.5rem, 4.75rem);
+  --text-headline: clamp(2.25rem, 2.6vw + 1.35rem, 3.875rem);
   --text-headline--line-height: 0.92;
   --text-headline--letter-spacing: -0.03em;
   /* Labels, dates and meta: 13px at 500, sentence case (never tracked capitals). */
@@ -77,19 +77,19 @@
      the 80rem container. */
   @media (width >= 40rem) {
     :root {
-      --text-display: min(calc((100vw - 4rem) * 0.21), 11svh);
+      --text-display: min(calc((100vw - 4rem) * 0.15), 13svh);
     }
   }
 
   @media (width >= 48rem) {
     :root {
-      --text-display: min(calc((min(100vw, 80rem) - 6.5rem) * 0.105), 11svh);
+      --text-display: min(calc((min(100vw, 80rem) - 6.5rem) * 0.075), 13svh);
     }
   }
 
   @media (width >= 64rem) {
     :root {
-      --text-display: min(calc((min(100vw, 80rem) - 7.5rem) * 0.105), 11svh);
+      --text-display: min(calc((min(100vw, 80rem) - 7.5rem) * 0.075), 13svh);
     }
   }
 
@@ -313,9 +313,10 @@ html[data-intro="leaving"] .intro-content {
  * is complete about when the panel lands (0.9 s).
  */
 .hero-mask {
+  /* Room for the letters' tails (the "g" hangs below its tight line), taken back outside. */
   overflow: hidden;
-  padding-block: 0.06em;
-  margin-block: -0.06em;
+  padding-block: 0.06em 0.18em;
+  margin-block: -0.06em -0.18em;
 }
 
 .hero-line {
@@ -583,5 +584,46 @@ html[data-intro-played] .hero-fade {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* A gallery folder's pictures (collage.tsx): rows that fill the page's width. lib/collage.ts
+   gives each tile its row's length, its part of the row and its shape, once for phones and once
+   for wider screens. The 0.1px keeps rounding from pushing a row's last tile onto the next line
+   (growing takes it back). A row is never taller than what the screen shows below the header:
+   its pictures shrink inside their tiles, so each can be seen whole on any device. */
+.collage {
+  --gutter: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gutter);
+}
+
+.collage-tile {
+  position: relative;
+  flex: 1 1 calc((100% - (var(--n) - 1) * var(--gutter)) * var(--share) - 0.1px);
+  min-width: 0;
+  aspect-ratio: var(--ratio);
+  max-height: calc(100svh - 6rem);
+  overflow: hidden;
+}
+
+/* The edge, over the picture: a border would take a pixel of the tile's shape. */
+.collage-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-line);
+  border-radius: inherit;
+}
+
+@media (width >= 48rem) {
+  .collage {
+    --gutter: 0.75rem;
+  }
+
+  .collage-tile {
+    flex-basis: calc((100% - (var(--wide-n) - 1) * var(--gutter)) * var(--wide-share) - 0.1px);
+    aspect-ratio: var(--wide-ratio);
   }
 }

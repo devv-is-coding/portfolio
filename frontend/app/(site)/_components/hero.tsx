@@ -11,12 +11,10 @@ import portrait from "@/public/images/portrait.webp";
 
 const PORTRAIT_ALT = `Portrait of ${SITE.name}`;
 
-// The headline in four poster lines; one word in the accent.
+// The headline in two poster lines, each about as wide as its column; one word in the accent.
 const HEADLINE = [
-  { text: "Building", accent: false },
-  { text: "systems,", accent: false },
-  { text: "creating", accent: true },
-  { text: "solutions.", accent: false },
+  { accent: null, text: "Building systems," },
+  { accent: "creating", text: "solutions." },
 ];
 
 // The portrait is a likely LCP: loaded at once, at high priority. getImageProps() gives the
@@ -39,9 +37,10 @@ const { props: portraitProps } = getImageProps({
 export function Hero() {
   return (
     // One screen below the header (h-16 + its 1px border) from md up; taller only when the
-    // content can't fit (min-h-fit). Phones scroll.
+    // content can't fit (min-h-fit). Phones scroll, and a tablet held upright takes just the
+    // height it needs: a full screen left a third of it empty.
     // overflow-x-clip: the portrait (110% of the block's height, its own width) never pushes the page sideways.
-    <section className="hero flex flex-col overflow-x-clip md:h-[calc(100svh-4rem-1px)] md:min-h-fit">
+    <section className="hero flex flex-col overflow-x-clip md:h-[calc(100svh-4rem-1px)] md:min-h-fit md:portrait:h-auto">
       <Container className="grid flex-1 gap-10 py-8 md:grid-cols-2 md:gap-10 md:pb-6 lg:gap-14">
         {/* One group, centred in the column: on a tall screen the line and the buttons stay
             with the headline instead of dropping to the column's foot. */}
@@ -52,15 +51,13 @@ export function Hero() {
             <h1 className="font-display text-display">
               {/* A real space between the lines: block boxes alone leave the text glued together
                   for search engines and some screen readers ("Buildingsystems,"). */}
-              {HEADLINE.map((line, index) => (
-                <Fragment key={line.text}>
+              {HEADLINE.map(({ accent, text }, index) => (
+                <Fragment key={text}>
                   {index > 0 && " "}
                   <span className="hero-mask block">
-                    <span
-                      className={line.accent ? "hero-line block text-accent" : "hero-line block"}
-                      style={{ "--line": index } as CSSProperties}
-                    >
-                      {line.text}
+                    <span className="hero-line block whitespace-nowrap" style={{ "--line": index } as CSSProperties}>
+                      {accent && <span className="text-accent">{accent} </span>}
+                      {text}
                     </span>
                   </span>
                 </Fragment>
@@ -89,7 +86,7 @@ export function Hero() {
             the sleeves. data-intro-target: the welcome screen shrinks into this box. */}
         <div
           data-intro-target
-          className="hero-block relative mt-14 min-h-[26rem] rounded-card bg-cream [clip-path:inset(-100%_0_0_0_round_0_0_var(--radius-card)_var(--radius-card))] md:mt-16 md:min-h-0 md:portrait:aspect-[0.8] md:portrait:self-end"
+          className="hero-block relative mt-12 min-h-[24rem] rounded-card bg-cream [clip-path:inset(-100%_0_0_0_round_0_0_var(--radius-card)_var(--radius-card))] md:mt-16 md:min-h-0 md:portrait:aspect-[0.8] md:portrait:self-end"
         >
           <picture className="contents">
             <img

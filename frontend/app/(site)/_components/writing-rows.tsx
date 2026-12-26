@@ -15,7 +15,7 @@ export async function WritingRows() {
   }
   return (
     // overflow-x-clip: the flood runs to the screen's edges, never past them.
-    <section className="below-fold overflow-x-clip border-t border-line py-20 sm:py-28">
+    <section className="below-fold overflow-x-clip border-t border-line py-16 sm:py-22">
       <Container className="flex flex-col gap-12">
         <PosterHeading title="Latest writing" action={<TextLink href="/blog">See all posts</TextLink>} />
         <ul className="border-t border-line">

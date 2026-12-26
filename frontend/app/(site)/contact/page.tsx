@@ -15,7 +15,7 @@ export const metadata = pageMetadata({
 
 export default function ContactPage() {
   return (
-    <Container className="flex flex-col gap-12 py-16 sm:py-24">
+    <Container className="flex flex-col gap-12 py-14 sm:py-20">
       <div className="flex flex-col gap-6">
         <PosterHeading as="h1" title="Get in touch" />
         <p className="max-w-2xl text-lg leading-relaxed text-muted">
@@ -57,7 +57,7 @@ async function ContactDetails() {
               className="group flex items-center justify-between gap-4 py-5 transition-colors hover:text-accent"
             >
               <span className="flex min-w-0 flex-col">
-                <span className="font-display text-[clamp(1.75rem,2.6vw,2.5rem)] leading-none tracking-[-0.02em]">
+                <span className="font-display text-[clamp(1.5rem,2.2vw,2.125rem)] leading-none tracking-[-0.02em]">
                   {link.label}
                 </span>
                 {link.detail && <span className="mt-2 truncate text-sm text-muted">{link.detail}</span>}
