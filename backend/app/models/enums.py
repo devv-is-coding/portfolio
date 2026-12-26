@@ -1,6 +1,6 @@
 """Enums shared by models, services and API schemas.
 
-Status enums are stored as TINYINT codes (app/models/base.py, `status_column`); the
+Stored enums are TINYINT codes (app/models/base.py, `code_column`); the
 `*_CODES` mappings below fix those numbers. Never renumber a member: stored rows keep
 their numbers.
 """
@@ -22,6 +22,21 @@ PUBLICATION_STATUS_CODES: Final[Mapping[PublicationStatus, int]] = {
     PublicationStatus.DRAFT: 0,
     PublicationStatus.PUBLISHED: 1,
     PublicationStatus.ARCHIVED: 2,
+}
+
+
+class ProjectType(StrEnum):
+    """Which tab of the projects page a project is under."""
+
+    WORK = "work"
+    PERSONAL = "personal"
+    HOBBY = "hobby"
+
+
+PROJECT_TYPE_CODES: Final[Mapping[ProjectType, int]] = {
+    ProjectType.WORK: 0,
+    ProjectType.PERSONAL: 1,
+    ProjectType.HOBBY: 2,
 }
 
 

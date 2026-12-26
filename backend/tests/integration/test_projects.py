@@ -119,6 +119,7 @@ async def test_patch_publishes_and_audits_both_fields(
         ({"title": "日本語"}, 422, "body.slug"),
         ({"title": "A", "slug": "Not Valid"}, 422, "body.slug"),
         ({"title": "A", "status": "deleted"}, 422, "body.status"),
+        ({"title": "A", "project_type": "school"}, 422, "body.project_type"),
         ({"title": "A", "live_url": "javascript:alert(1)"}, 422, "body.live_url"),
         ({"title": "A", "short_description": "x" * 501}, 422, "body.short_description"),
         ({"title": "A", "thumbnail_media_id": 999_999_999}, 422, "body.thumbnail_media_id"),
@@ -205,6 +206,35 @@ async def test_public_list_filters_searches_and_sorts(
     assert await slugs("q=markdown") == ["blog-engine"]
     assert await slugs("sort=-display_order") == ["shop", "blog-engine"]
     assert (await client.get("/projects?sort=created_at")).status_code == 422
+
+
+async def test_project_type_defaults_to_work_and_filters_both_lists(
+    client: AsyncClient, admin_headers: dict[str, str], db_session: AsyncSession
+) -> None:
+    work = await _create(client, admin_headers, title="Client site", status="published")
+    await _create(client, admin_headers, title="Synth", status="published", project_type="hobby")
+    moved = await client.patch(
+        f"/admin/projects/{work['id']}", json={"project_type": "personal"}, headers=admin_headers
+    )
+    cleared = await client.patch(
+        f"/admin/projects/{work['id']}", json={"project_type": None}, headers=admin_headers
+    )
+
+    async def slugs(path: str) -> list[str]:
+        return [p["slug"] for p in (await client.get(path, headers=admin_headers)).json()["items"]]
+
+    assert (work["project_type"], moved.json()["project_type"]) == ("work", "personal")
+    assert cleared.status_code == 422
+    for path in ("/projects", "/admin/projects"):
+        assert await slugs(f"{path}?project_type=hobby") == ["synth"]
+        assert await slugs(f"{path}?project_type=personal") == ["client-site"]
+        assert await slugs(f"{path}?project_type=work") == []
+        assert (
+            await client.get(f"{path}?project_type=x", headers=admin_headers)
+        ).status_code == 422
+    assert (await client.get("/projects/synth")).json()["project_type"] == "hobby"
+    [entry] = await audit_entries(db_session, "project.update")
+    assert entry.details == {"project_type": {"old": "work", "new": "personal"}}
 
 
 # --- admin reads, update, delete -------------------------------------------------------

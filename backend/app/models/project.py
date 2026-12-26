@@ -13,9 +13,15 @@ from app.models.base import (
     IdMixin,
     TimestampMixin,
     UnsignedBigInt,
+    code_column,
     status_column,
 )
-from app.models.enums import PUBLICATION_STATUS_CODES, PublicationStatus
+from app.models.enums import (
+    PROJECT_TYPE_CODES,
+    PUBLICATION_STATUS_CODES,
+    ProjectType,
+    PublicationStatus,
+)
 
 if TYPE_CHECKING:
     from app.models.media import Media
@@ -52,6 +58,9 @@ class Project(IdMixin, TimestampMixin, Base):
     repository_url: Mapped[str | None] = mapped_column(String(2048))
     status: Mapped[PublicationStatus] = status_column(
         PUBLICATION_STATUS_CODES, default=PublicationStatus.DRAFT
+    )
+    project_type: Mapped[ProjectType] = code_column(
+        "project_type", PROJECT_TYPE_CODES, default=ProjectType.WORK
     )
     is_featured: Mapped[bool] = mapped_column(default=False, server_default=false())
     display_order: Mapped[int] = mapped_column(default=0, server_default=text("0"))

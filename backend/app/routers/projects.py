@@ -8,7 +8,7 @@ from app.core.imagekit import MediaUrlEndpointDep
 from app.core.pagination import Page, PageParamsDep, SearchQuery, Sort, sort_query
 from app.core.slugs import Slug
 from app.dependencies import AuditContextDep, IdempotencyKeyDep, get_current_user
-from app.models.enums import PublicationStatus
+from app.models.enums import ProjectType, PublicationStatus
 from app.schemas.project import (
     ProjectAdminRead,
     ProjectCreate,
@@ -32,6 +32,7 @@ admin_router = APIRouter(
 
 ProjectId = Annotated[int, Path(ge=1)]
 ImageId = Annotated[int, Path(ge=1)]
+ProjectTypeQuery = Annotated[ProjectType | None, Query(description="Only this type.")]
 PublicSort = Annotated[
     Sort, Depends(sort_query("display_order", "published_at", "title", default="display_order"))
 ]
@@ -50,12 +51,20 @@ async def list_projects(
     page: PageParamsDep,
     sort: PublicSort,
     q: SearchQuery = None,
+    project_type: ProjectTypeQuery = None,
     featured: Annotated[bool | None, Query(description="Only featured (or not).")] = None,
     skill: Annotated[str | None, Query(max_length=120, description="A skill slug.")] = None,
 ) -> Page[ProjectSummary]:
     """Published projects. `q` searches the title and short description."""
     return await projects_service.list_published(
-        session, url_endpoint, featured=featured, skill_slug=skill, q=q, sort=sort, page=page
+        session,
+        url_endpoint,
+        project_type=project_type,
+        featured=featured,
+        skill_slug=skill,
+        q=q,
+        sort=sort,
+        page=page,
     )
 
 
@@ -79,10 +88,17 @@ async def list_all_projects(
     project_status: Annotated[
         PublicationStatus | None, Query(alias="status", description="Only this status.")
     ] = None,
+    project_type: ProjectTypeQuery = None,
 ) -> Page[ProjectAdminRead]:
     """Every project, whatever its status, newest first by default."""
     return await projects_service.list_all(
-        session, url_endpoint, status=project_status, q=q, sort=sort, page=page
+        session,
+        url_endpoint,
+        status=project_status,
+        project_type=project_type,
+        q=q,
+        sort=sort,
+        page=page,
     )
 
 

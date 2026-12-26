@@ -7,7 +7,7 @@ from app.core.pagination import Page, PageParams, Sort
 from app.core.slugs import slug_or_explicit
 from app.core.validators import ensure_date_order
 from app.models import Project, ProjectImage
-from app.models.enums import MediaKind, PublicationStatus
+from app.models.enums import MediaKind, ProjectType, PublicationStatus
 from app.repositories.project_images import ProjectImageRepository
 from app.repositories.projects import ProjectRepository
 from app.repositories.skills import SkillRepository
@@ -55,6 +55,7 @@ def _summary_fields(project: Project, url_endpoint: str | None) -> dict[str, obj
         "thumbnail": to_public(project.thumbnail, url_endpoint),
         "live_url": project.live_url,
         "repository_url": project.repository_url,
+        "project_type": project.project_type,
         "is_featured": project.is_featured,
         "display_order": project.display_order,
         "published_at": project.published_at,
@@ -102,6 +103,7 @@ async def list_published(
     session: AsyncSession,
     url_endpoint: str | None,
     *,
+    project_type: ProjectType | None,
     featured: bool | None,
     skill_slug: str | None,
     q: str | None,
@@ -109,7 +111,13 @@ async def list_published(
     page: PageParams,
 ) -> Page[ProjectSummary]:
     items, total = await ProjectRepository(session).search(
-        published_only=True, featured=featured, skill_slug=skill_slug, q=q, sort=sort, page=page
+        published_only=True,
+        project_type=project_type,
+        featured=featured,
+        skill_slug=skill_slug,
+        q=q,
+        sort=sort,
+        page=page,
     )
     summaries = [ProjectSummary.model_validate(_summary_fields(p, url_endpoint)) for p in items]
     return Page.create(summaries, total, page)
@@ -130,12 +138,13 @@ async def list_all(
     url_endpoint: str | None,
     *,
     status: PublicationStatus | None,
+    project_type: ProjectType | None,
     q: str | None,
     sort: Sort,
     page: PageParams,
 ) -> Page[ProjectAdminRead]:
     items, total = await ProjectRepository(session).search(
-        published_only=False, status=status, q=q, sort=sort, page=page
+        published_only=False, status=status, project_type=project_type, q=q, sort=sort, page=page
     )
     return Page.create([to_admin_read(p, url_endpoint) for p in items], total, page)
 

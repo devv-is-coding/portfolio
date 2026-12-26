@@ -38,7 +38,7 @@ from app.models import (
     SiteSetting,
     Skill,
 )
-from app.models.enums import ContactMessageStatus, PublicationStatus
+from app.models.enums import ContactMessageStatus, ProjectType, PublicationStatus
 
 PROJECTS = 100
 IMAGES_PER_PROJECT = 3
@@ -119,6 +119,13 @@ async def seed(session: AsyncSession, rng: random.Random) -> None:
             thumbnail=_media(f"thumb-{n}"),
             live_url=f"https://example.com/seed/{n}",
             status=status,
+            # Mostly work, as many hobby as personal projects.
+            project_type=(
+                ProjectType.WORK,
+                ProjectType.PERSONAL,
+                ProjectType.WORK,
+                ProjectType.HOBBY,
+            )[n % 4],
             is_featured=n % 10 == 0,
             display_order=n,
             published_at=now - timedelta(days=n) if status is PublicationStatus.PUBLISHED else None,

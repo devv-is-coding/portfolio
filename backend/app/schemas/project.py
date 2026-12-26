@@ -4,7 +4,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.slugs import Slug
-from app.models.enums import PublicationStatus
+from app.models.enums import ProjectType, PublicationStatus
 from app.schemas.fields import (
     BlankToNone,
     DisplayOrder,
@@ -42,6 +42,7 @@ class ProjectCreate(BaseModel):
                     "live_url": "https://shop.example.com",
                     "repository_url": "https://github.com/ada/shop",
                     "status": "published",
+                    "project_type": "work",
                     "is_featured": True,
                     "display_order": 1,
                     "started_on": "2025-03-01",
@@ -62,6 +63,9 @@ class ProjectCreate(BaseModel):
     live_url: WebUrl | None = None
     repository_url: WebUrl | None = None
     status: PublicationStatus = PublicationStatus.DRAFT
+    project_type: ProjectType = Field(
+        default=ProjectType.WORK, description="The tab it is under on the projects page."
+    )
     is_featured: bool = False
     display_order: DisplayOrder = 0
     published_at: UtcDateTime | None = Field(
@@ -87,6 +91,7 @@ class ProjectUpdate(BaseModel):
     live_url: WebUrl | None = None
     repository_url: WebUrl | None = None
     status: Annotated[PublicationStatus | None, NotNull] = None
+    project_type: Annotated[ProjectType | None, NotNull] = None
     is_featured: Annotated[bool | None, NotNull] = None
     display_order: Annotated[DisplayOrder | None, NotNull] = None
     published_at: UtcDateTime | None = None
@@ -147,6 +152,7 @@ class ProjectSummary(BaseModel):
     thumbnail: PublicMedia | None
     live_url: str | None
     repository_url: str | None
+    project_type: ProjectType
     is_featured: bool
     display_order: int
     published_at: datetime | None
