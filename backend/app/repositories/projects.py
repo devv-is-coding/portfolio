@@ -3,7 +3,7 @@ from sqlalchemy.orm import joinedload, selectinload
 from sqlalchemy.sql.base import ExecutableOption
 
 from app.core.pagination import PageParams, Sort
-from app.models import Project, ProjectImage, Skill
+from app.models import Project, ProjectFolder, ProjectImage, Skill
 from app.models.enums import ProjectType, PublicationStatus
 from app.repositories.base import BaseRepository, SortColumns, apply_sort, search_filter
 
@@ -22,6 +22,7 @@ def _summary_options() -> list[ExecutableOption]:
 def _detail_options() -> list[ExecutableOption]:
     return [
         *_summary_options(),
+        selectinload(Project.folders).joinedload(ProjectFolder.cover),
         selectinload(Project.images).joinedload(ProjectImage.media),
     ]
 

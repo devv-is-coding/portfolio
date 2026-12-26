@@ -13,6 +13,9 @@ from app.schemas.project import (
     ProjectAdminRead,
     ProjectCreate,
     ProjectDetail,
+    ProjectFolderCreate,
+    ProjectFolderRead,
+    ProjectFolderUpdate,
     ProjectImageCreate,
     ProjectImageRead,
     ProjectImageUpdate,
@@ -32,6 +35,7 @@ admin_router = APIRouter(
 
 ProjectId = Annotated[int, Path(ge=1)]
 ImageId = Annotated[int, Path(ge=1)]
+FolderId = Annotated[int, Path(ge=1)]
 ProjectTypeQuery = Annotated[ProjectType | None, Query(description="Only this type.")]
 PublicSort = Annotated[
     Sort, Depends(sort_query("display_order", "published_at", "title", default="display_order"))
@@ -141,7 +145,8 @@ async def update_project(
 async def delete_project(
     project_id: ProjectId, context: AuditContextDep, session: SessionDep
 ) -> Response:
-    """Delete the project with its gallery and skill links (media files stay)."""
+    """Delete the project with its gallery, folders included, and skill links (media files
+    stay)."""
     await projects_service.delete(session, context, project_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -169,8 +174,8 @@ async def add_project_image(
     url_endpoint: MediaUrlEndpointDep,
     idempotency_key: IdempotencyKeyDep = None,
 ) -> ProjectImageRead:
-    """Add an image from the media library to the gallery. A repeat with the same
-    `Idempotency-Key` returns the first one."""
+    """Add an image from the media library to the gallery or one of its folders. A repeat
+    with the same `Idempotency-Key` returns the first one."""
     return await projects_service.add_image(
         session, url_endpoint, context, project_id, body, idempotency_key
     )
@@ -185,7 +190,7 @@ async def update_project_image(
     session: SessionDep,
     url_endpoint: MediaUrlEndpointDep,
 ) -> ProjectImageRead:
-    """Change the alt text override or the position in the gallery."""
+    """Change the alt text override, the folder or the position in it."""
     return await projects_service.update_image(
         session, url_endpoint, context, project_id, image_id, body
     )
@@ -201,4 +206,53 @@ async def delete_project_image(
 ) -> Response:
     """Remove the image from the gallery; the media file stays in the library."""
     await projects_service.delete_image(session, context, project_id, image_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@admin_router.post(
+    "/{project_id}/folders", status_code=status.HTTP_201_CREATED, responses=error_responses(404)
+)
+async def add_project_folder(
+    project_id: ProjectId,
+    body: ProjectFolderCreate,
+    context: AuditContextDep,
+    session: SessionDep,
+    url_endpoint: MediaUrlEndpointDep,
+    idempotency_key: IdempotencyKeyDep = None,
+) -> ProjectFolderRead:
+    """Add a folder to the gallery, or inside another folder (`parent_id`), at most 10
+    levels deep. A cover image is required. A repeat with the same `Idempotency-Key`
+    returns the first one."""
+    return await projects_service.add_folder(
+        session, url_endpoint, context, project_id, body, idempotency_key
+    )
+
+
+@admin_router.patch("/{project_id}/folders/{folder_id}", responses=error_responses(404))
+async def update_project_folder(
+    project_id: ProjectId,
+    folder_id: FolderId,
+    body: ProjectFolderUpdate,
+    context: AuditContextDep,
+    session: SessionDep,
+    url_endpoint: MediaUrlEndpointDep,
+) -> ProjectFolderRead:
+    """Rename a folder, change its cover or position, or move it with everything inside.
+    Moving a folder into itself or a folder it holds is a 422."""
+    return await projects_service.update_folder(
+        session, url_endpoint, context, project_id, folder_id, body
+    )
+
+
+@admin_router.delete(
+    "/{project_id}/folders/{folder_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=error_responses(404),
+)
+async def delete_project_folder(
+    project_id: ProjectId, folder_id: FolderId, context: AuditContextDep, session: SessionDep
+) -> Response:
+    """Delete the folder with every folder and image inside it; media files stay in the
+    library."""
+    await projects_service.delete_folder(session, context, project_id, folder_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

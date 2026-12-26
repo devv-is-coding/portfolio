@@ -28,6 +28,8 @@ EndedOn = Annotated[date | None, Field(description="When it ended; left out or n
 Role = Annotated[str | None, Field(max_length=200, examples=["Full-stack developer"]), BlankToNone]
 Problem = Annotated[str | None, Field(max_length=500), BlankToNone]
 Outcome = Annotated[str | None, Field(max_length=500), BlankToNone]
+FolderName = Annotated[RequiredText, Field(max_length=100)]
+FolderId = Annotated[int | None, Field(ge=1)]
 
 
 class ProjectCreate(BaseModel):
@@ -102,6 +104,28 @@ class ProjectUpdate(BaseModel):
     outcome: Outcome = None
 
 
+class ProjectFolderCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: FolderName
+    cover_media_id: MediaId = Field(description="An image; every folder needs a cover.")
+    parent_id: FolderId = Field(
+        default=None, description="The folder it goes in; left out or null: the gallery itself."
+    )
+    display_order: DisplayOrder = 0
+
+
+class ProjectFolderUpdate(BaseModel):
+    """Only the fields sent change; `parent_id: null` moves it to the gallery itself."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: Annotated[FolderName | None, NotNull] = None
+    cover_media_id: Annotated[MediaId | None, NotNull] = None
+    parent_id: FolderId = None
+    display_order: Annotated[DisplayOrder | None, NotNull] = None
+
+
 class ProjectImageCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -109,12 +133,18 @@ class ProjectImageCreate(BaseModel):
     alt_text: Annotated[str | None, Field(max_length=255), BlankToNone] = Field(
         default=None, description="Overrides the media's own alt text."
     )
+    folder_id: FolderId = Field(
+        default=None, description="The folder it goes in; left out or null: the gallery itself."
+    )
     display_order: DisplayOrder = 0
 
 
 class ProjectImageUpdate(BaseModel):
+    """Only the fields sent change; `folder_id: null` moves it to the gallery itself."""
+
     model_config = ConfigDict(extra="forbid")
 
+    folder_id: FolderId = None
     alt_text: Annotated[str | None, Field(max_length=255), BlankToNone] = None
     display_order: Annotated[DisplayOrder | None, NotNull] = None
 
@@ -135,8 +165,20 @@ class SkillSummary(BaseModel):
     slug: str
 
 
+class ProjectFolderRead(BaseModel):
+    """A gallery folder; the tree is a flat list, linked by `parent_id`."""
+
+    id: int
+    parent_id: int | None = Field(description="The folder it is in; null: the gallery itself.")
+    name: str
+    cover_media_id: int
+    cover: PublicMedia
+    display_order: int
+
+
 class ProjectImageRead(BaseModel):
     id: int
+    folder_id: int | None = Field(description="The folder it is in; null: the gallery itself.")
     media_id: int
     image: PublicMedia = Field(description="`alt_text` is the override, else the media's.")
     display_order: int
@@ -166,7 +208,8 @@ class ProjectDetail(ProjectSummary):
     role: str | None
     problem: str | None
     outcome: str | None
-    images: list[ProjectImageRead]
+    folders: list[ProjectFolderRead] = Field(description="Every gallery folder, at any depth.")
+    images: list[ProjectImageRead] = Field(description="Every gallery image, in any folder.")
     updated_at: datetime
 
 

@@ -117,7 +117,7 @@ async def update_media(
 
 
 @router.delete(
-    "/{media_id}", status_code=status.HTTP_204_NO_CONTENT, responses=error_responses(404)
+    "/{media_id}", status_code=status.HTTP_204_NO_CONTENT, responses=error_responses(404, 409)
 )
 async def delete_media(
     media_id: MediaId,
@@ -126,6 +126,7 @@ async def delete_media(
     delete_file: FileDeleterDep,
 ) -> Response:
     """Delete the file. Uses of it are cleared (avatar, thumbnail, icon, cover) or
-    removed (gallery images); the file is then deleted from ImageKit in the background."""
+    removed (gallery images); the file is then deleted from ImageKit in the background.
+    The cover of a gallery folder is a 409: give the folder another cover first."""
     await media_service.delete(session, context, media_id, delete_file)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

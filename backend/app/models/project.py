@@ -25,6 +25,7 @@ from app.models.enums import (
 
 if TYPE_CHECKING:
     from app.models.media import Media
+    from app.models.project_folder import ProjectFolder
     from app.models.project_image import ProjectImage
     from app.models.skill import Skill
 
@@ -82,6 +83,14 @@ class Project(IdMixin, TimestampMixin, Base):
         passive_deletes=True,
         # Stable order for images with the same display_order.
         order_by="(ProjectImage.display_order, ProjectImage.id)",
+    )
+    folders: Mapped[list[ProjectFolder]] = relationship(
+        back_populates="project",
+        lazy="raise",
+        # The database deletes them, loaded or not: the ORM doesn't know a folder's parent
+        # and could delete it before the folders inside it.
+        passive_deletes="all",
+        order_by="(ProjectFolder.display_order, ProjectFolder.id)",
     )
     skills: Mapped[list[Skill]] = relationship(
         secondary="project_skills",

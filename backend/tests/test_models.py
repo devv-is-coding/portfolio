@@ -31,6 +31,7 @@ def test_every_table_is_registered() -> None:
         "social_links",
         "skills",
         "projects",
+        "project_folders",
         "project_images",
         "project_skills",
         "experiences",
