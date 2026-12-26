@@ -20,10 +20,22 @@ export function toMediaChoice(item: components["schemas"]["MediaRead"]): MediaCh
   };
 }
 
-/** The media library as choices for media fields (newest first, up to 100 of each kind). */
+// The API's largest page.
+const ALL = 100;
+
+/** Every file of a kind, newest first: a field must always offer the file it has now. */
+async function choices(kind: "image" | "document"): Promise<MediaChoice[]> {
+  const items: MediaChoice[] = [];
+  for (let page = 1, pages = 1; page <= pages; page += 1) {
+    const list = await asAdmin((api) => api.GET("/admin/media", { params: { query: { kind, page, size: ALL } } }));
+    items.push(...list.items.map(toMediaChoice));
+    pages = list.pages;
+  }
+  return items;
+}
+
+/** The media library as choices for media fields. */
 export async function mediaOptions(): Promise<MediaOptions> {
-  const list = (kind: "image" | "document") =>
-    asAdmin((api) => api.GET("/admin/media", { params: { query: { kind, size: 100 } } }));
-  const [images, documents] = await Promise.all([list("image"), list("document")]);
-  return { image: images.items.map(toMediaChoice), document: documents.items.map(toMediaChoice) };
+  const [image, document] = await Promise.all([choices("image"), choices("document")]);
+  return { image, document };
 }

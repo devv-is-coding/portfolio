@@ -1,5 +1,6 @@
 import type { Field } from "@/lib/admin/fields";
 import { PUBLICATION_STATUS_OPTIONS } from "@/lib/admin/options";
+import { folderOptions, GALLERY, type GalleryFolder } from "@/lib/gallery";
 import { PROJECT_TYPES } from "@/lib/projects";
 
 export const PROJECT_FIELDS: readonly Field[] = [
@@ -22,7 +23,25 @@ export const PROJECT_FIELDS: readonly Field[] = [
   { kind: "number", name: "display_order", label: "Display order", min: 0, max: 10000, hint: "Lower comes first." },
 ];
 
-export const IMAGE_EDIT_FIELDS: readonly Field[] = [
-  { kind: "text", name: "alt_text", label: "Alt text", maxLength: 255 },
-  { kind: "number", name: "display_order", label: "Display order", min: 0, max: 10000 },
+/** A gallery picture; the project's folders are the choices (parsing works without them). */
+export function imageFields(folders: readonly GalleryFolder[] = []): readonly Field[] {
+  return [
+    { kind: "text", name: "alt_text", label: "Alt text", maxLength: 255 },
+    { kind: "select", name: "folder_id", label: "Folder", options: folderOptions(folders), emptyLabel: GALLERY },
+    { kind: "number", name: "display_order", label: "Display order", min: 0, max: 10000 },
+  ];
+}
+
+export const NEW_FOLDER_FIELDS: readonly Field[] = [
+  { kind: "text", name: "name", label: "Name", required: true, maxLength: 100 },
+  { kind: "media", name: "cover_media_id", label: "Cover photo", mediaKind: "image", upload: true, required: true, hint: "Every folder needs one." },
+  { kind: "number", name: "display_order", label: "Display order", min: 0, max: 10000, hint: "Lower comes first." },
 ];
+
+/** An existing folder: also where it is. It can't go inside itself, so those aren't offered. */
+export function folderFields(folders: readonly GalleryFolder[] = [], folderId?: number): readonly Field[] {
+  return [
+    ...NEW_FOLDER_FIELDS,
+    { kind: "select", name: "parent_id", label: "Inside", options: folderOptions(folders, folderId), emptyLabel: GALLERY },
+  ];
+}

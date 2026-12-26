@@ -78,7 +78,7 @@ export function ResourceForm({ fields, action, values = {}, media, submitLabel =
           case "select":
             return (
               <SelectField key={field.name} {...common} defaultValue={inputValue(field, value)}>
-                {!field.required && <option value="">None</option>}
+                {!field.required && <option value="">{field.emptyLabel ?? "None"}</option>}
                 {field.options.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
