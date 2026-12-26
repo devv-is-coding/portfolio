@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Pagination } from "@/components/pagination";
 import { ProjectCard } from "@/components/project-card";
@@ -10,14 +9,15 @@ import { Tag } from "@/components/ui/tag";
 import { getProjects, getSkillProjectCounts, getSkills } from "@/lib/api/public";
 import { projectGridClass } from "@/lib/project-grid";
 import { firstParam, listHref, pageParam } from "@/lib/search-params";
+import { pageMetadata } from "@/lib/metadata";
 import { SITE } from "@/lib/site";
 import { filterSkills } from "@/lib/skills";
 
-export const metadata: Metadata = {
-  title: "Projects",
-  description: `Projects built by ${SITE.name}.`,
-  alternates: { canonical: "/projects" },
-};
+export const metadata = pageMetadata({
+  path: "/projects",
+  title: "Web & Software Projects",
+  description: `Projects by ${SITE.name}, a full-stack developer in the Philippines: what each one does, the tools behind it, screenshots and links.`,
+});
 
 const PAGE_SIZE = 12;
 // Cards in the grid's first row on wide screens (projectGridClass: up to three columns).

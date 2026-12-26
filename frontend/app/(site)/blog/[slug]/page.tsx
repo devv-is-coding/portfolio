@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { JsonLd } from "@/components/json-ld";
 import { Markdown } from "@/components/markdown";
 import { MediaImage } from "@/components/media-image";
 import { ArticleSkeleton } from "@/components/skeletons";
@@ -9,23 +10,22 @@ import { Container } from "@/components/ui/container";
 import { Tag } from "@/components/ui/tag";
 import { getPost } from "@/lib/api/public";
 import { formatDate } from "@/lib/format";
+import { pageMetadata } from "@/lib/metadata";
 import { listHref } from "@/lib/search-params";
+import { postStructuredData } from "@/lib/structured-data";
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const post = await getPost((await params).slug);
   if (!post) {
     return { title: "Post not found" };
   }
-  return {
+  return pageMetadata({
+    path: `/blog/${post.slug}`,
     title: post.title,
-    description: post.excerpt ?? undefined,
-    alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: {
-      type: "article",
-      publishedTime: post.published_at ?? undefined,
-      images: post.cover ? [post.cover.url] : undefined,
-    },
-  };
+    description: post.excerpt,
+    image: post.cover,
+    article: { publishedTime: post.published_at ?? undefined },
+  });
 }
 
 /** Not prerendered per slug: the first visit renders and caches it (no API needed at build). */
@@ -46,6 +46,7 @@ async function PostArticle({ params }: Pick<PageProps<"/blog/[slug]">, "params">
 
   return (
     <article>
+      <JsonLd nodes={postStructuredData(post)} />
       <Container className="flex flex-col gap-12 py-16 sm:py-24">
         <Link href="/blog" className="inline-flex w-fit items-center text-sm font-semibold text-muted hover:text-accent pointer-coarse:min-h-11">
           ← All posts

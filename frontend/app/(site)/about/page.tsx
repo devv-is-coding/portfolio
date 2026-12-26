@@ -1,22 +1,23 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PosterHeading } from "@/components/poster-heading";
 import { AboutSkeleton } from "@/components/skeletons";
 import { Container } from "@/components/ui/container";
+import { pageMetadata } from "@/lib/metadata";
 import { SITE } from "@/lib/site";
 import { SkillsOverview } from "@/app/(site)/_components/home-sections";
 import {
+  AboutStructuredData,
   CertificationsSection,
   EducationSection,
   ExperienceSection,
   ProfileIntro,
 } from "./_components/about-sections";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: `Who ${SITE.name} is: experience, education, certifications and skills.`,
-  alternates: { canonical: "/about" },
-};
+export const metadata = pageMetadata({
+  path: "/about",
+  title: "Full-Stack Developer in the Philippines",
+  description: `About ${SITE.name}, a full-stack developer in the Philippines: work experience, education and skills, with a résumé to download.`,
+});
 
 export default function AboutPage() {
   return (
@@ -38,6 +39,7 @@ export default function AboutPage() {
           <EducationSection />
           <CertificationsSection />
           <SkillsOverview />
+          <AboutStructuredData />
         </div>
       </Suspense>
     </>

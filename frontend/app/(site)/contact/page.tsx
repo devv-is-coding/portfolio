@@ -1,17 +1,17 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PosterHeading } from "@/components/poster-heading";
 import { Container } from "@/components/ui/container";
 import { getProfile, readAtRequestTimeWithoutApi } from "@/lib/api/public";
+import { pageMetadata } from "@/lib/metadata";
 import { SITE } from "@/lib/site";
 import { platformName } from "@/lib/social";
 import { ContactForm } from "./_components/contact-form";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: `Get in touch with ${SITE.name}.`,
-  alternates: { canonical: "/contact" },
-};
+export const metadata = pageMetadata({
+  path: "/contact",
+  title: "Contact a Full-Stack Developer",
+  description: `Contact ${SITE.name}, a full-stack developer in the Philippines, about a full-stack or backend role, a freelance project or a question.`,
+});
 
 export default function ContactPage() {
   return (

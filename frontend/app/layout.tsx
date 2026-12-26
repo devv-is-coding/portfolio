@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Sans } from "next/font/google";
 import { Intro } from "@/components/intro";
 import { INTRO_GATE_SCRIPT } from "@/lib/intro";
+import { SITE_OPEN_GRAPH } from "@/lib/metadata";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -20,8 +21,10 @@ export const metadata: Metadata = {
   description: SITE.description,
   applicationName: SITE.name,
   authors: [{ name: SITE.name, url: SITE.url }],
-  openGraph: { type: "website", siteName: SITE.name, locale: "en_US" },
+  openGraph: SITE_OPEN_GRAPH,
   twitter: { card: "summary_large_image" },
+  // Google may show a page's picture large in its results, not only as a small thumbnail.
+  robots: { "max-image-preview": "large" },
 };
 
 export const viewport: Viewport = {

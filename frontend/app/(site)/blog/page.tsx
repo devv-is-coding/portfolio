@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Pagination } from "@/components/pagination";
 import { PosterHeading } from "@/components/poster-heading";
@@ -9,13 +8,14 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Tag } from "@/components/ui/tag";
 import { getCategories, getPosts, getTags } from "@/lib/api/public";
 import { firstParam, listHref, pageParam } from "@/lib/search-params";
+import { pageMetadata } from "@/lib/metadata";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Writing",
-  description: `Notes and articles by ${SITE.name}.`,
-  alternates: { canonical: "/blog" },
-};
+export const metadata = pageMetadata({
+  path: "/blog",
+  title: "Writing on Web Development",
+  description: `Articles by ${SITE.name}, a full-stack developer in the Philippines: how projects are built, the decisions behind them and the lessons learned.`,
+});
 
 const PAGE_SIZE = 10;
 

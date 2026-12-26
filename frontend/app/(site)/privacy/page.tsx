@@ -1,17 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Markdown } from "@/components/markdown";
 import { PosterHeading } from "@/components/poster-heading";
 import { Container } from "@/components/ui/container";
 import { getProfile, readAtRequestTimeWithoutApi } from "@/lib/api/public";
+import { pageMetadata } from "@/lib/metadata";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/privacy",
   title: "Privacy policy",
   description: `What personal data ${SITE.name}'s site collects, why, for how long, and your rights under the Philippine Data Privacy Act.`,
-  alternates: { canonical: "/privacy" },
-};
+});
 
 const UPDATED = "2 December 2026";
 
