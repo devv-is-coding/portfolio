@@ -1,6 +1,7 @@
 import path from "node:path";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
+import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -37,7 +38,19 @@ const SECURITY_HEADERS = [
     : []),
 ];
 
+/*
+ * Crawlers that get a page whole, with its title, description and canonical link in <head>.
+ * Project and post pages stream to everyone else, and those tags then arrive in <body>. Next.js's
+ * own list has the link-preview bots; added here are Googlebot, which only trusts a canonical
+ * link in <head>, and the AI search crawlers, which don't run JavaScript.
+ */
+const WHOLE_PAGE_CRAWLERS = new RegExp(
+  `${HTML_LIMITED_BOT_UA_RE.source}|Googlebot|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|PerplexityBot`,
+  "i",
+);
+
 const nextConfig: NextConfig = {
+  htmlLimitedBots: WHOLE_PAGE_CRAWLERS,
   // Don't let `next dev` generate AGENTS.md; its instructions live in CLAUDE.md.
   agentRules: false,
   poweredByHeader: false,

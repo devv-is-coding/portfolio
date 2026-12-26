@@ -1,16 +1,15 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SectionErrorBoundary } from "@/components/section-error-boundary";
 import { HomeSectionsSkeleton } from "@/components/skeletons";
+import { pageMetadata } from "@/lib/metadata";
 import { Hero } from "./_components/hero";
 import { HomeAbout } from "./_components/home-about";
+import { HomeStructuredData } from "./_components/home-structured-data";
 import { SkillRows } from "./_components/skill-rows";
 import { WorkStack } from "./_components/work-stack";
 import { WritingRows } from "./_components/writing-rows";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-};
+export const metadata = pageMetadata({ path: "/" });
 
 export default function HomePage() {
   return (
@@ -32,6 +31,7 @@ export default function HomePage() {
             <SkillRows />
             <WritingRows />
             <HomeAbout />
+            <HomeStructuredData />
           </Suspense>
         </SectionErrorBoundary>
       </div>

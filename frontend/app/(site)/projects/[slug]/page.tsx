@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { type CSSProperties, Suspense } from "react";
+import { JsonLd } from "@/components/json-ld";
 import { Markdown } from "@/components/markdown";
 import { MediaImage } from "@/components/media-image";
 import { ArticleSkeleton } from "@/components/skeletons";
@@ -10,19 +11,21 @@ import { Container } from "@/components/ui/container";
 import { Tag } from "@/components/ui/tag";
 import { getProject, type ProjectDetail } from "@/lib/api/public";
 import { formatWorkPeriod } from "@/lib/format";
+import { pageMetadata } from "@/lib/metadata";
 import { listHref } from "@/lib/search-params";
+import { breadcrumbs } from "@/lib/structured-data";
 
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
   const project = await getProject((await params).slug);
   if (!project) {
     return { title: "Project not found" };
   }
-  return {
+  return pageMetadata({
+    path: `/projects/${project.slug}`,
     title: project.title,
-    description: project.short_description ?? undefined,
-    alternates: { canonical: `/projects/${project.slug}` },
-    openGraph: project.thumbnail ? { images: [project.thumbnail.url] } : undefined,
-  };
+    description: project.short_description,
+    image: project.thumbnail,
+  });
 }
 
 /** Not prerendered per slug: the first visit renders and caches it (no API needed at build). */
@@ -45,6 +48,14 @@ async function ProjectDetails({ params }: Pick<PageProps<"/projects/[slug]">, "p
 
   return (
     <article>
+      <JsonLd
+        nodes={[
+          breadcrumbs([
+            { name: "Projects", path: "/projects" },
+            { name: project.title, path: `/projects/${project.slug}` },
+          ]),
+        ]}
+      />
       <Container className="flex flex-col gap-12 py-16 sm:py-24">
         <Link href="/projects" className="inline-flex w-fit items-center text-sm font-semibold text-muted hover:text-accent pointer-coarse:min-h-11">
           ← All projects

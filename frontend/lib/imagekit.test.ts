@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { imagekitLoader } from "@/lib/imagekit";
+import { imagekitLoader, imagekitShareImage } from "@/lib/imagekit";
 
 const SRC = "https://ik.imagekit.io/demo/projects/shot.webp";
 
@@ -22,5 +22,14 @@ describe("imagekitLoader", () => {
     const url = new URL(imagekitLoader({ src: `${SRC}?tr=w-9999`, width: 128 }));
 
     expect(url.searchParams.getAll("tr")).toEqual(["w-128,q-75,f-auto"]);
+  });
+});
+
+describe("imagekitShareImage", () => {
+  it("asks for a JPEG cropped to the preview's size from the top", () => {
+    const url = new URL(imagekitShareImage(`${SRC}?updatedAt=1`, { width: 1200, height: 630 }));
+
+    expect(url.searchParams.get("tr")).toBe("w-1200,h-630,fo-top,q-80,f-jpg");
+    expect(url.searchParams.get("updatedAt")).toBe("1");
   });
 });

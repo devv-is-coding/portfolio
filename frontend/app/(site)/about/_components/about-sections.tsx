@@ -1,4 +1,5 @@
 import { CertificateViewer } from "@/app/(site)/about/_components/certificate-viewer";
+import { JsonLd } from "@/components/json-ld";
 import { Markdown } from "@/components/markdown";
 import { MediaImage } from "@/components/media-image";
 import { SectionHeading } from "@/components/section-heading";
@@ -11,10 +12,12 @@ import {
   getEducation,
   getExperiences,
   getProfile,
+  getSkills,
   readAtRequestTimeWithoutApi,
 } from "@/lib/api/public";
 import { formatMonthYear, formatPeriod } from "@/lib/format";
 import { platformName } from "@/lib/social";
+import { aboutStructuredData } from "@/lib/structured-data";
 
 const SECTION = "border-t border-line py-20 sm:py-28";
 
@@ -78,6 +81,18 @@ export async function ProfileIntro() {
       )}
     </div>
   );
+}
+
+/** Tells search engines who the page is about; nothing until the admin has created the profile. */
+export async function AboutStructuredData() {
+  await readAtRequestTimeWithoutApi();
+  const [profile, experiences, education, skills] = await Promise.all([
+    getProfile(),
+    getExperiences(),
+    getEducation(),
+    getSkills(),
+  ]);
+  return profile ? <JsonLd nodes={aboutStructuredData({ profile, experiences, education, skills })} /> : null;
 }
 
 export async function ExperienceSection() {
