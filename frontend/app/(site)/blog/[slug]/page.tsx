@@ -3,18 +3,26 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { JsonLd } from "@/components/json-ld";
-import { Markdown } from "@/components/markdown";
+import { Markdown, Prose } from "@/components/markdown";
 import { MediaImage } from "@/components/media-image";
 import { LevelUp } from "@/components/site/level-up";
 import { PageFrame } from "@/components/site/page-frame";
-import { ArticleSkeleton } from "@/components/skeletons";
-import { Container } from "@/components/ui/container";
-import { Tag } from "@/components/ui/tag";
-import { getPost } from "@/lib/api/public";
+import { PageTurner } from "@/components/site/page-turner";
+import pageStyles from "@/components/site/page.module.css";
+import { SharedBox } from "@/components/site/shared-box";
+import { SiteButton } from "@/components/site/site-button";
+import { Tile } from "@/components/site/tile";
+import { getPost, getPostIndex, type PostDetail } from "@/lib/api/public";
+import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
+import { nextPost } from "@/lib/posts";
 import { listHref } from "@/lib/search-params";
 import { postStructuredData } from "@/lib/structured-data";
+import styles from "../_components/writing.module.css";
+
+// Longer titles than this are set a size smaller.
+const LONG_TITLE = 80;
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const post = await getPost((await params).slug);
@@ -33,69 +41,100 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
 /** Not prerendered per slug: the first visit renders and caches it (no API needed at build). */
 export default function PostPage({ params }: PageProps<"/blog/[slug]">) {
   return (
-    <PageFrame>
+    <PageFrame className={cn(pageStyles.page, styles.page)}>
       <LevelUp to="/blog" />
-      <Suspense fallback={<ArticleSkeleton narrow />}>
-        <PostArticle params={params} />
+      <Suspense fallback={<PostWaiting />}>
+        <Post params={params} />
       </Suspense>
     </PageFrame>
   );
 }
 
-async function PostArticle({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
+async function Post({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
   const post = await getPost((await params).slug);
   if (!post) {
     notFound();
   }
-  const { cover } = post;
-
   return (
-    <article>
+    <>
       <JsonLd nodes={postStructuredData(post)} />
-      <Container className="flex flex-col gap-12 py-14 sm:py-20">
-        <Link href="/blog" className="inline-flex w-fit items-center text-sm font-semibold text-muted hover:text-accent pointer-coarse:min-h-11">
-          ← All posts
-        </Link>
-        <header className="flex max-w-5xl flex-col gap-8">
-          <p className="flex flex-wrap gap-x-4 text-sm font-semibold text-muted">
-            {post.published_at && <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>}
-            {post.category && (
-              <Link href={listHref("/blog", { category: post.category.slug })} className="text-accent hover:underline">
-                {post.category.name}
-              </Link>
-            )}
-          </p>
-          <h1 className="font-display text-[clamp(2.5rem,5.4vw,5rem)] leading-[0.9] tracking-[-0.035em]">{post.title}</h1>
-          {post.excerpt && <p className="max-w-2xl text-xl leading-relaxed text-muted">{post.excerpt}</p>}
-        </header>
+      <AboutPost post={post} next={nextPost(await getPostIndex(), post.slug)} />
+      <Tile as="article" tone="paper" className={pageStyles.box} aria-label={post.title}>
+        <PageTurner id={`post-${post.id}`} label={post.title} columns={2} reserve>
+          {post.excerpt && (
+            <Prose className={styles.opening}>
+              <p>{post.excerpt}</p>
+            </Prose>
+          )}
+          <Markdown>{post.content}</Markdown>
+          {post.tags.length > 0 && (
+            <Prose>
+              <p>
+                More about{" "}
+                {post.tags.map((tag, index) => (
+                  <span key={tag.id}>
+                    {index > 0 && ", "}
+                    <Link href={listHref("/blog", { tag: tag.slug })}>{tag.name}</Link>
+                  </span>
+                ))}
+              </p>
+            </Prose>
+          )}
+        </PageTurner>
+      </Tile>
+    </>
+  );
+}
+
+/** Cover, title and date, and the ways on. */
+function AboutPost({ post, next }: { post: PostDetail; next: { slug: string; title: string } | null }) {
+  const { cover, category } = post;
+  return (
+    <SharedBox name={`post-${post.id}`}>
+      <Tile className={styles.about}>
         {cover && (
-          <div className="overflow-hidden rounded-card border border-line">
+          <span data-clips className={styles.cover}>
             <MediaImage
               src={cover.url}
               alt={cover.alt_text ?? ""}
               width={cover.width}
               height={cover.height}
-              sizes="(min-width: 1280px) 1216px, 100vw"
+              sizes="(max-width: 640px) 94vw, (orientation: portrait) 42vw, 32vw"
               fetchPriority="high"
               loading="eager"
-              className="block h-auto w-full"
             />
-          </div>
+          </span>
         )}
-        {/* A reading measure: the text column stays narrow under the wide title. */}
-        <div className="flex max-w-3xl flex-col gap-10">
-          <Markdown className="text-lg">{post.content}</Markdown>
-          {post.tags.length > 0 && (
-            <ul className="flex flex-wrap gap-2 border-t border-line pt-8" aria-label="Tags">
-              {post.tags.map((tag) => (
-                <li key={tag.id}>
-                  <Tag href={listHref("/blog", { tag: tag.slug })}>{tag.name}</Tag>
-                </li>
-              ))}
-            </ul>
-          )}
+        <div>
+          <h1 data-long={post.title.length > LONG_TITLE || undefined}>{post.title}</h1>
+          <p className={styles.date}>
+            {post.published_at && <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>}
+            {post.published_at && category && ", "}
+            {category && <Link href={listHref("/blog", { category: category.slug })}>{category.name}</Link>}
+          </p>
         </div>
-      </Container>
-    </article>
+        <nav aria-label="Other posts">
+          <SiteButton href="/blog" tone="cream">
+            All posts
+          </SiteButton>
+          {next && (
+            <Link href={`/blog/${next.slug}`} className={styles.next}>
+              <span>Next</span>
+              <b>{next.title}</b>
+            </Link>
+          )}
+        </nav>
+      </Tile>
+    </SharedBox>
+  );
+}
+
+/** The page's boxes, empty. */
+function PostWaiting() {
+  return (
+    <>
+      <Tile className={styles.about} />
+      <Tile tone="paper" />
+    </>
   );
 }

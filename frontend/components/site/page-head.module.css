@@ -31,10 +31,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
   min-height: 44px;
 }
 
 .tabs a {
+  min-width: 0;
+  max-width: 100%;
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
@@ -77,7 +80,8 @@
     column-gap: calc(var(--u) * 1.4);
   }
 
-  .tabs {
+  /* With something beside them they stay on one line. */
+  .tabs:has(+ *) {
     flex-wrap: nowrap;
   }
 

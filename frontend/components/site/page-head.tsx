@@ -12,15 +12,15 @@ export function PageHead({ title, children }: { title: string; children?: ReactN
   );
 }
 
-type Tab = { href: string; text: string; count: number; current: boolean };
+type Tab = { href: string; text: string; count?: number; current: boolean };
 
-/** Kinds of things in a list, each with how many there are. Links, so a tab can be shared. */
+/** Kinds of things in a list, with how many there are where that is known. Links, so a tab can be shared. */
 export function Tabs({ label, items }: { label: string; items: readonly Tab[] }) {
   return (
     <nav aria-label={label} className={styles.tabs}>
       {items.map((tab) => (
         <Link key={tab.text} href={tab.href} aria-current={tab.current ? "page" : undefined}>
-          <b>{tab.text}</b> <span>{tab.count}</span>
+          <b>{tab.text}</b> {tab.count !== undefined && <span>{tab.count}</span>}
         </Link>
       ))}
     </nav>

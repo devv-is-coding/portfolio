@@ -1,17 +1,18 @@
 import { Suspense } from "react";
-import { Pagination } from "@/components/pagination";
-import { PosterHeading } from "@/components/poster-heading";
-import { PostRow } from "@/components/post-row";
 import { LevelUp } from "@/components/site/level-up";
 import { PageFrame } from "@/components/site/page-frame";
-import { PostListSkeleton } from "@/components/skeletons";
-import { Container } from "@/components/ui/container";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Tag } from "@/components/ui/tag";
+import { PageHead, Tabs } from "@/components/site/page-head";
+import { PageLinks } from "@/components/site/page-links";
+import pageStyles from "@/components/site/page.module.css";
+import { SiteButton } from "@/components/site/site-button";
+import { Tile } from "@/components/site/tile";
 import { getCategories, getPosts, getTags } from "@/lib/api/public";
+import { cn } from "@/lib/cn";
 import { firstParam, listHref, pageParam } from "@/lib/search-params";
 import { pageMetadata } from "@/lib/metadata";
 import { SITE } from "@/lib/site";
+import { PostCard } from "./_components/post-card";
+import styles from "./_components/writing.module.css";
 
 export const metadata = pageMetadata({
   path: "/blog",
@@ -19,79 +20,95 @@ export const metadata = pageMetadata({
   description: `Articles by ${SITE.name}, a full-stack developer in the Philippines: how projects are built, the decisions behind them and the lessons learned.`,
 });
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 6;
+// With more posts than this on a page there is no room for how each one starts.
+const WITH_EXCERPT = 4;
+// How wide a cover is with so many posts on the page.
+const SIZES = ["", "60vw", "49vw", "33vw", "49vw", "49vw", "33vw"];
 
+type Props = Pick<PageProps<"/blog">, "searchParams">;
+
+/** The posts as equal boxes. Every category, tag and page is an address of its own. */
 export default function BlogPage({ searchParams }: PageProps<"/blog">) {
   return (
-    // overflow-x-clip: a row's hover flood runs to the screen's edges, never past them.
-    <PageFrame className="overflow-x-clip">
+    <PageFrame className={cn(pageStyles.page, pageStyles.withHead)}>
       <LevelUp to="/" />
-      <Container className="flex flex-col gap-12 py-14 sm:py-20">
-        <PosterHeading as="h1" title="Writing" />
-        {/* The fallback fills the screen, so the footer never jumps when the list streams in. */}
-        <Suspense fallback={<PostListSkeleton />}>
-          <PostList searchParams={searchParams} />
+      <PageHead title="Writing">
+        <Suspense>
+          <Filters searchParams={searchParams} />
         </Suspense>
-      </Container>
+      </PageHead>
+      <Suspense fallback={<Tile className={styles.none} />}>
+        <PostList searchParams={searchParams} />
+      </Suspense>
     </PageFrame>
   );
 }
 
-async function PostList({ searchParams }: Pick<PageProps<"/blog">, "searchParams">) {
+async function readFilters(searchParams: Props["searchParams"]) {
   const params = await searchParams;
-  const page = pageParam(params.page);
-  const category = firstParam(params.category);
-  const tag = firstParam(params.tag);
-  const [posts, categories, tags] = await Promise.all([
-    getPosts({ page, size: PAGE_SIZE, category, tag }),
-    getCategories(),
-    tag ? getTags() : Promise.resolve([]),
-  ]);
-  const tagName = tags.find((item) => item.slug === tag)?.name;
-  const filtered = Boolean(category || tag);
+  return { category: firstParam(params.category), tag: firstParam(params.tag), page: pageParam(params.page) };
+}
 
-  // At least a screen tall, like the fallback: a short (empty) list never pulls the footer up.
+/** Categories, when there is a choice; with a tag, what it is and the way out. */
+async function Filters({ searchParams }: Props) {
+  const { category, tag } = await readFilters(searchParams);
+  if (tag) {
+    const name = (await getTags()).find(({ slug }) => slug === tag)?.name ?? tag;
+    return (
+      <div className={styles.tag}>
+        <p>Posts about {name}</p>
+        <SiteButton href="/blog" tone="cream">
+          Show all posts
+        </SiteButton>
+      </div>
+    );
+  }
+  const categories = await getCategories();
+  if (categories.length < 2) {
+    return null;
+  }
   return (
-    <div className="flex min-h-svh flex-col gap-10">
-      {categories.length > 0 && (
-        <nav aria-label="Filter by category">
-          <ul className="flex flex-wrap gap-2">
-            <li>
-              <Tag href="/blog" active={!filtered}>
-                All
-              </Tag>
-            </li>
-            {categories.map((item) => (
-              <li key={item.id}>
-                <Tag href={listHref("/blog", { category: item.slug })} active={item.slug === category}>
-                  {item.name}
-                </Tag>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-      {tag && (
-        <p className="text-muted">
-          Posts tagged <span className="text-paper">{tagName ?? tag}</span>.
-        </p>
-      )}
-      {posts.items.length > 0 ? (
-        <ul className="border-t border-line">
-          {posts.items.map((post, index) => (
-            <PostRow key={post.id} post={post} index={index} headingLevel="h2" />
-          ))}
-        </ul>
-      ) : (
-        <EmptyState title={filtered || page > 1 ? "No posts here" : "No posts yet"}>
-          {filtered || page > 1 ? "Try another filter or the first page." : "The first post is being written."}
-        </EmptyState>
-      )}
-      <Pagination
-        page={posts.page}
-        pages={posts.pages}
-        href={(target) => listHref("/blog", { category, tag, page: target })}
-      />
+    <Tabs
+      label="Kind of post"
+      items={[
+        { text: "All", href: "/blog", current: !category },
+        ...categories.map(({ slug, name }) => ({ text: name, href: listHref("/blog", { category: slug }), current: slug === category })),
+      ]}
+    />
+  );
+}
+
+async function PostList({ searchParams }: Props) {
+  const { category, tag, page } = await readFilters(searchParams);
+  const { items, total, pages } = await getPosts({ page, size: PAGE_SIZE, category, tag });
+  if (items.length === 0) {
+    const isFiltered = Boolean(category || tag) || total > 0;
+    return (
+      <Tile className={styles.none}>
+        <p>{total > 0 ? "Nothing on this page." : isFiltered ? "No posts here yet." : "No posts yet."}</p>
+        {isFiltered && (
+          <SiteButton href="/blog" tone="cream">
+            Show all posts
+          </SiteButton>
+        )}
+      </Tile>
+    );
+  }
+  return (
+    <div className={styles.list}>
+      <div className={styles.posts} data-count={items.length}>
+        {items.map((post, index) => (
+          <PostCard
+            key={post.id}
+            post={post}
+            hasExcerpt={items.length <= WITH_EXCERPT}
+            sizes={`(max-width: 640px) 94vw, (orientation: portrait) 49vw, ${SIZES[items.length]}`}
+            isFirst={index < 3}
+          />
+        ))}
+      </div>
+      <PageLinks page={page} pages={pages} href={(target) => listHref("/blog", { category, tag, page: target })} />
     </div>
   );
 }
