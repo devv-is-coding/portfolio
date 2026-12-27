@@ -1,0 +1,484 @@
+/* ---------- The letter: ink on gold. Every blank is a line to write on; the one in use turns to paper. ---------- */
+
+.letter form {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: calc(var(--u) * 1.5);
+  min-width: 0;
+  min-height: 0;
+}
+
+.letter :focus-visible,
+.sent :focus-visible {
+  outline-color: var(--color-ink);
+}
+
+.dear {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1em 3em;
+}
+
+.hi {
+  padding-bottom: 0.04em;
+  font-size: calc(var(--u) * 8.4);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.048em;
+  line-height: 0.84;
+}
+
+.open {
+  max-width: 25em;
+  font-size: 1.12em;
+  line-height: 1.38;
+}
+
+.dear .open {
+  padding-top: 0.4em;
+}
+
+.phrase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.36em 0.42em;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  font-size: calc(var(--u) * 3);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.022em;
+  line-height: 1.1;
+}
+
+.first {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--u) * 1.08) calc(var(--u) * 1.26);
+}
+
+.first > p {
+  flex: 1 1 calc(var(--u) * 27);
+}
+
+.phrase legend {
+  float: left;
+  padding: 0;
+}
+
+.letter :is(input, textarea) {
+  min-width: 0;
+  border: 0;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  transition: background-color 0.15s;
+}
+
+.letter ::placeholder {
+  color: rgb(14 14 16 / 0.72);
+  opacity: 1;
+}
+
+.phrase > input {
+  flex: 1 1 6em;
+  padding: 0.14em 0.2em 0.1em;
+  border-bottom: 3px solid var(--color-ink);
+  border-radius: 0.28em 0.28em 0 0;
+}
+
+.letter :is(.phrase > input, textarea):hover {
+  background-color: rgb(255 255 255 / 0.3);
+}
+
+.letter :is(.phrase > input, textarea):focus {
+  outline: none;
+  background-color: var(--color-cream);
+}
+
+.phrase > input[aria-invalid] {
+  border-bottom-style: dashed;
+}
+
+/* As many whole lines as fit. */
+.sheet {
+  --line: calc(var(--u) * 3.1);
+  display: grid;
+  flex: 1 1 0;
+  align-content: center;
+  min-height: 0;
+  container-type: size;
+}
+
+.letter textarea {
+  display: block;
+  width: 100%;
+  height: 100cqh;
+  height: round(down, 100cqh, var(--line));
+  padding: 0 0.32em;
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(transparent calc(100% - 1.5px), rgb(14 14 16 / 0.5) 0) 0 0 / 100% var(--line) local;
+  font-size: calc(var(--u) * 1.75);
+  letter-spacing: 0;
+  line-height: var(--line);
+  resize: none;
+}
+
+.topic {
+  position: relative;
+  cursor: pointer;
+}
+
+.topic input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.topic span {
+  display: block;
+  padding: 0.14em 0.62em 0.18em;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 2.5px var(--color-ink);
+  transition: background-color 0.15s;
+}
+
+.topic:hover span {
+  background: rgb(255 255 255 / 0.46);
+}
+
+.topic input:checked + span {
+  background: var(--color-ink);
+  color: var(--color-accent);
+}
+
+.topic input:focus-visible + span {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.send {
+  display: flex;
+  align-items: center;
+  gap: 10px 22px;
+}
+
+.send button {
+  flex: none;
+  min-height: max(50px, calc(var(--u) * 5));
+  padding: 0 1.05em 0.06em;
+  font-size: calc(var(--u) * 2.7);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.02em;
+}
+
+.send button[aria-disabled="true"] {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.problem {
+  font-weight: 700;
+}
+
+.problem:empty {
+  display: none;
+}
+
+.fine {
+  max-width: 34em;
+  margin-left: auto;
+  font-size: 0.94em;
+  line-height: 1.4;
+}
+
+.fine a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  white-space: nowrap;
+}
+
+/* ---------- Sent ---------- */
+
+.focus {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--round);
+  outline: none;
+}
+
+.sent {
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  container-type: inline-size;
+}
+
+.sent .hi {
+  font-size: min(calc(var(--u) * 17), calc(100cqw / var(--letters) / 0.4));
+}
+
+.sent .open {
+  margin: 0.5em 0 1.3em;
+  font-size: 1.25em;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.buttons > * {
+  min-height: max(50px, calc(var(--u) * 4.2));
+  font-size: calc(var(--u) * 2.1);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- The other ways ---------- */
+
+.ways {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+  min-height: 0;
+}
+
+.ways h2 {
+  font-size: calc(var(--u) * 2.3);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.ways button {
+  align-self: start;
+}
+
+.address {
+  margin: auto 0;
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+}
+
+.address a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.14em;
+}
+
+.links {
+  display: grid;
+  flex: 1;
+  align-content: space-between;
+}
+
+.links a {
+  font-size: calc(var(--u) * 2.9);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.links a:hover {
+  color: var(--color-accent);
+}
+
+.clock {
+  margin-top: auto;
+  color: var(--color-accent);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* The room is there before the time is. */
+.clock:empty::before {
+  content: "\200b";
+}
+
+.place {
+  color: var(--color-muted);
+}
+
+@media (min-width: 640.02px) and (min-height: 600.02px), (min-width: 1000.02px) {
+  .letter,
+  .sent {
+    padding: calc(var(--u) * 2) calc(var(--u) * 2.2) calc(var(--u) * 1.9);
+  }
+
+  .contact {
+    --way: calc((var(--h) - var(--bar) - var(--gap) * 3) / 3);
+    grid-template-columns: minmax(0, 1fr) var(--way);
+  }
+
+  .ways {
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  .ways > * {
+    gap: 0;
+    padding: calc(var(--way) * 0.075) calc(var(--way) * 0.08) calc(var(--way) * 0.08);
+  }
+
+  .address {
+    font-size: max(0.875rem, min(calc(var(--way) * 0.84 / var(--longest) / 0.462), calc(var(--way) * 0.2)));
+  }
+
+  .clock {
+    font-size: calc(var(--way) * 0.235);
+  }
+}
+
+@media (min-width: 640.02px) and (min-height: 600.02px) and (orientation: portrait) {
+  .contact {
+    --way: calc((100vw - var(--gap) * 4) / 3);
+    grid-template: minmax(0, 1fr) var(--way) / minmax(0, 1fr);
+  }
+
+  .ways {
+    grid-template-rows: minmax(0, 1fr);
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+}
+
+@media (max-width: 640px), (max-height: 600px) and (max-width: 1000px) {
+  .letter form {
+    flex: none;
+    gap: 16px;
+  }
+
+  .dear {
+    flex-direction: column;
+  }
+
+  .hi {
+    font-size: min(21vw, 6.5rem);
+  }
+
+  .phrase {
+    font-size: min(7vw, 2.5rem);
+  }
+
+  .first {
+    gap: 16px;
+  }
+
+  .first > p,
+  .phrase legend {
+    flex: 0 0 100%;
+  }
+
+  .topic span {
+    padding-inline: 0.5em;
+  }
+
+  .phrase > input,
+  .topic span {
+    min-height: 44px;
+  }
+
+  .topic span {
+    display: flex;
+    align-items: center;
+  }
+
+  .sheet {
+    --line: 36px;
+    display: block;
+    flex: none;
+    container-type: normal;
+  }
+
+  .letter textarea {
+    height: 180px;
+    font-size: 1.125rem;
+  }
+
+  @supports (field-sizing: content) {
+    .letter textarea {
+      height: auto;
+      min-height: 180px;
+      field-sizing: content;
+    }
+  }
+
+  .send {
+    flex-wrap: wrap;
+  }
+
+  .send button {
+    width: 100%;
+    min-height: 58px;
+    font-size: 1.625rem;
+  }
+
+  .fine {
+    margin-left: 0;
+  }
+
+  .fine a {
+    display: inline-block;
+    padding-block: 0.85em;
+  }
+
+  .sent {
+    min-height: 74svh;
+  }
+
+  .buttons > * {
+    font-size: 1.3125rem;
+  }
+
+  .ways {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ways h2,
+  .links a {
+    font-size: 1.625rem;
+  }
+
+  .links a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .ways > :nth-last-child(n + 3),
+  .ways > :only-child {
+    grid-column: 1 / -1;
+  }
+
+  .address {
+    margin: 0;
+    font-size: max(0.875rem, min(calc((100vw - 54px) / var(--letters) / 0.462), 2.5rem));
+  }
+
+  .clock {
+    font-size: min(10.6vw, 3.5rem);
+    white-space: nowrap;
+  }
+}
