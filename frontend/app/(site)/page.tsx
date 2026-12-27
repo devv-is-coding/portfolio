@@ -1,40 +1,74 @@
 import { Suspense } from "react";
 import { SectionErrorBoundary } from "@/components/section-error-boundary";
-import { HomeSectionsSkeleton } from "@/components/skeletons";
+import { BoxNotice } from "@/components/site/box-notice";
+import { PageFrame } from "@/components/site/page-frame";
 import { pageMetadata } from "@/lib/metadata";
-import { Hero } from "./_components/hero";
-import { HomeAbout } from "./_components/home-about";
+import { AboutBox } from "./_components/about-box";
+import styles from "./_components/board.module.css";
+import { ContactBox } from "./_components/contact-box";
 import { HomeStructuredData } from "./_components/home-structured-data";
-import { SkillRows } from "./_components/skill-rows";
-import { WorkStack } from "./_components/work-stack";
-import { WritingRows } from "./_components/writing-rows";
+import { LightBlock } from "./_components/light-block";
+import { ProjectRow, ProjectRowFailed, ProjectRowWaiting } from "./_components/project-row";
+import { SkillHints } from "./_components/skill-hints";
+import { SkillsBox, SkillsLine } from "./_components/skills-line";
+import { WritingBox, WritingTile } from "./_components/writing-box";
 
 export const metadata = pageMetadata({ path: "/" });
 
+/**
+ * The board: everything on one screen, each box the way into its page. The rows' sizes come
+ * from the window (board.module.css), never from the content, so nothing moves when it
+ * arrives; and each box loads and fails by itself.
+ */
 export default function HomePage() {
   return (
-    <>
-      <Hero />
-      {/*
-        Below the fold. One boundary with a screen-tall fallback: when the page renders per
-        request the sections stream in together, and the footer never jumps into view first.
-      */}
-      {/* The hero needs no data: if the API fails, only these sections show a notice. */}
-      {/* below-fold: skipped (not laid out) until it nears the screen. The wrapper is in the
-          first HTML, so it is skipped from the first layout; the sections stream in later, and
-          on their own each was laid out once before being skipped (measured: ~100 ms of
-          blocking time on a slow phone). */}
-      <div className="below-fold">
-        <SectionErrorBoundary>
-          <Suspense fallback={<HomeSectionsSkeleton />}>
-            <WorkStack />
-            <SkillRows />
-            <WritingRows />
-            <HomeAbout />
-            <HomeStructuredData />
+    <PageFrame className={styles.board}>
+      <SkillHints className={styles.main}>
+        <LightBlock />
+        <SectionErrorBoundary
+          fallback={
+            <ProjectRowFailed>
+              <BoxNotice what="The projects" />
+            </ProjectRowFailed>
+          }
+        >
+          <Suspense fallback={<ProjectRowWaiting />}>
+            <ProjectRow />
           </Suspense>
         </SectionErrorBoundary>
+        <SectionErrorBoundary
+          fallback={
+            <SkillsBox>
+              <p>The skills couldn&apos;t load right now.</p>
+            </SkillsBox>
+          }
+        >
+          <Suspense fallback={<SkillsBox />}>
+            <SkillsLine />
+          </Suspense>
+        </SectionErrorBoundary>
+      </SkillHints>
+      <div className={styles.side}>
+        <AboutBox />
+        <SectionErrorBoundary
+          fallback={
+            <WritingTile>
+              <BoxNotice what="The posts" />
+            </WritingTile>
+          }
+        >
+          <Suspense fallback={<WritingTile />}>
+            <WritingBox />
+          </Suspense>
+        </SectionErrorBoundary>
+        <ContactBox />
       </div>
-    </>
+      {/* For search engines only: nothing shows when it fails. */}
+      <SectionErrorBoundary fallback={null}>
+        <Suspense>
+          <HomeStructuredData />
+        </Suspense>
+      </SectionErrorBoundary>
+    </PageFrame>
   );
 }

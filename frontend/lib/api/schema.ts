@@ -2293,6 +2293,17 @@ export interface components {
             started_on: string | null;
             /** Ended On */
             ended_on: string | null;
+            /** Short Title */
+            short_title: string | null;
+            /** Tagline */
+            tagline: string | null;
+            /** Color */
+            color: string | null;
+            /**
+             * Box Images
+             * @description Up to three ticked gallery images, by display order; empty when none is.
+             */
+            box_images: components["schemas"]["PublicMedia"][];
             /** Skills */
             skills: components["schemas"]["SkillSummary"][];
             /** Description */
@@ -2330,6 +2341,7 @@ export interface components {
         /**
          * ProjectCreate
          * @example {
+         *       "color": "#11394a",
          *       "description": "## What it does\n\nCatalog, cart and checkout.",
          *       "display_order": 1,
          *       "ended_on": "2025-06-30",
@@ -2341,8 +2353,10 @@ export interface components {
          *       "repository_url": "https://github.com/ada/shop",
          *       "role": "Full-stack developer, solo",
          *       "short_description": "A small shop with Stripe payments.",
+         *       "short_title": "Shop",
          *       "started_on": "2025-03-01",
          *       "status": "published",
+         *       "tagline": "Online shop with card payments",
          *       "title": "Online shop"
          *     }
          */
@@ -2412,6 +2426,21 @@ export interface components {
             problem?: string | null;
             /** Outcome */
             outcome?: string | null;
+            /**
+             * Short Title
+             * @description Its name on boxes; null: the first part of the title.
+             */
+            short_title?: string | null;
+            /**
+             * Tagline
+             * @description One line under the name on boxes; null: the start of the short description.
+             */
+            tagline?: string | null;
+            /**
+             * Color
+             * @description The box's background, `#rrggbb` in small letters; null: picked by the site.
+             */
+            color?: string | null;
         };
         /** ProjectDetail */
         ProjectDetail: {
@@ -2439,6 +2468,17 @@ export interface components {
             started_on: string | null;
             /** Ended On */
             ended_on: string | null;
+            /** Short Title */
+            short_title: string | null;
+            /** Tagline */
+            tagline: string | null;
+            /** Color */
+            color: string | null;
+            /**
+             * Box Images
+             * @description Up to three ticked gallery images, by display order; empty when none is.
+             */
+            box_images: components["schemas"]["PublicMedia"][];
             /** Skills */
             skills: components["schemas"]["SkillSummary"][];
             /** Description */
@@ -2543,6 +2583,12 @@ export interface components {
              * @default 0
              */
             display_order: number;
+            /**
+             * On Box
+             * @description Show it on the project's box; the first three by display order are used.
+             * @default false
+             */
+            on_box: boolean;
         };
         /** ProjectImageRead */
         ProjectImageRead: {
@@ -2559,6 +2605,11 @@ export interface components {
             image: components["schemas"]["PublicMedia"];
             /** Display Order */
             display_order: number;
+            /**
+             * On Box
+             * @description Ticked for the project's box.
+             */
+            on_box: boolean;
         };
         /**
          * ProjectImageUpdate
@@ -2571,6 +2622,11 @@ export interface components {
             alt_text?: string | null;
             /** Display Order */
             display_order?: number | null;
+            /**
+             * On Box
+             * @description Show it on the project's box.
+             */
+            on_box?: boolean | null;
         };
         /** ProjectSkillsUpdate */
         ProjectSkillsUpdate: {
@@ -2609,6 +2665,17 @@ export interface components {
             started_on: string | null;
             /** Ended On */
             ended_on: string | null;
+            /** Short Title */
+            short_title: string | null;
+            /** Tagline */
+            tagline: string | null;
+            /** Color */
+            color: string | null;
+            /**
+             * Box Images
+             * @description Up to three ticked gallery images, by display order; empty when none is.
+             */
+            box_images: components["schemas"]["PublicMedia"][];
             /** Skills */
             skills: components["schemas"]["SkillSummary"][];
         };
@@ -2664,6 +2731,21 @@ export interface components {
             problem?: string | null;
             /** Outcome */
             outcome?: string | null;
+            /**
+             * Short Title
+             * @description Its name on boxes; null: the first part of the title.
+             */
+            short_title?: string | null;
+            /**
+             * Tagline
+             * @description One line under the name on boxes; null: the start of the short description.
+             */
+            tagline?: string | null;
+            /**
+             * Color
+             * @description The box's background, `#rrggbb` in small letters; null: picked by the site.
+             */
+            color?: string | null;
         };
         /**
          * PublicMedia

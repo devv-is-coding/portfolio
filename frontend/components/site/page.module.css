@@ -1,0 +1,24 @@
+/* What the pages behind the board share: a grid that is one screen high, and padding. A box
+   that is a grid itself needs `width: 100%; height: 100%` (Safari, see board.module.css). */
+.page {
+  display: grid;
+  gap: var(--gap);
+  padding: 0 var(--gap) var(--gap);
+}
+
+@media screen and (min-width: 40.001em) and (min-height: 37.501em), screen and (min-width: 62.501em) {
+  .page {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    height: calc(var(--h) - var(--bar));
+  }
+
+  /* A line with the title above the boxes. */
+  .withHead {
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .page .box {
+    padding: calc(var(--u) * 1.9) calc(var(--u) * 2) calc(var(--u) * 1.8);
+  }
+}

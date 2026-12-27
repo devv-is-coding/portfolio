@@ -39,25 +39,34 @@ The admin lives under `/admin` (`app/admin/`), never indexed. Create the account
 
 ## Design system
 
+Every public page is boxes on one board. On computers and tablets a page fits one screen and never scrolls (long texts turn pages); on phones it is one column that scrolls. The two media queries behind that are in every style module and, for scripts, in `lib/screen.ts`:
+
+- phones and paper: `print, (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em)`
+- everything larger: `screen and (min-width: 40.001em) and (min-height: 37.501em), screen and (min-width: 62.501em)`
+
 The tokens live in `app/globals.css` (`@theme`). The default Tailwind palette is removed, so only these colors exist:
 
 | Token | Use |
 |---|---|
-| `ink`, `ink-raised` | Page background, raised surfaces |
-| `line` | Borders and dividers |
+| `ink`, `ink-raised`, `ink-lift` | Page background, boxes, a box under the pointer |
+| `line`, `line-strong` | Borders and dividers, edges of form fields |
 | `paper`, `muted` | Main and secondary text |
-| `accent`, `accent-ink` | Brand lime and the text on it |
-| `signal` | Second accent, used sparingly |
+| `cream`, `cream-muted` | Light boxes and the secondary text on them |
+| `accent`, `accent-lift`, `accent-ink` | Gold, gold under the pointer, and the text on it |
+| `signal` | Errors and warnings only |
 
-Type: `font-display` (Bricolage Grotesque) for headlines with the fluid `text-display` / `text-headline` sizes, `font-sans` (the system font: a body web font kept LCP over budget) for body text, `font-mono` (system monospace) for small labels. Motion: `animate-rise` and `animate-marquee`, both off under `prefers-reduced-motion`.
+Type: one family, Instrument Sans. `font-display` is its bold, narrow cut for headlines; text runs at normal width; `font-mono` (system monospace) is for code.
 
-Shared components live in `components/` (`site-header`, `site-footer`, `mobile-nav`, `color-bends`) and `components/ui/` (`container`, `button-link`, `eyebrow`, `marquee`).
+- Public site: `components/site/` (frame, menu, boxes, collage, large pictures, turning pages) with style modules beside the components. Sizes come from the variables in `site-frame.module.css`: `--u` grows with the window, `--gap`, `--bar`, `--h`, `--pad`, `--round`.
+- Admin: `components/admin/` and `components/ui/`, with Tailwind classes.
+- Motion is CSS only: a page fades into the next one and a box grows into its page (view transitions); on phones the whole screen fades, in Safari the new page fades in. `prefers-reduced-motion` turns all movement off.
+- A page change is only smooth when the next page is already there: links to pages have `prefetch`, and pictures that load at once go through `EagerImage`. `npm run dev` never prefetches, so judge movement on a production build.
 
-`ColorBends` (the hero background) is React Bits' ColorBends shader in plain WebGL (`lib/color-bends-webgl.ts`), without three.js. Its colors are theme variables (`--color-accent`, `--color-signal`). The WebGL code downloads on the visitor's first interaction (pointer, touch, scroll or key), so page load is unaffected; it renders at half resolution and 30 fps, pauses off screen, and draws one still frame under reduced motion.
+`npm run dev` or a production build in one terminal, then `node scripts/check-site.mjs --site <address>` looks at every page at 37 screen sizes and lists what scrolls, is cut off, overlaps or is too small to tap (needs `npm install -g @playwright/cli`).
 
 ## Performance budgets
 
-`lighthouserc.js` runs Lighthouse 3 times per page (mobile profile) and fails when the median misses a budget:
+`lighthouserc.js` runs Lighthouse 5 times per page (mobile profile) and fails when the median misses a budget:
 
 - Performance score ≥ 0.95
 - LCP < 2.5 s

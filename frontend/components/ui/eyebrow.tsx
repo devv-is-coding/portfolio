@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-/** The small mono label above a headline. */
+/** The small label above a headline. */
 export function Eyebrow({ className, children, ...props }: ComponentProps<"p">) {
   return (
     <p

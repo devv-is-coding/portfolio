@@ -28,14 +28,15 @@ const CONTENT_SECURITY_POLICY = [
 const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // Ignored over plain HTTP; behind the HTTPS proxy it keeps browsers on HTTPS.
+  ...(isProduction ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }] : []),
+];
+
+// Rules for a document. The build's own scripts, styles and fonts go without them: they mean
+// nothing there, and a page loads a dozen of those files.
+const DOCUMENT_HEADERS = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
-  ...(isProduction
-    ? [
-        { key: "Content-Security-Policy", value: CONTENT_SECURITY_POLICY },
-        // Ignored over plain HTTP; behind the HTTPS proxy it keeps browsers on HTTPS.
-        { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
-      ]
-    : []),
+  ...(isProduction ? [{ key: "Content-Security-Policy", value: CONTENT_SECURITY_POLICY }] : []),
 ];
 
 /*
@@ -55,7 +56,10 @@ const nextConfig: NextConfig = {
   agentRules: false,
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      { source: "/((?!_next/static/).*)", headers: DOCUMENT_HEADERS },
+    ];
   },
   // Docker builds set NEXT_OUTPUT=standalone for a minimal self-contained server (see Dockerfile).
   // Vercel builds leave it unset and use Vercel's own output.
@@ -72,7 +76,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname),
     rules: {
+      // Style modules keep Next.js's own handling: as "*.css" their class names would be lost.
       "*.css": {
+        condition: { not: { path: "**/*.module.css" } },
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },

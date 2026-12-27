@@ -1,0 +1,354 @@
+/* ---------- Beside the title ---------- */
+
+.tag {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-width: 0;
+}
+
+.tag p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- The boxes ---------- */
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.none {
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  font-size: 1.2em;
+  text-align: center;
+}
+
+.posts {
+  display: grid;
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.post {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--round);
+  background: var(--color-ink-raised);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.post:hover {
+  background: var(--color-ink-lift);
+}
+
+.post:focus-visible {
+  outline-offset: -5px;
+}
+
+.cover {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  transition: transform 0.5s var(--ease);
+}
+
+.post:hover .cover img {
+  transform: scale(1.02);
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: calc(var(--u) * 1.5) calc(var(--u) * 1.8) calc(var(--u) * 1.6);
+}
+
+.label h2 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  font-size: calc(var(--u) * 2.7);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.03em;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  line-height: 1.03;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.excerpt {
+  display: -webkit-box;
+  max-width: 62ch;
+  margin-top: 0.6em;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  line-height: 1.42;
+}
+
+.when {
+  margin-top: auto;
+  padding-top: 0.7em;
+  color: var(--color-muted);
+}
+
+/* ---------- One post ---------- */
+
+.about {
+  gap: calc(var(--u) * 1.4);
+}
+
+.about h1 {
+  margin-bottom: 0.3em;
+  font-size: calc(var(--u) * 3.5);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+
+.about h1[data-long] {
+  font-size: calc(var(--u) * 2.4);
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.about .cover {
+  aspect-ratio: 1.75;
+  border-radius: calc(var(--round) * 0.6);
+}
+
+.date {
+  color: var(--color-muted);
+}
+
+.date a:hover,
+.next:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.about nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+}
+
+.next {
+  flex: 1 1 14em;
+  min-width: 0;
+  min-height: 44px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.next span {
+  display: block;
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.next b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  font-weight: inherit;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow-wrap: anywhere;
+}
+
+.opening {
+  font-weight: 600;
+}
+
+@media screen and (min-width: 40.001em) and (min-height: 37.501em), screen and (min-width: 62.501em) {
+  .posts {
+    --columns: 2;
+    flex: 1 1 0;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+
+  /* The words of a row begin on one line. */
+  .post {
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
+
+  .posts > :nth-child(n + 3) {
+    margin-top: var(--gap);
+  }
+
+  .posts[data-count="3"] {
+    --columns: 3;
+  }
+
+  .posts[data-count="3"] > * {
+    margin-top: 0;
+  }
+
+  .posts:is([data-count="5"], [data-count="6"]) {
+    --columns: 6;
+  }
+
+  .posts:is([data-count="5"], [data-count="6"]) > * {
+    grid-column: span 2;
+  }
+
+  .posts:is([data-count="5"], [data-count="6"]) > :nth-child(3) {
+    margin-top: 0;
+  }
+
+  .posts[data-count="5"] > :nth-child(n + 4) {
+    grid-column: span 3;
+  }
+
+  .posts[data-count="1"] {
+    --columns: 1;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  .posts[data-count="1"] > .post {
+    grid-row: auto;
+    grid-template: minmax(0, 1fr) / minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+
+  /* No cover: the words have the whole box. */
+  .posts[data-count="1"] > .post:has(.cover:empty) {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .posts[data-count="1"] .cover:empty {
+    display: none;
+  }
+
+  .posts[data-count="1"] h2 {
+    font-size: calc(var(--u) * 4.4);
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+  }
+
+  .page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  .about {
+    padding: calc(var(--u) * 1.5);
+  }
+
+  /* The words come first: the cover takes what they leave. */
+  .about .cover {
+    flex: 0 1 auto;
+  }
+}
+
+@media screen and (min-width: 40.001em) and (min-height: 37.501em) and (orientation: portrait) {
+  /* Up to three: one above the other. */
+  .posts:is([data-count="1"], [data-count="2"], [data-count="3"]) {
+    --columns: 1;
+    grid-auto-rows: minmax(0, 1fr);
+    row-gap: var(--gap);
+  }
+
+  .posts:is([data-count="1"], [data-count="2"]) > .post {
+    grid-row: auto;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+
+  /* Three are low: the cover stands on the left. */
+  .posts[data-count="3"] > .post {
+    grid-row: auto;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .posts:is([data-count="5"], [data-count="6"]) > * {
+    grid-column: span 3;
+  }
+
+  .posts:is([data-count="5"], [data-count="6"]) > :nth-child(3) {
+    margin-top: var(--gap);
+  }
+
+  .posts[data-count="5"] > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .page {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .about {
+    display: grid;
+    grid-template: 1fr auto / minmax(0, 0.8fr) minmax(0, 1fr);
+    column-gap: calc(var(--u) * 2);
+  }
+
+  .about .cover {
+    grid-row: 1 / 3;
+  }
+
+  .about:not(:has(.cover)) > * {
+    grid-column: 1 / -1;
+  }
+}
+
+@media print, (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em) {
+  .none {
+    min-height: 50svh;
+  }
+
+  .cover {
+    aspect-ratio: 1.78;
+  }
+
+  .cover:empty {
+    display: none;
+  }
+
+  .label {
+    padding: 16px 18px 20px;
+  }
+
+  .label h2 {
+    font-size: 1.8125rem;
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+  }
+
+  .about h1 {
+    font-size: 2.375rem;
+  }
+
+  .about h1[data-long] {
+    font-size: 1.75rem;
+  }
+
+  .date a {
+    padding-block: 0.7em;
+  }
+}

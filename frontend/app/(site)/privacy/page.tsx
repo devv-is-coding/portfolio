@@ -1,11 +1,17 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Markdown } from "@/components/markdown";
-import { PosterHeading } from "@/components/poster-heading";
-import { Container } from "@/components/ui/container";
+import { Markdown, Prose } from "@/components/markdown";
+import { LevelUp } from "@/components/site/level-up";
+import { PageFrame } from "@/components/site/page-frame";
+import { PageHead } from "@/components/site/page-head";
+import { PageTurner } from "@/components/site/page-turner";
+import pageStyles from "@/components/site/page.module.css";
+import { Tile } from "@/components/site/tile";
+import { cn } from "@/lib/cn";
 import { getProfile, readAtRequestTimeWithoutApi } from "@/lib/api/public";
 import { pageMetadata } from "@/lib/metadata";
 import { SITE } from "@/lib/site";
+import styles from "./privacy.module.css";
 
 export const metadata = pageMetadata({
   path: "/privacy",
@@ -81,23 +87,23 @@ When this policy changes, the date at the top changes with it.
 
 export default function PrivacyPage() {
   return (
-    <Container className="flex flex-col gap-12 py-14 sm:py-20">
-      <div className="flex flex-col gap-6">
-        <PosterHeading as="h1" title="Privacy" />
-        <p className="text-sm text-muted">Last updated {UPDATED}</p>
-      </div>
-      <div className="flex max-w-prose flex-col gap-10">
-        <section aria-labelledby="privacy-who" className="flex flex-col gap-4">
-          <h2 id="privacy-who" className="font-display text-headline">
-            Who is responsible
-          </h2>
-          <Suspense fallback={<Responsible name={SITE.name} email={null} />}>
-            <ResponsibleFromProfile />
-          </Suspense>
-        </section>
-        <Markdown className="text-lg">{POLICY}</Markdown>
-      </div>
-    </Container>
+    <PageFrame className={cn(pageStyles.page, pageStyles.withHead)}>
+      <LevelUp to="/" />
+      <PageHead title="Privacy policy">
+        <p className={styles.updated}>What this site does with your data. Last updated {UPDATED}</p>
+      </PageHead>
+      <Tile tone="paper" className={pageStyles.box}>
+        <PageTurner id="privacy" label="Privacy policy" columns={4} reserve>
+          <Prose>
+            <h2>Who is responsible</h2>
+            <Suspense fallback={<Responsible name={SITE.name} email={null} />}>
+              <ResponsibleFromProfile />
+            </Suspense>
+          </Prose>
+          <Markdown>{POLICY}</Markdown>
+        </PageTurner>
+      </Tile>
+    </PageFrame>
   );
 }
 
@@ -115,25 +121,15 @@ async function ResponsibleFromProfile() {
 
 function Responsible({ name, email }: { name: string; email: string | null }) {
   return (
-    <p className="text-lg leading-relaxed">
+    <p>
       {name} runs this site and decides what happens to the personal data it
       collects. For anything about your data, write to{" "}
       {email ? (
-        <a
-          href={`mailto:${email}`}
-          className="font-semibold text-accent underline underline-offset-4"
-        >
-          {email}
-        </a>
+        <a href={`mailto:${email}`}>{email}</a>
       ) : (
         <>
           me through the{" "}
-          <Link
-            href="/contact"
-            className="font-semibold text-accent underline underline-offset-4"
-          >
-            contact form
-          </Link>
+          <Link href="/contact">contact form</Link>
         </>
       )}
       .

@@ -1,0 +1,69 @@
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1.05);
+  min-width: 0;
+  min-height: 0;
+  padding: calc(var(--u) * 1.35) var(--pad) calc(var(--u) * 1.45);
+  overflow: hidden;
+  border-radius: var(--round);
+}
+
+.dark {
+  background: var(--color-ink-raised);
+}
+
+.paper {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+.gold {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+
+.light {
+  background: linear-gradient(100deg, #f3f2ee 40%, #faf9f6 72%, #ecebe5);
+  color: var(--color-ink);
+}
+
+/* Gold on gold or cream would vanish. */
+.paper :focus-visible,
+.gold :focus-visible,
+.light :focus-visible {
+  outline-color: var(--color-ink);
+}
+
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.tile:has(.cover) {
+  transition: background-color 0.2s;
+}
+
+.dark:has(.cover:hover) {
+  background: var(--color-ink-lift);
+}
+
+.gold:has(.cover:hover) {
+  background: var(--color-accent-lift);
+}
+
+/* What can be used on its own lies above the link that covers the box. */
+.tile:has(.cover) :is(a, button):not(.cover) {
+  position: relative;
+  z-index: 1;
+}
+
+@media print, (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em) {
+  .tile {
+    gap: 14px;
+    padding: 20px var(--pad) 22px;
+  }
+}

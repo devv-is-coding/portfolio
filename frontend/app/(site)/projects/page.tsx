@@ -1,19 +1,22 @@
 import { Suspense } from "react";
-import { Pagination } from "@/components/pagination";
-import { ProjectCard } from "@/components/project-card";
-import { PosterHeading } from "@/components/poster-heading";
-import { ProjectListSkeleton } from "@/components/skeletons";
-import { Container } from "@/components/ui/container";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Tag } from "@/components/ui/tag";
-import { getProjectIndex, getProjects, getSkills, type ProjectIndexEntry, type ProjectType } from "@/lib/api/public";
+import { RememberList } from "@/components/site/escape-key";
+import { LevelUp } from "@/components/site/level-up";
+import { PageFrame } from "@/components/site/page-frame";
+import { PageHead, Tabs, TabsWaiting } from "@/components/site/page-head";
+import { PageLinks } from "@/components/site/page-links";
+import pageStyles from "@/components/site/page.module.css";
+import { SiteButton } from "@/components/site/site-button";
+import { Tile } from "@/components/site/tile";
+import { getProjectIndex, getProjects, getSkills, type ProjectType } from "@/lib/api/public";
 import { cn } from "@/lib/cn";
-import { projectGridClass } from "@/lib/project-grid";
-import { countByType, openTab, PROJECT_TYPES, projectTypeLabel } from "@/lib/projects";
+import { countByType, PROJECT_TYPES, projectTab, projectTypeLabel } from "@/lib/projects";
 import { firstParam, listHref, pageParam } from "@/lib/search-params";
 import { pageMetadata } from "@/lib/metadata";
 import { SITE } from "@/lib/site";
-import { filterSkills } from "@/lib/skills";
+import { slugsWithProjects } from "@/lib/skills";
+import { ProjectCard } from "./_components/project-card";
+import styles from "./_components/projects.module.css";
+import { SkillPicker } from "./_components/skill-picker";
 
 export const metadata = pageMetadata({
   path: "/projects",
@@ -21,105 +24,105 @@ export const metadata = pageMetadata({
   description: `Projects by ${SITE.name}, a full-stack developer in the Philippines: what each one does, the tools behind it, screenshots and links.`,
 });
 
-const PAGE_SIZE = 12;
-// Cards in the grid's first row on wide screens (projectGridClass: up to three columns).
-const FIRST_ROW = 3;
+const PAGE_SIZE = 6;
+// How wide a box is with so many on the page.
+const SIZES = ["", "62vw", "48vw", "32vw", "48vw", "40vw", "32vw"];
 
+type Props = Pick<PageProps<"/projects">, "searchParams">;
+
+/** The projects as equal boxes. Every tab, skill and page is an address of its own. */
 export default function ProjectsPage({ searchParams }: PageProps<"/projects">) {
   return (
-    <Container className="flex flex-col gap-12 py-14 sm:py-20">
-      <PosterHeading as="h1" title="Projects" />
-      {/* The fallback fills the screen, so the footer never jumps when the list streams in. */}
-      <Suspense fallback={<ProjectListSkeleton />}>
+    <PageFrame className={cn(pageStyles.page, pageStyles.withHead)}>
+      <LevelUp to="/" />
+      <PageHead title="Projects">
+        <Suspense fallback={<FiltersWaiting />}>
+          <Filters searchParams={searchParams} />
+        </Suspense>
+      </PageHead>
+      <Suspense fallback={<Tile className={styles.none} />}>
         <ProjectList searchParams={searchParams} />
       </Suspense>
-    </Container>
+    </PageFrame>
   );
 }
 
-async function ProjectList({ searchParams }: Pick<PageProps<"/projects">, "searchParams">) {
+async function readFilters(searchParams: Props["searchParams"]) {
   const params = await searchParams;
-  const page = pageParam(params.page);
-  const skill = firstParam(params.skill);
-  const [allSkills, index] = await Promise.all([getSkills(), getProjectIndex()]);
-  const type = openTab(index, firstParam(params.type), skill);
-  const projects = await getProjects({ page, size: PAGE_SIZE, skill, type });
-  // Only skills that lead to projects in this tab: the others opened "No projects here".
-  const skills = filterSkills(allSkills, index.filter((project) => project.type === type), skill);
+  return { type: projectTab(firstParam(params.type)), skill: firstParam(params.skill), page: pageParam(params.page) };
+}
 
-  // At least a screen tall, like the fallback: a short (empty) list never pulls the footer up.
+async function Filters({ searchParams }: Props) {
+  const { type, skill } = await readFilters(searchParams);
+  const [index, allSkills] = await Promise.all([getProjectIndex(), getSkills()]);
+  const tab = (value: ProjectType | null, text: string) => ({
+    text,
+    href: listHref("/projects", { type: value ?? undefined, skill }),
+    count: countByType(index, value, skill),
+    current: value === type,
+  });
+  // Only skills that lead somewhere, and the one in the address, so it can be seen and dropped.
+  const used = slugsWithProjects(index);
+  const skills = allSkills.filter(({ slug }) => used.has(slug) || slug === skill).toSorted((a, b) => a.name.localeCompare(b.name));
   return (
-    <div className="flex min-h-svh flex-col gap-10">
-      <ProjectTabs index={index} current={type} />
+    <>
+      <Tabs label="Kind of project" items={[tab(null, "All"), ...PROJECT_TYPES.map(({ value, label }) => tab(value, label))]} />
       {skills.length > 0 && (
-        <nav aria-label="Filter by skill">
-          <ul className="flex flex-wrap gap-2">
-            <li>
-              <Tag href={listHref("/projects", { type })} active={!skill}>
-                All
-              </Tag>
-            </li>
-            {skills.map((item) => (
-              <li key={item.id}>
-                <Tag href={listHref("/projects", { type, skill: item.slug })} active={item.slug === skill}>
-                  {item.name}
-                </Tag>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <SkillPicker key={skill} skills={skills} current={skills.some(({ slug }) => slug === skill) ? skill : undefined} type={type ?? undefined} />
       )}
-      {projects.items.length > 0 ? (
-        <div className={projectGridClass(projects.total)}>
-          {projects.items.map((project, index) => (
+    </>
+  );
+}
+
+function FiltersWaiting() {
+  return (
+    <>
+      <TabsWaiting />
+      <div className={styles.picker} />
+    </>
+  );
+}
+
+async function ProjectList({ searchParams }: Props) {
+  const { type, skill, page } = await readFilters(searchParams);
+  const filter = { type: type ?? undefined, skill };
+  const { items, total, pages } = await getProjects({ ...filter, page, size: PAGE_SIZE });
+  return (
+    <div className={styles.list}>
+      <RememberList href={listHref("/projects", { ...filter, page })} />
+      {items.length > 0 ? (
+        <div className={styles.cards} data-count={items.length}>
+          {items.map((project, index) => (
             <ProjectCard
               key={project.id}
               project={project}
-              headingLevel="h2"
-              sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
-              // The first row is on screen at once, and its picture is the page's LCP.
-              priority={index < FIRST_ROW}
+              sizes={`(max-width: 640px) 94vw, (orientation: portrait) 94vw, ${SIZES[items.length]}`}
+              isFirst={index === 0}
             />
           ))}
         </div>
       ) : (
-        <EmptyState title={skill || page > 1 ? "No projects here" : `No ${projectTypeLabel(type).toLowerCase()} projects yet`}>
-          {skill || page > 1 ? "Try another filter or the first page." : "The first ones are on their way."}
-        </EmptyState>
+        <Tile className={styles.none}>
+          <Nothing type={type} skill={skill} isBeyondEnd={total > 0} />
+        </Tile>
       )}
-      <Pagination
-        page={projects.page}
-        pages={projects.pages}
-        href={(target) => listHref("/projects", { type, skill, page: target })}
-      />
+      <PageLinks page={page} pages={pages} href={(target) => listHref("/projects", { ...filter, page: target })} />
     </div>
   );
 }
 
-/** Work, Personal and Hobby, each with how many projects it has. Links, so a tab can be shared. */
-function ProjectTabs({ index, current }: { index: readonly ProjectIndexEntry[]; current: ProjectType }) {
+async function Nothing({ type, skill, isBeyondEnd }: { type: ProjectType | null; skill?: string; isBeyondEnd: boolean }) {
+  if (!type && !skill && !isBeyondEnd) {
+    return <p>No projects yet.</p>;
+  }
+  const kind = type ? `${projectTypeLabel(type).toLowerCase()} ` : "";
+  const name = skill && ((await getSkills()).find(({ slug }) => slug === skill)?.name ?? skill);
   return (
-    <nav aria-label="Project type" className="border-b border-line">
-      <ul className="flex gap-6 sm:gap-10">
-        {PROJECT_TYPES.map(({ value, label }) => (
-          <li key={value}>
-            <a
-              href={listHref("/projects", { type: value })}
-              aria-current={value === current ? "page" : undefined}
-              className={cn(
-                "-mb-px inline-flex min-h-11 items-start gap-1.5 border-b-4 pb-3 font-display text-[clamp(1.375rem,2.8vw,2.125rem)] leading-none tracking-[-0.02em] transition-colors",
-                value === current ? "border-accent text-paper" : "border-transparent text-muted hover:text-accent",
-              )}
-            >
-              {label}
-              <span className="text-sm leading-none tracking-normal text-accent">
-                {countByType(index, value)}
-                <span className="sr-only"> projects</span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <>
+      <p>{isBeyondEnd ? "Nothing on this page." : name ? `No ${kind}projects built with ${name}.` : `No ${kind}projects yet.`}</p>
+      <SiteButton href="/projects" tone="cream">
+        Show all projects
+      </SiteButton>
+    </>
   );
 }

@@ -163,7 +163,12 @@ function Pictures({ projectId, images, folders }: PicturesProps) {
           <ResourceForm
             fields={fields}
             action={saveProjectImage.bind(null, projectId, item.id)}
-            values={{ alt_text: item.image.alt_text, folder_id: item.folder_id, display_order: item.display_order }}
+            values={{
+              alt_text: item.image.alt_text,
+              folder_id: item.folder_id,
+              display_order: item.display_order,
+              on_box: item.on_box,
+            }}
             submitLabel="Save picture"
           />
           <DeleteButton

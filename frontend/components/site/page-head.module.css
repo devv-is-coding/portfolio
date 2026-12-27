@@ -1,0 +1,106 @@
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px calc(var(--u) * 1.8);
+  min-width: 0;
+  min-height: calc(var(--u) * 5.6);
+  padding: 0 12px calc(var(--u) * 0.95);
+}
+
+.head h1 {
+  font-size: calc(var(--u) * 4.4);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+
+@media print, (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em) {
+  .head {
+    flex-wrap: wrap;
+    padding: 14px 12px 12px;
+  }
+
+  .head h1 {
+    flex: 0 0 100%;
+    font-size: 3.25rem;
+  }
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.tabs a {
+  min-width: 0;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 44px;
+  padding: 0 1.1em;
+  border-radius: 99px;
+  background: var(--color-ink-raised);
+  font-weight: 600;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* A name too long for its room ends in "…". */
+.tabs b {
+  overflow: hidden;
+  font-weight: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tabs a span {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.tabs a:hover {
+  background: #2d2d35;
+}
+
+.tabs a[aria-current] {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+.tabs a[aria-current] span {
+  color: var(--color-cream-muted);
+}
+
+@media screen and (min-width: 40.001em) and (min-height: 37.501em) and (orientation: portrait) {
+  .head {
+    column-gap: calc(var(--u) * 1.4);
+  }
+
+  /* With something beside them they stay on one line. */
+  .tabs:has(+ *) {
+    flex-wrap: nowrap;
+  }
+
+  .tabs a {
+    padding: 0 0.85em;
+  }
+}
+
+@media print, (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em) {
+  .tabs {
+    flex: 1 1 100%;
+    gap: 5px;
+  }
+
+  .tabs a {
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: 0.35em;
+    padding: 0 0.5em;
+    font-size: 0.96875rem;
+  }
+}

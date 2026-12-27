@@ -13,10 +13,9 @@ const lengths = (tiles: readonly CollageTile[]) => rows(tiles).map((row) => row.
 const pictures = (count: number, ratio: number) => Array.from({ length: count }, () => ratio);
 
 describe("collageTiles", () => {
-  const mixed = [PHONE, DESKTOP, 2.5, PHONE, PHONE, DESKTOP, DESKTOP, PHONE, PHONE];
-
-  it.each(["narrow", "wide"] as const)("fills every row with equally tall tiles (%s)", (screen) => {
-    const tiles = collageTiles(mixed, screen);
+  it("fills every row with equally tall tiles", () => {
+    const mixed = [PHONE, DESKTOP, 2.5, PHONE, PHONE, DESKTOP, DESKTOP, PHONE, PHONE];
+    const tiles = collageTiles(mixed);
 
     expect(tiles).toHaveLength(mixed.length);
     for (const row of rows(tiles)) {
@@ -28,30 +27,32 @@ describe("collageTiles", () => {
     }
   });
 
-  it("puts phone pictures side by side", () => {
-    expect(lengths(collageTiles(pictures(8, PHONE), "narrow"))).toEqual([2, 2, 2, 2]);
-    expect(lengths(collageTiles(pictures(8, PHONE), "wide"))).toEqual([4, 4]);
-  });
-
-  it("puts desktop pictures one per row on phones, in pairs on wider screens", () => {
-    expect(lengths(collageTiles(pictures(4, DESKTOP), "narrow"))).toEqual([1, 1, 1, 1]);
-    expect(lengths(collageTiles(pictures(4, DESKTOP), "wide"))).toEqual([2, 2]);
+  it("puts upright pictures side by side and landscape ones one per row", () => {
+    expect(lengths(collageTiles(pictures(8, PHONE)))).toEqual([2, 2, 2, 2]);
+    expect(lengths(collageTiles(pictures(4, DESKTOP)))).toEqual([1, 1, 1, 1]);
   });
 
   it("doesn't leave an odd picture alone in a row of its own", () => {
-    expect(lengths(collageTiles(pictures(13, DESKTOP), "wide")).toSorted()).toEqual([2, 2, 2, 2, 2, 3]);
-    expect(lengths(collageTiles(pictures(5, PHONE), "wide"))).toEqual([5]);
+    expect(lengths(collageTiles(pictures(5, PHONE))).toSorted()).toEqual([2, 3]);
   });
 
   it("keeps the picture's shape, with a wider tile when the row would be too tall", () => {
-    expect(collageTiles([2], "wide")).toEqual([{ rowLength: 1, share: 1, ratio: 2, imageShare: 1 }]);
+    expect(collageTiles([2])).toEqual([{ rowLength: 1, share: 1, ratio: 2, imageShare: 1 }]);
 
-    const [alone] = collageTiles([PHONE], "wide");
-    expect(alone?.ratio).toBeCloseTo(1.6);
-    expect(alone?.imageShare).toBeCloseTo(PHONE / 1.6);
+    const [alone] = collageTiles([PHONE]);
+    expect(alone?.ratio).toBeCloseTo(0.6);
+    expect(alone?.imageShare).toBeCloseTo(PHONE / 0.6);
+  });
+
+  it("leaves nothing too narrow for a finger", () => {
+    const tiles = collageTiles([DESKTOP, 0.16, DESKTOP, 6, PHONE]);
+    const width = 304;
+    for (const tile of tiles) {
+      expect(Math.min(tile.share * width, (tile.share * width) / tile.ratio)).toBeGreaterThanOrEqual(44);
+    }
   });
 
   it("has no tiles without pictures", () => {
-    expect(collageTiles([], "wide")).toEqual([]);
+    expect(collageTiles([])).toEqual([]);
   });
 });

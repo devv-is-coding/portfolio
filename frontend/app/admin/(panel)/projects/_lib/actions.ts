@@ -135,7 +135,7 @@ export async function addProjectImages(
       await asAdmin((api) =>
         api.POST("/admin/projects/{project_id}/images", {
           params: { path: { project_id: id }, header: idempotencyHeader(formData, mediaId) },
-          body: { media_id: mediaId, folder_id: folderId, display_order: firstOrder + index },
+          body: { media_id: mediaId, folder_id: folderId, display_order: firstOrder + index, on_box: false },
         }),
       );
     } catch (error) {

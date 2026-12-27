@@ -3,63 +3,38 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { cn } from "@/lib/cn";
 import { currentNavHref, NAV_ITEMS, type NavHref } from "@/lib/site";
 
-type NavLinksProps = {
-  className: string;
-  /** Classes every link has. */
-  linkClassName: string;
-  /** Classes of the links to other sections. */
-  idleClassName?: string;
-  /** Classes of the link to the section the visitor is in. */
-  currentClassName: string;
-  onNavigate?: () => void;
-};
+type NavLinksProps = { onNavigate?: () => void };
 
 /**
- * The main menu's links, the current section marked for sight and for screen readers
- * (`aria-current`). The URL is known only at request time on pages with a dynamic segment
- * (a project, a post), so it is read inside a boundary whose fallback is the same list
- * unmarked: the rest of the page still prerenders and nothing moves when the mark appears.
+ * The menu's links, the current page marked for sight and for screen readers (`aria-current`).
+ * The URL is known only at request time on pages with a dynamic segment (a project, a post),
+ * so it is read inside a boundary whose fallback is the same list unmarked: the rest of the
+ * page still prerenders and nothing moves when the mark appears.
  */
-export function NavLinks(props: NavLinksProps) {
+export function NavLinks({ onNavigate }: NavLinksProps) {
   return (
-    <Suspense fallback={<NavList current={null} {...props} />}>
-      <CurrentNavList {...props} />
+    <Suspense fallback={<NavList current={null} onNavigate={onNavigate} />}>
+      <CurrentNavList onNavigate={onNavigate} />
     </Suspense>
   );
 }
 
-function CurrentNavList(props: NavLinksProps) {
-  return <NavList current={currentNavHref(usePathname())} {...props} />;
+function CurrentNavList({ onNavigate }: NavLinksProps) {
+  return <NavList current={currentNavHref(usePathname())} onNavigate={onNavigate} />;
 }
 
-function NavList({
-  current,
-  className,
-  linkClassName,
-  idleClassName,
-  currentClassName,
-  onNavigate,
-}: NavLinksProps & { current: NavHref | null }) {
+function NavList({ current, onNavigate }: NavLinksProps & { current: NavHref | null }) {
   return (
-    <ul className={className}>
-      {NAV_ITEMS.map((item) => {
-        const isCurrent = item.href === current;
-        return (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              onClick={onNavigate}
-              aria-current={isCurrent ? "page" : undefined}
-              className={cn(linkClassName, isCurrent ? currentClassName : idleClassName)}
-            >
-              {item.label}
-            </Link>
-          </li>
-        );
-      })}
+    <ul>
+      {NAV_ITEMS.map(({ href, label }) => (
+        <li key={href}>
+          <Link href={href} prefetch onClick={onNavigate} aria-current={href === current ? "page" : undefined}>
+            {label}
+          </Link>
+        </li>
+      ))}
     </ul>
   );
 }

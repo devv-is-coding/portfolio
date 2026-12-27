@@ -1,24 +1,14 @@
-import { MotionObserver } from "@/components/motion-observer";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { SiteFrame } from "@/components/site/site-frame";
 
 // Vercel sets VERCEL=1 for its builds and deployments; elsewhere (local, Docker, CI) the
 // /_vercel/ scripts don't exist.
 const ON_VERCEL = process.env.VERCEL === "1";
 
-/**
- * The public site's frame: header, the page (target of the skip link), footer, and the motion
- * observer (scroll entrances).
- */
+/** The public site: its frame, and Vercel's counters. */
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <SiteHeader />
-      <main id="main" className="flex-1">
-        {children}
-      </main>
-      <SiteFooter />
-      <MotionObserver />
+      <SiteFrame>{children}</SiteFrame>
       {/* Vercel Web Analytics (visitors, page views) and Speed Insights (real visitors' Core
           Web Vitals), as Vercel's plain script tags: the React components added 3.4 KB to
           every page and broke the JavaScript budget. They track navigations themselves, load

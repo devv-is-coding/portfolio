@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 
-// The poster's pills: a gold primary that steps 14% toward the text colour on hover, an
+// Pills: a gold primary that steps 14% toward the text colour on hover, an
 // outlined secondary that fills with the raised surface. Exactly one filled button marks the
 // main action in any view.
 const VARIANTS = {
@@ -29,7 +29,7 @@ export type ButtonStyle = {
 export function buttonClasses({ variant = "primary", size = "md", className }: ButtonStyle): string {
   return cn(
     // Hover steps the box up 1px and a press sinks it 1px and scales .985, on a fine pointer
-    // only (the skill's motion layer: 150ms in, 90ms press).
+    // only (150ms in, 90ms press).
     "inline-flex items-center justify-center gap-2 rounded-btn font-semibold whitespace-nowrap transition-[background-color,color,border-color,translate,scale] duration-150 ease-(--ease-ui) pointer-fine:hover:-translate-y-px pointer-fine:active:translate-y-px pointer-fine:active:scale-[.985] active:duration-[90ms] disabled:pointer-events-none disabled:opacity-50",
     SIZES[size],
     VARIANTS[variant],

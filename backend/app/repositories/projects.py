@@ -15,13 +15,21 @@ SORT_COLUMNS: SortColumns = {
 }
 
 
-def _summary_options() -> list[ExecutableOption]:
+def _shared_options() -> list[ExecutableOption]:
     return [joinedload(Project.thumbnail), selectinload(Project.skills)]
 
 
-def _detail_options() -> list[ExecutableOption]:
+def _summary_options() -> list[ExecutableOption]:
     return [
-        *_summary_options(),
+        *_shared_options(),
+        selectinload(Project.box_images).joinedload(ProjectImage.media),
+    ]
+
+
+def _detail_options() -> list[ExecutableOption]:
+    """Without `box_images`: they are among the images loaded here."""
+    return [
+        *_shared_options(),
         selectinload(Project.folders).joinedload(ProjectFolder.cover),
         selectinload(Project.images).joinedload(ProjectImage.media),
     ]

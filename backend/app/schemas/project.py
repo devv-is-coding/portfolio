@@ -28,6 +28,27 @@ EndedOn = Annotated[date | None, Field(description="When it ended; left out or n
 Role = Annotated[str | None, Field(max_length=200, examples=["Full-stack developer"]), BlankToNone]
 Problem = Annotated[str | None, Field(max_length=500), BlankToNone]
 Outcome = Annotated[str | None, Field(max_length=500), BlankToNone]
+ShortTitle = Annotated[
+    str | None,
+    Field(max_length=40, description="Its name on boxes; null: the first part of the title."),
+    BlankToNone,
+]
+Tagline = Annotated[
+    str | None,
+    Field(
+        max_length=60,
+        description="One line under the name on boxes; null: the start of the short description.",
+    ),
+    BlankToNone,
+]
+Color = Annotated[
+    str | None,
+    Field(
+        pattern=r"^(#[0-9a-f]{6})?$",  # empty becomes null, like the other texts
+        description="The box's background, `#rrggbb` in small letters; null: picked by the site.",
+    ),
+    BlankToNone,
+]
 FolderName = Annotated[RequiredText, Field(max_length=100)]
 FolderId = Annotated[int | None, Field(ge=1)]
 
@@ -52,6 +73,9 @@ class ProjectCreate(BaseModel):
                     "role": "Full-stack developer, solo",
                     "problem": "The shop sold through social media messages only.",
                     "outcome": "Orders and payments in one place; checkout in under a minute.",
+                    "short_title": "Shop",
+                    "tagline": "Online shop with card payments",
+                    "color": "#11394a",
                 }
             ]
         },
@@ -78,6 +102,9 @@ class ProjectCreate(BaseModel):
     role: Role = None
     problem: Problem = None
     outcome: Outcome = None
+    short_title: ShortTitle = None
+    tagline: Tagline = None
+    color: Color = None
 
 
 class ProjectUpdate(BaseModel):
@@ -102,6 +129,9 @@ class ProjectUpdate(BaseModel):
     role: Role = None
     problem: Problem = None
     outcome: Outcome = None
+    short_title: ShortTitle = None
+    tagline: Tagline = None
+    color: Color = None
 
 
 class ProjectFolderCreate(BaseModel):
@@ -137,6 +167,10 @@ class ProjectImageCreate(BaseModel):
         default=None, description="The folder it goes in; left out or null: the gallery itself."
     )
     display_order: DisplayOrder = 0
+    on_box: bool = Field(
+        default=False,
+        description="Show it on the project's box; the first three by display order are used.",
+    )
 
 
 class ProjectImageUpdate(BaseModel):
@@ -147,6 +181,9 @@ class ProjectImageUpdate(BaseModel):
     folder_id: FolderId = None
     alt_text: Annotated[str | None, Field(max_length=255), BlankToNone] = None
     display_order: Annotated[DisplayOrder | None, NotNull] = None
+    on_box: Annotated[bool | None, NotNull] = Field(
+        default=None, description="Show it on the project's box."
+    )
 
 
 class ProjectSkillsUpdate(BaseModel):
@@ -182,6 +219,7 @@ class ProjectImageRead(BaseModel):
     media_id: int
     image: PublicMedia = Field(description="`alt_text` is the override, else the media's.")
     display_order: int
+    on_box: bool = Field(description="Ticked for the project's box.")
 
 
 class ProjectSummary(BaseModel):
@@ -200,6 +238,12 @@ class ProjectSummary(BaseModel):
     published_at: datetime | None
     started_on: date | None
     ended_on: date | None
+    short_title: str | None
+    tagline: str | None
+    color: str | None
+    box_images: list[PublicMedia] = Field(
+        description="Up to three ticked gallery images, by display order; empty when none is."
+    )
     skills: list[SkillSummary]
 
 

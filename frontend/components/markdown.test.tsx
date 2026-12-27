@@ -1,41 +1,30 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { LitMarkdown } from "@/components/markdown";
+import { Markdown } from "./markdown";
 
-function render(markdown: string) {
-  const html = renderToStaticMarkup(<LitMarkdown>{markdown}</LitMarkdown>);
-  const words = [...html.matchAll(/<span class="lit-word" style="--i:(\d+)">(.*?)<\/span>/g)].map((m) => ({
-    at: Number(m[1]),
-    html: m[2],
-  }));
-  const text = html.replace(/<[^>]+>/g, "");
-  return { html, words, text };
-}
+const render = (markdown: string, minHeading?: 2 | 4) => renderToStaticMarkup(<Markdown minHeading={minHeading}>{markdown}</Markdown>);
 
-describe("LitMarkdown", () => {
-  it("wraps every word, placed by its offset in the text, in reading order", () => {
-    const { words, text } = render("I build web products.");
-
-    expect(words.map((w) => w.html)).toEqual(["I", "build", "web", "products."]);
-    expect(words.map((w) => w.at)).toEqual([0, 2, 8, 12]);
-    expect(text).toBe("I build web products.");
+describe("Markdown", () => {
+  it("keeps the number a list starts with", () => {
+    const html = render("1. one\n\ntext\n\n2. two");
+    expect(html.match(/<ol[^>]*>/g)).toEqual(["<ol>", '<ol start="2">']);
   });
 
-  it("lights a link or emphasis as one piece and keeps it working", () => {
-    const { words, html } = render("Built with **FastAPI** and [Next.js](https://nextjs.org).");
-
-    expect(words.map((w) => w.html)).toContain("<strong>FastAPI</strong>");
-    expect(html).toContain('href="https://nextjs.org"');
-    const ats = words.map((w) => w.at);
-    expect(ats).toEqual([...ats].sort((a, b) => a - b));
+  it("keeps headings below the page's own", () => {
+    expect(render("# One\n\n### Three")).toMatch(/<h2>One<\/h2>\s*<h3>Three<\/h3>/);
+    expect(render("# One\n\n##### Five", 4)).toMatch(/<h4>One<\/h4>\s*<h5>Five<\/h5>/);
   });
 
-  it("numbers the second paragraph after the first and sets the total on the wrapper", () => {
-    const markdown = "First paragraph.\n\nSecond one.";
-    const { words, html } = render(markdown);
+  it("opens other sites in a new tab and drops unsafe addresses and raw HTML", () => {
+    expect(render("[a](https://example.com)")).toContain('target="_blank" rel="noopener noreferrer"');
+    expect(render("[a](/about)")).not.toContain("target");
+    const unsafe = render("[a](javascript:alert) <script>x</script>");
+    expect(unsafe).not.toContain("javascript:");
+    expect(unsafe).not.toContain("<script>");
+  });
 
-    expect(words.find((w) => w.html === "Second")?.at).toBe(markdown.indexOf("Second"));
-    expect(html).toContain(`style="--n:${markdown.length}"`);
-    expect(html.match(/<p /g)).toHaveLength(2);
+  it("lets wide code and tables scroll by themselves", () => {
+    expect(render("```\ncode\n```")).toMatch(/<pre data-scrolls="true"/);
+    expect(render("| a |\n| - |\n| b |")).toMatch(/<div data-scrolls="true"[^>]*><table>/);
   });
 });

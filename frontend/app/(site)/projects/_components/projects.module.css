@@ -1,0 +1,339 @@
+/* ---------- Beside the title: what the projects are built with ---------- */
+
+.picker {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.picker select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 2.6em 0 1.2em;
+  border-radius: 99px;
+  background: var(--color-ink-raised)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23f3f2ee' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right 1.1em center;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+}
+
+.picker select:hover {
+  background-color: #2d2d35;
+}
+
+.picker option {
+  background: var(--color-ink-raised);
+  color: var(--color-paper);
+}
+
+.picker button {
+  min-height: 44px;
+  padding: 0 1.1em;
+  border-radius: 99px;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* ---------- The boxes ---------- */
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.cards {
+  display: grid;
+  flex: 1 1 0;
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.card {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--round);
+  background: var(--c);
+}
+
+.card:focus-visible {
+  outline-offset: -5px;
+}
+
+.inside {
+  container: card / size;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.art {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2.6cqw;
+  min-height: 0;
+  padding: 4.4cqw 4.4cqw 0;
+  overflow: hidden;
+}
+
+.art img {
+  flex: none;
+  width: 100%;
+  height: auto;
+  border-radius: 1.7cqw;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.1),
+    0 4cqw 10cqw rgb(0 0 0 / 0.42);
+  transition: transform 0.5s var(--ease);
+}
+
+.card:hover .art img {
+  transform: translateY(-0.8cqw);
+}
+
+.art[data-shape="upright"] {
+  flex-direction: row;
+  justify-content: center;
+}
+
+.art[data-shape="upright"] img {
+  align-self: flex-start;
+  width: calc((100% - 5.2cqw) / 3);
+  border-radius: 2.4cqw;
+}
+
+/* Wider than tall: one landscape picture fills the room above the words. */
+@container card (min-aspect-ratio: 1.05) {
+  .art[data-shape="landscape"] img {
+    min-height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+
+  .art[data-shape="landscape"] picture:nth-child(n + 2) img {
+    display: none;
+  }
+}
+
+/* Taller than wide: two landscape pictures one above the other, or two phones. */
+@container card (max-aspect-ratio: 1.05) {
+  .art[data-shape="landscape"] img {
+    flex: 1 1 0;
+    min-height: 0;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+
+  .art picture:nth-child(n + 3) img {
+    display: none;
+  }
+
+  .art[data-shape="upright"] img {
+    width: calc((100% - 2.6cqw) / 2);
+  }
+}
+
+.skills {
+  font-size: clamp(1.25rem, 9cqw, 4.5rem);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  opacity: 0.5;
+  overflow-wrap: anywhere;
+}
+
+.label {
+  display: flex;
+  flex: none;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 3.4cqw 4.6cqw 3.9cqw;
+  line-height: 1.32;
+}
+
+.words {
+  min-width: 0;
+}
+
+.label h2 {
+  margin-bottom: 0.1em;
+  padding-bottom: 0.06em;
+  overflow: hidden;
+  font-size: clamp(1.4375rem, 6.2cqw, 2.875rem);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.022em;
+  line-height: 1.02;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line {
+  display: -webkit-box;
+  overflow: hidden;
+  opacity: 0.86;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.kind {
+  flex: none;
+  opacity: 0.86;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.kind span {
+  display: block;
+}
+
+/* One long, high box: the words beside the pictures, in large letters. */
+@container card (min-aspect-ratio: 2.1) and (min-height: 21.25rem) {
+  .art {
+    position: absolute;
+    inset: 0 0 0 34cqw;
+    padding: 5cqh 3cqw 0;
+  }
+
+  .label {
+    position: absolute;
+    inset: 0 66cqw 0 0;
+    flex-direction: column;
+    align-items: start;
+    justify-content: space-between;
+    padding: 6cqh 2.4cqw;
+  }
+
+  .words {
+    max-width: 100%;
+  }
+
+  .label h2 {
+    display: -webkit-box;
+    font-size: min(5.4cqw, 17cqh, 5.625rem);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .kind {
+    text-align: left;
+  }
+}
+
+/* Nothing to show: why, and a way on. */
+.none {
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  font-size: 1.2em;
+  text-align: center;
+}
+
+@media screen and (min-width: 40.001em) and (min-height: 37.501em), screen and (min-width: 62.501em) {
+  .list {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .none {
+    height: 100%;
+  }
+
+  .cards {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  .card {
+    grid-column: span 2;
+  }
+
+  .cards[data-count="1"] .card {
+    grid-column: 1 / -1;
+  }
+
+  .cards[data-count="2"] .card,
+  .cards[data-count="4"] .card,
+  .cards[data-count="5"] .card:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+
+@media screen and (min-width: 40.001em) and (min-height: 37.501em) and (orientation: portrait) {
+  .picker select {
+    width: 11.6em;
+    padding-left: 1em;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cards .card.card {
+    grid-column: auto;
+  }
+
+  .cards:is([data-count="1"], [data-count="2"], [data-count="3"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cards[data-count="5"] .card.card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media print, (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em) {
+  .picker {
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+  }
+
+  .picker select {
+    width: 100%;
+  }
+
+  .cards {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    aspect-ratio: 1.12;
+  }
+
+  .art {
+    padding: 14px 14px 0;
+  }
+
+  .label {
+    padding: 14px 18px 18px;
+  }
+
+  .label h2 {
+    font-size: 1.6875rem;
+  }
+
+  .none {
+    min-height: 60svh;
+  }
+}
+
+/* A phone held sideways. */
+@media screen and (min-width: 40.001em) and (max-height: 37.5em) and (max-width: 62.5em) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

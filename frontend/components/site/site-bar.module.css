@@ -1,0 +1,187 @@
+/* On a phone the bar stays on top while the page scrolls, and its menu covers the screen. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  min-height: var(--bar);
+  padding: 0 var(--gap) 0 20px;
+  background: var(--color-ink);
+}
+
+.name {
+  margin-left: -12px;
+  padding: 10px 12px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.button {
+  min-height: 44px;
+  padding: 0 1.2em;
+  border-radius: 99px;
+  background: var(--color-ink-raised);
+  font-weight: 600;
+}
+
+.menu {
+  display: none;
+}
+
+.menu ul {
+  display: flex;
+}
+
+.menu a {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 99px;
+  font-weight: 600;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.menu a[aria-current] {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+/* "Get in touch" is what the site is for: gold, unless the visitor is there already. */
+.menu li:last-child a:not([aria-current]) {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+
+@media print, (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em) {
+  /* The menu lies over the page, below the bar, and fades in and out. Closed, it waits above the
+     screen: Next.js loads the pages of all links on the screen ahead, even of invisible ones. */
+  .menu {
+    position: fixed;
+    inset: var(--bar) 0 0;
+    display: block;
+    padding: 24px var(--gap) 24px 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-ink);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-200vh);
+    transition:
+      opacity 0.25s ease-out,
+      visibility 0.25s,
+      transform 0s 0.25s;
+  }
+
+  .menu ul {
+    transform: translateY(-12px);
+    transition: transform 0.45s var(--ease);
+  }
+
+  .open .menu {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .open .menu ul {
+    transform: none;
+  }
+
+  .menu ul {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-left: -16px;
+  }
+
+  .menu a {
+    min-height: 60px;
+    padding: 0 16px;
+    font-size: 2.5rem;
+    font-weight: 700;
+    font-stretch: 75%;
+    letter-spacing: -0.03em;
+  }
+
+  /* Without JavaScript the button does nothing: the menu is simply there. */
+  @media (scripting: none) {
+    .button {
+      display: none;
+    }
+
+    .menu {
+      position: static;
+      flex: 0 0 100%;
+      padding: 0 0 12px;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+  }
+}
+
+@media screen and (min-width: 40.001em) and (min-height: 37.501em), screen and (min-width: 62.501em) {
+  .bar {
+    position: static;
+    flex-wrap: nowrap;
+    height: var(--bar);
+    padding-left: calc(var(--gap) + 12px);
+  }
+
+  .bar[data-home] {
+    display: none;
+  }
+
+  .name {
+    font-size: max(1.125rem, calc(var(--u) * 1.95));
+    white-space: nowrap;
+  }
+
+  .button {
+    display: none;
+  }
+
+  .menu {
+    display: block;
+  }
+
+  .menu ul {
+    gap: 4px;
+  }
+
+  .menu a {
+    min-height: 44px;
+    padding: 0 1.1em;
+    white-space: nowrap;
+  }
+
+  .menu li:last-child {
+    margin-left: 6px;
+  }
+
+  .menu a:not([aria-current]):hover {
+    background: var(--color-ink-lift);
+  }
+
+  .menu li:last-child a:not([aria-current]):hover {
+    background: var(--color-accent-lift);
+  }
+}
+
+/* On paper only the name is of use. */
+@media print {
+  .bar {
+    position: static;
+  }
+
+  .button {
+    display: none;
+  }
+}

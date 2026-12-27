@@ -4,7 +4,7 @@ Personal portfolio: a Next.js frontend and a FastAPI backend in one repository.
 
 | Folder                   | What                                                    | Get started                                   |
 | ------------------------ | ------------------------------------------------------- | --------------------------------------------- |
-| [`frontend/`](frontend/) | Next.js 16, React 19, TypeScript, Tailwind v4, GSAP / Motion | `cd frontend && npm install && npm run dev`   |
+| [`frontend/`](frontend/) | Next.js 16, React 19, TypeScript, Tailwind v4                | `cd frontend && npm install && npm run dev`   |
 | [`backend/`](backend/)   | FastAPI, Python 3.13, managed with [uv](https://docs.astral.sh/uv/) | `cd backend && uv sync && uv run fastapi dev` |
 
 - Frontend: http://localhost:3000

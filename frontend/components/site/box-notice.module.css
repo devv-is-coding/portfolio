@@ -1,0 +1,9 @@
+.notice {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 12px 20px;
+  line-height: 1.35;
+}

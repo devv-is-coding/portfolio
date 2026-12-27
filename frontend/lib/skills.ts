@@ -2,26 +2,12 @@ import type { ProjectIndexEntry, Skill } from "@/lib/api/public";
 
 export type SkillGroup = { category: string; skills: Skill[] };
 
-// How many skill categories the home page shows: the first ones in display order (the admin
-// sets it); the about page lists them all.
-export const HOME_SKILL_GROUPS = 6;
-
 /**
  * The slugs of the skills at least one of these projects uses. Only those lead somewhere as
  * a link or filter; the rest would open "No projects here".
  */
 export function slugsWithProjects(index: readonly ProjectIndexEntry[]): ReadonlySet<string> {
   return new Set(index.flatMap((project) => project.skills));
-}
-
-/**
- * The skills to offer as filters for these projects: every skill one of them uses, in the
- * admin's display order, plus the one filtered on right now (a visitor who arrived with it in
- * the URL can see what's filtered and clear it).
- */
-export function filterSkills(skills: readonly Skill[], index: readonly ProjectIndexEntry[], current?: string): Skill[] {
-  const used = slugsWithProjects(index);
-  return skills.filter((skill) => used.has(skill.slug) || skill.slug === current);
 }
 
 const UNCATEGORIZED = "Other";
