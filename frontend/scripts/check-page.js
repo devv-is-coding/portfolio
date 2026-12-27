@@ -6,6 +6,7 @@
  * The site marks what a plain look at the boxes can't know:
  *   data-clips   what is inside may be cut off by its edge (screenshots, the line of skills)
  *   data-view    a window onto text that turns pages: only the page in view counts
+ *   data-scrolls code or a table that moves sideways inside its own box
  *   data-mosaic  a collage; data-folder on a tile whose cover may be cropped
  */
 (() => {
@@ -27,10 +28,10 @@
   };
   // Text cut on purpose, with "…" at its end.
   const isShortened = (style) => style.textOverflow === "ellipsis" || !["none", ""].includes(style.webkitLineClamp);
-  /** The box that shortens this text: its rectangle counts then, not the lines it hides. */
+  /** The box that shortens this text or lets it scroll: its rectangle counts then, not the lines it hides. */
   function shortenedBy(element) {
     for (let box = element; box && box !== document.body; box = box.parentElement) {
-      if (isShortened(getComputedStyle(box))) {
+      if (box.matches("[data-scrolls]") || isShortened(getComputedStyle(box))) {
         return box.getBoundingClientRect();
       }
     }
@@ -103,8 +104,9 @@
       if (!inline) {
         lookAtEdges(rect, element, 0);
       }
-      // Its middle has to be its own, or something else takes the click.
-      const [x, y] = [rect.left + rect.width / 2, rect.top + rect.height / 2];
+      // Its middle has to be its own, or something else takes the click. A link over two lines: the first one's.
+      const [line] = element.getClientRects();
+      const [x, y] = [line.left + line.width / 2, line.top + line.height / 2];
       const onTop = x > 0 && x < width && y > 0 && y < height && inView(rect, element) ? document.elementFromPoint(x, y) : null;
       if (onTop && !element.contains(onTop) && !onTop.contains(element) && !onTop.closest("label")?.contains(element)) {
         findings.add(`COVERED ${name(element)} by ${name(onTop)}`);

@@ -51,10 +51,15 @@ type MarkdownProps = {
 /** Markdown from the API (biography, descriptions, blog posts), styled for the site. */
 export function Markdown({ children, minHeading = 2, className }: MarkdownProps) {
   return (
-    <div className={cn(styles.markdown, className)}>
+    <Prose className={className}>
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ ...COMPONENTS, ...BY_MIN_LEVEL[minHeading] }}>
         {children}
       </ReactMarkdown>
-    </div>
+    </Prose>
   );
+}
+
+/** The same look for headings, paragraphs and links written in the code. */
+export function Prose({ className, children }: { className?: string; children: ReactNode }) {
+  return <div className={cn(styles.prose, className)}>{children}</div>;
 }

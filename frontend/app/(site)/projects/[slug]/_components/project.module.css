@@ -1,0 +1,289 @@
+/* ---------- The coloured block ---------- */
+
+.lead {
+  display: grid;
+  gap: calc(var(--u) * 1.7);
+  min-width: 0;
+  min-height: 0;
+  padding: calc(var(--u) * 1.8);
+  overflow: hidden;
+  border-radius: var(--round);
+  background: var(--c);
+}
+
+.say {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.kind,
+.tools > span:first-child {
+  opacity: 0.84;
+}
+
+.lead h1 {
+  margin: 0.16em 0 0.12em;
+  font-size: calc(var(--u) * 5.2);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  overflow-wrap: anywhere;
+}
+
+.lead h1[data-long] {
+  font-size: calc(var(--u) * 3.4);
+  letter-spacing: -0.03em;
+  line-height: 0.96;
+}
+
+.rest {
+  font-size: 1.16em;
+  font-weight: 650;
+  line-height: 1.28;
+}
+
+.summary {
+  margin-top: 0.85em;
+  line-height: 1.5;
+}
+
+.tools {
+  margin-top: 0.85em;
+  line-height: 1.6;
+}
+
+.tools a {
+  font-weight: 600;
+}
+
+.tools a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.buttons {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 14px;
+}
+
+/* ---------- Its pictures ---------- */
+
+.pictures {
+  container: pictures / size;
+  min-width: 0;
+  min-height: 0;
+}
+
+.set {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: var(--gap);
+  height: 100%;
+}
+
+.set .large img {
+  object-position: 0 0;
+}
+
+/* A phone's screen stands in the middle, whole. */
+.set .whole {
+  background: none;
+}
+
+.set .whole img {
+  object-fit: contain;
+}
+
+.few {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--gap);
+  height: calc((100cqw - var(--gap) * 3) / 4);
+  max-height: 45cqh;
+}
+
+.few img {
+  object-position: 50% 0;
+}
+
+/* More high than wide: the small ones two by two under the large one. */
+@container pictures (max-aspect-ratio: 1.04) {
+  .set {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .set > :first-child {
+    width: 100%;
+    max-height: 58cqh;
+    aspect-ratio: var(--shape);
+  }
+
+  .set > :only-child {
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .few {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    grid-auto-flow: row;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+  }
+
+  .few > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- The other projects ---------- */
+
+.tabs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.tabs a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(44px, calc(var(--u) * 3.4));
+  padding: 0 0.8em;
+  border-radius: calc(var(--round) * 0.7);
+  background: var(--c, var(--color-ink-lift));
+  font-size: calc(var(--u) * 1.5);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.01em;
+  transition: filter 0.15s;
+}
+
+.tabs span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tabs a:hover {
+  filter: brightness(1.35);
+}
+
+.tabs a[aria-current] {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+@media (min-width: 640.02px) and (min-height: 600.02px), (min-width: 1000.02px) {
+  .project {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 2.2fr) minmax(0, 1fr);
+  }
+
+  .lead {
+    grid-template: minmax(0, 1fr) / minmax(0, 0.58fr) minmax(0, 1fr);
+  }
+
+  /* Without a story the block takes the page, without pictures the words take the block. */
+  .alone,
+  .tabs,
+  .say:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .say:only-child {
+    max-width: 60em;
+  }
+}
+
+@media (min-width: 640.02px) and (min-height: 600.02px) and (orientation: portrait) {
+  .project {
+    grid-template: minmax(0, 1.5fr) minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+
+  .alone {
+    grid-row: 1 / 3;
+  }
+
+  .tabs a {
+    font-size: calc(var(--u) * 1.6);
+  }
+}
+
+@media (max-width: 640px), (max-height: 600px) and (max-width: 1000px) {
+  .lead {
+    gap: 20px;
+    padding: 20px 18px 18px;
+  }
+
+  .lead h1 {
+    font-size: 2.875rem;
+  }
+
+  .lead h1[data-long] {
+    font-size: 2rem;
+  }
+
+  .tools a {
+    padding-block: 0.36em;
+  }
+
+  .tools {
+    line-height: 2;
+  }
+
+  .buttons {
+    padding-top: 18px;
+  }
+
+  .pictures {
+    container: none;
+  }
+
+  .set {
+    display: block;
+    height: auto;
+  }
+
+  .set > :first-child {
+    width: 100%;
+    aspect-ratio: var(--shape);
+  }
+
+  .few {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    height: auto;
+    max-height: none;
+    margin-top: var(--gap);
+  }
+
+  .few > * {
+    aspect-ratio: 1.5;
+  }
+
+  .few > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    aspect-ratio: 3.4;
+  }
+
+  .tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+
+  .tabs a {
+    min-height: 52px;
+    font-size: 1.1875rem;
+  }
+}

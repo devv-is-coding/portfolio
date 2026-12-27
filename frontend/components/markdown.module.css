@@ -1,5 +1,5 @@
 /* Text written in the admin, on paper and on dark alike: its colours come from the letters around it. */
-.markdown :is(h2, h3, h4, h5, h6) {
+.prose :is(h2, h3, h4, h5, h6) {
   margin: 1.05em 0 0.4em;
   font-weight: 700;
   font-stretch: 75%;
@@ -8,64 +8,68 @@
   break-after: avoid;
 }
 
-.markdown h2 {
+.prose h2 {
   font-size: 1.62em;
 }
 
-.markdown h3 {
+.prose h3 {
   font-size: 1.36em;
 }
 
-.markdown h4 {
+.prose h4 {
   font-size: 1.18em;
 }
 
-.markdown > :first-child {
+.prose > :first-child {
   margin-top: 0;
 }
 
-.markdown :is(p, ul, ol, blockquote, pre, table, img) + :is(p, ul, ol, blockquote),
-.markdown [data-scrolls] + * {
+.prose + .prose {
+  margin-top: 1.7em;
+}
+
+.prose :is(p, ul, ol, blockquote, pre, table, img) + :is(p, ul, ol, blockquote),
+.prose [data-scrolls] + * {
   margin-top: 0.75em;
 }
 
-.markdown ul {
+.prose ul {
   padding-left: 1.15em;
   list-style: disc;
 }
 
-.markdown ol {
+.prose ol {
   padding-left: 1.5em;
   list-style: decimal;
 }
 
-.markdown li + li,
-.markdown li > :is(ul, ol) {
+.prose li + li,
+.prose li > :is(ul, ol) {
   margin-top: 0.3em;
 }
 
-.markdown a {
+.prose a {
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.18em;
 }
 
-.markdown a:hover {
+.prose a:hover {
   text-decoration-thickness: 3px;
 }
 
-.markdown strong {
+.prose strong {
   font-weight: 700;
 }
 
-.markdown blockquote {
+.prose blockquote {
   padding-left: 1em;
   border-left: 3px solid color-mix(in srgb, currentColor 40%, transparent);
   font-size: 1.12em;
   line-height: 1.4;
 }
 
-.markdown code {
+.prose code {
   padding: 0.1em 0.32em;
   border-radius: 5px;
   background: color-mix(in srgb, currentColor 9%, transparent);
@@ -74,46 +78,46 @@
 }
 
 /* Wide code and tables scroll by themselves, never the page. */
-.markdown [data-scrolls] {
+.prose [data-scrolls] {
   max-width: 100%;
   margin-top: 0.9em;
   overflow-x: auto;
 }
 
-.markdown pre {
+.prose pre {
   padding: 0.9em 1em;
   border-radius: 10px;
   background: color-mix(in srgb, currentColor 9%, transparent);
   line-height: 1.45;
 }
 
-.markdown pre code {
+.prose pre code {
   padding: 0;
   background: none;
 }
 
-.markdown table {
+.prose table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.94em;
   text-align: left;
 }
 
-.markdown :is(th, td) {
+.prose :is(th, td) {
   padding: 0.4em 0.9em 0.4em 0;
   border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
 }
 
-.markdown th {
+.prose th {
   font-weight: 700;
 }
 
-.markdown hr {
+.prose hr {
   margin: 1.4em 0;
   border-color: color-mix(in srgb, currentColor 30%, transparent);
 }
 
-.markdown img {
+.prose img {
   width: auto;
   max-width: 100%;
   height: auto;

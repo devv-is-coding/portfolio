@@ -1,4 +1,5 @@
-import type { ProjectDetail } from "@/lib/api/public";
+import type { Media, ProjectDetail } from "@/lib/api/public";
+import { isUpright } from "@/lib/projects";
 
 /*
  * A project's gallery is a tree: the API sends its folders and pictures as flat lists, linked
@@ -37,6 +38,43 @@ export function everythingInside(gallery: Gallery, folderId: number): Gallery {
   return {
     folders: [...direct.folders, ...deeper.flatMap((inside) => inside.folders)],
     images: [...direct.images, ...deeper.flatMap((inside) => inside.images)],
+  };
+}
+
+const uniqueFiles = (files: readonly Media[]): Media[] => [...new Map(files.map((file) => [file.url, file])).values()];
+
+// Small pictures beside the large one on a project's page.
+const SMALL = 3;
+
+/**
+ * What a project's page shows of its pictures: a large one (the thumbnail, else a landscape
+ * one), and small ones from the top of its gallery, folders first. `more`: there is more to
+ * see than that, so the page needs a way to all `total` pictures.
+ */
+export function pagePictures({
+  thumbnail,
+  box_images,
+  folders,
+  images,
+}: Pick<ProjectDetail, "thumbnail" | "box_images" | "folders" | "images">): {
+  lead: Media | null;
+  folders: GalleryFolder[];
+  pictures: Media[];
+  total: number;
+  more: boolean;
+} {
+  const all = images.map(({ image }) => image);
+  const candidates = [...box_images, ...all];
+  const lead = thumbnail ?? candidates.find((picture) => !isUpright(picture)) ?? candidates[0] ?? null;
+  const top = folderContents({ folders, images }, null);
+  const pictures = uniqueFiles(top.images.map(({ image }) => image)).filter(({ url }) => url !== lead?.url);
+  const shownFolders = top.folders.slice(0, SMALL);
+  return {
+    lead,
+    folders: shownFolders,
+    pictures: pictures.slice(0, SMALL - shownFolders.length),
+    total: uniqueFiles(lead ? [lead, ...all] : all).length,
+    more: top.folders.length > 0 || pictures.length > SMALL,
   };
 }
 

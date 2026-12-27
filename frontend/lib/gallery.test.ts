@@ -9,6 +9,7 @@ import {
   type GalleryFolder,
   type GalleryImage,
   galleryHref,
+  pagePictures,
 } from "@/lib/gallery";
 
 const media = { url: "https://ik.imagekit.io/x/a.webp", mime_type: "image/webp", width: 800, height: 600, alt_text: null };
@@ -87,6 +88,47 @@ describe("folderOptions", () => {
 
   it("leaves out the folder being moved and everything in it", () => {
     expect(folderOptions(GALLERY_TREE.folders, 2).map((option) => option.value)).toEqual(["1", "3"]);
+  });
+});
+
+describe("pagePictures", () => {
+  const picture = (name: string, width = 1600, height = 1000) => ({ ...media, url: `https://ik.imagekit.io/x/${name}.webp`, width, height });
+  const at = (id: number, file: typeof media, folderId: number | null = null): GalleryImage => ({ ...image(id, folderId), image: file });
+  const names = (files: readonly { url: string }[]) => files.map((file) => file.url.split("/").at(-1)?.replace(".webp", ""));
+  const [a, b, c, d] = ["a", "b", "c", "d"].map((name) => picture(name));
+  const nothing = { thumbnail: null, box_images: [], folders: [], images: [] };
+
+  it("shows the folders first, then pictures, and a way to all of them", () => {
+    const shown = pagePictures({ ...nothing, thumbnail: a, folders: [folder(1, "Web"), folder(2, "App")], images: [at(1, b), at(2, c, 1), at(3, d, 2)] });
+    expect([names([shown.lead ?? a]), ids(shown.folders), names(shown.pictures)]).toEqual([["a"], [1, 2], ["b"]]);
+    expect([shown.more, shown.total]).toEqual([true, 4]);
+  });
+
+  it("leaves the large one out of the small ones", () => {
+    const shown = pagePictures({ ...nothing, thumbnail: a, images: [at(1, a), at(2, b), at(3, c), at(4, d)] });
+    expect([names(shown.pictures), shown.more, shown.total]).toEqual([["b", "c", "d"], false, 4]);
+  });
+
+  it("shows three small ones at most", () => {
+    const shown = pagePictures({ ...nothing, thumbnail: picture("e"), images: [at(1, a), at(2, b), at(3, c), at(4, d)] });
+    expect([names(shown.pictures), shown.more, shown.total]).toEqual([["a", "b", "c"], true, 5]);
+  });
+
+  it("leads with a landscape picture when there is no thumbnail, a ticked one first", () => {
+    const upright = picture("up", 900, 1900);
+    const gallery = { ...nothing, images: [at(1, upright), at(2, b), at(3, c)] };
+    expect(names([pagePictures(gallery).lead ?? a])).toEqual(["b"]);
+    expect(names([pagePictures({ ...gallery, box_images: [upright, c] }).lead ?? a])).toEqual(["c"]);
+    expect(names([pagePictures({ ...nothing, images: [at(1, upright)] }).lead ?? a])).toEqual(["up"]);
+  });
+
+  it("counts a file once, however often it is there", () => {
+    const shown = pagePictures({ ...nothing, thumbnail: a, images: [at(1, b), at(2, { ...b }), at(3, a)] });
+    expect([names(shown.pictures), shown.total]).toEqual([["b"], 2]);
+  });
+
+  it("has nothing to show for a project without pictures", () => {
+    expect(pagePictures(nothing)).toEqual({ lead: null, folders: [], pictures: [], total: 0, more: false });
   });
 });
 

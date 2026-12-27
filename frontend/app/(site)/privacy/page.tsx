@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Markdown } from "@/components/markdown";
+import { Markdown, Prose } from "@/components/markdown";
 import { LevelUp } from "@/components/site/level-up";
 import { PageFrame } from "@/components/site/page-frame";
 import { PageHead } from "@/components/site/page-head";
@@ -94,12 +94,12 @@ export default function PrivacyPage() {
       </PageHead>
       <Tile tone="paper" className={pageStyles.box}>
         <PageTurner id="privacy" label="Privacy policy" columns={4} reserve>
-          <section aria-labelledby="privacy-who" className={styles.responsible}>
-            <h2 id="privacy-who">Who is responsible</h2>
+          <Prose>
+            <h2>Who is responsible</h2>
             <Suspense fallback={<Responsible name={SITE.name} email={null} />}>
               <ResponsibleFromProfile />
             </Suspense>
-          </section>
+          </Prose>
           <Markdown>{POLICY}</Markdown>
         </PageTurner>
       </Tile>

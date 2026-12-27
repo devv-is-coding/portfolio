@@ -1,0 +1,76 @@
+/* One picture or folder: in a project's coloured block, and in a gallery's collage. */
+.shot {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: calc(var(--round) * 0.5);
+  background: var(--color-ink-lift);
+}
+
+.shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.28s var(--ease);
+}
+
+.shot:hover img {
+  transform: scale(1.025);
+}
+
+.shot:focus-visible {
+  outline-offset: -4px;
+}
+
+.folder img {
+  object-position: 0 50%;
+}
+
+.caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2.4em 0.85em 0.6em;
+  overflow: hidden;
+  background: linear-gradient(transparent, rgb(8 8 10 / 0.86) 62%);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.caption b {
+  margin-right: 0.25em;
+  font-size: 1.3em;
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.01em;
+}
+
+.more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgb(255 255 255 / 0.13);
+  line-height: 1.15;
+  text-align: center;
+  transition: background-color 0.15s;
+}
+
+.more:hover {
+  background: rgb(255 255 255 / 0.22);
+}
+
+.more b {
+  font-size: calc(var(--u) * 2.3);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 640px), (max-height: 600px) and (max-width: 1000px) {
+  .more b {
+    font-size: 1.5rem;
+  }
+}
