@@ -12,7 +12,7 @@ export const PROJECT_FIELDS: readonly Field[] = [
   { kind: "select", name: "project_type", label: "Type", required: true, options: PROJECT_TYPES, hint: "The tab it is under on the projects page." },
   { kind: "select", name: "status", label: "Status", required: true, options: PUBLICATION_STATUS_OPTIONS, hint: "Only published projects show on the site." },
   { kind: "datetime", name: "published_at", label: "Published at (UTC)", hint: "Empty: set when you publish." },
-  { kind: "textarea", name: "short_description", label: "Short description", maxLength: 500, rows: 3, hint: "For the cards, which show up to 3 lines: about 140 characters." },
+  { kind: "textarea", name: "short_description", label: "Short description", maxLength: 500, rows: 3, hint: "For the project page, search engines and link previews: one or two sentences." },
   { kind: "date", name: "started_on", label: "Work started", hint: "Cards and the project page show the month and year." },
   { kind: "date", name: "ended_on", label: "Work ended", hint: "Empty: still going." },
   { kind: "text", name: "role", label: "My role", maxLength: 200, hint: "e.g. Full-stack developer, solo." },

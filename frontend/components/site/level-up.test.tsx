@@ -2,18 +2,24 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type * as levelUp from "./level-up";
+import type * as escapeKey from "./escape-key";
+import { LevelUp } from "./level-up";
 
 const push = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/about" }));
 
-let LevelUp: typeof levelUp.LevelUp;
-let RememberList: typeof levelUp.RememberList;
+let EscapeKey: typeof escapeKey.EscapeKey;
+let RememberList: typeof escapeKey.RememberList;
 
 beforeEach(async () => {
   // The last list is kept for the whole visit: a new visit for every test.
   vi.resetModules();
-  ({ LevelUp, RememberList } = await import("./level-up"));
+  ({ EscapeKey, RememberList } = await import("./escape-key"));
+  // jsdom has no layout: what Next.js keeps hidden is told by its style.
+  Element.prototype.checkVisibility = function () {
+    return this.closest("[style*='display: none']") === null;
+  };
+  render(<EscapeKey />);
 });
 
 afterEach(() => {
@@ -33,6 +39,26 @@ describe("LevelUp", () => {
     render(<LevelUp to="/projects" />);
     await userEvent.keyboard("{Escape}");
     expect(push.mock.calls).toEqual([["/projects?type=hobby"]]);
+  });
+
+  it("follows the page on screen, not one that was left", async () => {
+    render(
+      <>
+        <div style={{ display: "none" }}>
+          <LevelUp to="/blog" />
+        </div>
+        <div>
+          <LevelUp to="/" />
+        </div>
+      </>,
+    );
+    await userEvent.keyboard("{Escape}");
+    expect(push.mock.calls).toEqual([["/"]]);
+  });
+
+  it("has nowhere to go on the home page", async () => {
+    await userEvent.keyboard("{Escape}");
+    expect(push).not.toHaveBeenCalled();
   });
 
   it("leaves other keys alone", async () => {

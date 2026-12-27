@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { LevelUp, RememberList } from "@/components/site/level-up";
+import { RememberList } from "@/components/site/escape-key";
+import { LevelUp } from "@/components/site/level-up";
 import { PageFrame } from "@/components/site/page-frame";
 import { PageHead, Tabs, TabsWaiting } from "@/components/site/page-head";
 import { PageLinks } from "@/components/site/page-links";

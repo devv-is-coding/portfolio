@@ -4,8 +4,7 @@ import { SITE_OPEN_GRAPH } from "@/lib/metadata";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
-// One family for the whole site: Instrument Sans as one variable
-// file with its width axis, so text runs at normal width and headlines at 700 narrowed to 75%
+// One family for the whole site: Instrument Sans as one variable file with its width axis, so text runs at normal width and headlines at 700 narrowed to 75%
 // (the `font-display` utility in globals.css) without a second font.
 const instrumentSans = Instrument_Sans({
   variable: "--font-instrument-sans",

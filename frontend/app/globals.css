@@ -22,10 +22,8 @@
   --color-accent-lift: #ffd75a; /* gold under the pointer */
   --color-accent-ink: #0e0e10; /* text on accent */
   --color-signal: #ff6b5b; /* errors and warnings only (6.2:1 on surfaces) */
-  /* The inverse ground (the brand deal's --p-inv-*): one light band on the dark page. Text on it
-     is ink; its muted text #5b5a61 is 6.1:1 on cream. */
+  /* Paper: the light boxes. Text on them is ink; their muted text is 6.1:1 on cream. */
   --color-cream: #f3f2ee;
-  --color-cream-raised: #e2e1dc;
   --color-cream-muted: #5b5a61;
 
   /* Buttons, tags and small controls are pills; panels and cards keep soft corners. */
@@ -33,11 +31,7 @@
   --radius-panel: 12px;
   --radius-card: 20px;
 
-  /* Headline sizes for the bold narrow cut (`font-display`): set tight, as a poster. */
-  /* A home section's poster headline ("Selected work", "Skills"). */
-  --text-poster: clamp(3rem, 7.2vw, 6.75rem);
-  --text-poster--line-height: 0.86;
-  --text-poster--letter-spacing: -0.035em;
+  /* A headline in the bold narrow cut (`font-display`): set tight. */
   --text-headline: clamp(2.25rem, 2.6vw + 1.35rem, 3.875rem);
   --text-headline--line-height: 0.92;
   --text-headline--letter-spacing: -0.03em;
@@ -47,11 +41,8 @@
 
   --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
 
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  /* The skill's two curves: every UI step, and an entrance settling. No overshoot. */
+  /* Every small step of a control: no overshoot. */
   --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
 /* Fonts come from next/font (app/layout.tsx), which sets these variables on <html>. */
@@ -97,57 +88,6 @@
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
-  }
-
-  /* On a gold ground (the footer, the "Message sent" panel) the gold focus ring and
-     selection would vanish: ink there instead. */
-  .on-accent :focus-visible,
-  .on-accent:focus-visible {
-    outline-color: var(--color-accent-ink);
-  }
-
-  .on-accent ::selection {
-    background-color: var(--color-accent-ink);
-    color: var(--color-accent);
-  }
-}
-
-/* A row that floods with gold from its floor on hover, edge to edge of the screen (the home
-   page's skill and post rows); fine pointers only (a tap shouldn't paint the row). Its words
-   turn ink: the title steps in (.flood-title), the quieter text stays a little lighter
-   (.flood-soft). One set of rules here
-   instead of hover classes on every element (they were repeated in the page's data). */
-.flood-row::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline: calc(50% - 50vw);
-  z-index: -1;
-  background-color: var(--color-accent);
-  transform: scaleY(0);
-  transform-origin: bottom;
-  transition: transform 0.5s var(--ease-enter);
-}
-
-.flood-title {
-  transition: transform 0.5s var(--ease-enter);
-}
-
-@media (pointer: fine) {
-  .flood-row:hover {
-    color: var(--color-accent-ink);
-  }
-
-  .flood-row:hover::before {
-    transform: scaleY(1);
-  }
-
-  .flood-row:hover .flood-title {
-    transform: translateX(0.75rem);
-  }
-
-  .flood-row:hover .flood-soft {
-    color: color-mix(in oklab, var(--color-accent-ink) 72%, transparent);
   }
 }
 
@@ -207,10 +147,9 @@
   }
 }
 
-/* Reduced motion: movement goes, feedback stays. Keyframe animations here all move (the
-   entrances), so they end at once; transitions keep colour,
-   background, border, outline and opacity changes (hover, focus) and drop transform and the
-   rest, so nothing slides, lifts or floods in. */
+/* Reduced motion: movement goes, feedback stays. Keyframe animations end at once;
+   transitions keep colour, background, border, outline and opacity changes (hover, focus) and
+   drop transform and the rest, so nothing slides or lifts. */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

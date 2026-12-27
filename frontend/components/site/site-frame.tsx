@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { EscapeKey } from "./escape-key";
 import { SiteBar } from "./site-bar";
 import styles from "./site-frame.module.css";
 import { WakeUp } from "./wake-up";
@@ -12,6 +13,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       <main id="main" tabIndex={-1} className={styles.main}>
         {children}
       </main>
+      <EscapeKey />
       <WakeUp />
     </div>
   );
