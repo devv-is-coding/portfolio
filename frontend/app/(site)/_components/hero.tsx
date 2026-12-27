@@ -32,7 +32,7 @@ const { props: portraitProps } = getImageProps({
  * The home page's first screen: the headline, the line under it and two actions; the portrait
  * (seated, in the graduation gown) standing in a cream block, its head above the block's edge; the facts row as the floor.
  * Nothing above the floor needs data, so it shows while the API wakes up; the facts and the
- * résumé link stream in. The welcome screen (components/intro.tsx) shrinks into the block.
+ * résumé link stream in.
  */
 export function Hero() {
   return (
@@ -83,9 +83,8 @@ export function Hero() {
             not above, so the rising portrait never shows below it and the head stays free. On a
             portrait screen from md up (a tablet held upright) it sits at the column's foot at
             1.25 times its width: the column's full height would blow the portrait up and cut
-            the sleeves. data-intro-target: the welcome screen shrinks into this box. */}
+            the sleeves. */}
         <div
-          data-intro-target
           className="hero-block relative mt-12 min-h-[24rem] rounded-card bg-cream [clip-path:inset(-100%_0_0_0_round_0_0_var(--radius-card)_var(--radius-card))] md:mt-16 md:min-h-0 md:portrait:aspect-[0.8] md:portrait:self-end"
         >
           <picture className="contents">

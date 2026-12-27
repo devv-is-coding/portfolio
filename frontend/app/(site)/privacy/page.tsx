@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Markdown } from "@/components/markdown";
 import { PosterHeading } from "@/components/poster-heading";
+import { LevelUp } from "@/components/site/level-up";
+import { PageFrame } from "@/components/site/page-frame";
 import { Container } from "@/components/ui/container";
 import { getProfile, readAtRequestTimeWithoutApi } from "@/lib/api/public";
 import { pageMetadata } from "@/lib/metadata";
@@ -81,7 +83,9 @@ When this policy changes, the date at the top changes with it.
 
 export default function PrivacyPage() {
   return (
-    <Container className="flex flex-col gap-12 py-14 sm:py-20">
+    <PageFrame>
+      <LevelUp to="/" />
+      <Container className="flex flex-col gap-12 py-14 sm:py-20">
       <div className="flex flex-col gap-6">
         <PosterHeading as="h1" title="Privacy" />
         <p className="text-sm text-muted">Last updated {UPDATED}</p>
@@ -97,7 +101,8 @@ export default function PrivacyPage() {
         </section>
         <Markdown className="text-lg">{POLICY}</Markdown>
       </div>
-    </Container>
+      </Container>
+    </PageFrame>
   );
 }
 

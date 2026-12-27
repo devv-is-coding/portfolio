@@ -1,4 +1,4 @@
-/** Site-wide text and navigation. Profile data (name, headline, links) comes from the API from F4. */
+/** Site-wide text and navigation. Everything else about the owner comes from the API. */
 export const SITE = {
   name: "Devin Bendaño",
   // The production address: canonical links, the sitemap and Open Graph URLs are built on it,
@@ -19,21 +19,21 @@ export const SITE = {
   // never drift apart.
   availability:
     "Open to full-stack and backend roles and to freelance projects, remote or on-site, anywhere.",
-  // The same, short, for the header's status and the hero's badge.
-  status: "Open to roles and freelance",
 } as const;
 
 export const NAV_ITEMS = [
+  { href: "/", label: "Home" },
   { href: "/projects", label: "Projects" },
-  { href: "/about", label: "About" },
+  { href: "/about", label: "About me" },
   { href: "/blog", label: "Writing" },
-  { href: "/contact", label: "Contact" },
+  { href: "/contact", label: "Get in touch" },
 ] as const;
 
 export type NavHref = (typeof NAV_ITEMS)[number]["href"];
 
 /** The menu item a page belongs to (`/projects/some-project` is under Projects), or null. */
 export function currentNavHref(pathname: string): NavHref | null {
-  const item = NAV_ITEMS.find(({ href }) => pathname === href || pathname.startsWith(`${href}/`));
+  // Every address starts with the home page's "/": that one has nothing below it.
+  const item = NAV_ITEMS.find(({ href }) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`)));
   return item?.href ?? null;
 }

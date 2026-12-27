@@ -6,6 +6,8 @@ import { FolderCard } from "@/components/folder-card";
 import { JsonLd } from "@/components/json-ld";
 import { Markdown } from "@/components/markdown";
 import { MediaImage } from "@/components/media-image";
+import { LevelUp } from "@/components/site/level-up";
+import { PageFrame } from "@/components/site/page-frame";
 import { ArticleSkeleton } from "@/components/skeletons";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
@@ -35,9 +37,12 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
 /** Not prerendered per slug: the first visit renders and caches it (no API needed at build). */
 export default function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
   return (
-    <Suspense fallback={<ArticleSkeleton />}>
-      <ProjectDetails params={params} />
-    </Suspense>
+    <PageFrame>
+      <LevelUp to="/projects" />
+      <Suspense fallback={<ArticleSkeleton />}>
+        <ProjectDetails params={params} />
+      </Suspense>
+    </PageFrame>
   );
 }
 

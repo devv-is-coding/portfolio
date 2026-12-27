@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Collage } from "@/components/collage";
 import { FolderCard } from "@/components/folder-card";
 import { GalleryTrail } from "@/components/gallery-trail";
+import { LevelUp } from "@/components/site/level-up";
 import { JsonLd } from "@/components/json-ld";
 import { MediaImage } from "@/components/media-image";
 import { Container } from "@/components/ui/container";
@@ -50,6 +51,7 @@ export async function GalleryView({ slug, folderId }: { slug: string; folderId: 
 
   return (
     <Container className="flex min-h-svh flex-col gap-12 py-14 sm:py-20">
+      <LevelUp to={folderId === null ? projectPath : galleryHref(slug, path.at(-2)?.id ?? null)} />
       <JsonLd
         nodes={[
           breadcrumbs([

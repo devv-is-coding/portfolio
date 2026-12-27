@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { Pagination } from "@/components/pagination";
 import { PosterHeading } from "@/components/poster-heading";
 import { PostRow } from "@/components/post-row";
+import { LevelUp } from "@/components/site/level-up";
+import { PageFrame } from "@/components/site/page-frame";
 import { PostListSkeleton } from "@/components/skeletons";
 import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -22,7 +24,8 @@ const PAGE_SIZE = 10;
 export default function BlogPage({ searchParams }: PageProps<"/blog">) {
   return (
     // overflow-x-clip: a row's hover flood runs to the screen's edges, never past them.
-    <div className="overflow-x-clip">
+    <PageFrame className="overflow-x-clip">
+      <LevelUp to="/" />
       <Container className="flex flex-col gap-12 py-14 sm:py-20">
         <PosterHeading as="h1" title="Writing" />
         {/* The fallback fills the screen, so the footer never jumps when the list streams in. */}
@@ -30,7 +33,7 @@ export default function BlogPage({ searchParams }: PageProps<"/blog">) {
           <PostList searchParams={searchParams} />
         </Suspense>
       </Container>
-    </div>
+    </PageFrame>
   );
 }
 

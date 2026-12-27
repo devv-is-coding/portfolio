@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { PosterHeading } from "@/components/poster-heading";
+import { LevelUp } from "@/components/site/level-up";
+import { PageFrame } from "@/components/site/page-frame";
 import { AboutSkeleton } from "@/components/skeletons";
 import { Container } from "@/components/ui/container";
 import { pageMetadata } from "@/lib/metadata";
@@ -21,7 +23,8 @@ export const metadata = pageMetadata({
 
 export default function AboutPage() {
   return (
-    <>
+    <PageFrame>
+      <LevelUp to="/" />
       <Container className="pt-14 sm:pt-20">
         <PosterHeading as="h1" title="About me" />
       </Container>
@@ -42,6 +45,6 @@ export default function AboutPage() {
           <AboutStructuredData />
         </div>
       </Suspense>
-    </>
+    </PageFrame>
   );
 }

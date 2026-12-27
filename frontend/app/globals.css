@@ -2,9 +2,10 @@
 
 /*
  * Design tokens. The default Tailwind palette is removed, so every color in the app comes from
- * this list (bg-ink, text-paper, border-line, bg-accent, ...). The look is the poster (TODO.md,
- * Redesign): colours taken from the client's portrait ("Gold and gown"), one font family
- * (Instrument Sans: bold and narrow for headlines, normal width for text), pill-shaped controls.
+ * this list (bg-ink, text-paper, border-line, bg-accent, ...): colours taken from the owner's
+ * portrait ("Gold and gown"), one font family (Instrument Sans: bold and narrow for headlines,
+ * normal width for text), pill-shaped controls. The public site's sizes are in
+ * components/site/site-frame.module.css.
  */
 @theme {
   --color-*: initial;
@@ -12,11 +13,13 @@
      shirt's white, and the hood's gold for accents only (about 75 / 20 / 5). */
   --color-ink: #0e0e10; /* page background: the gown's black */
   --color-ink-raised: #1a1a1e; /* cards, menus, surfaces */
+  --color-ink-lift: #222228; /* a surface under the pointer, and the "More" box */
   --color-line: #2e2e34; /* borders, dividers */
   --color-line-strong: #6e6d74; /* form field edges: 3.8:1 on ink, 3.4:1 on surfaces */
   --color-paper: #f3f2ee; /* headings and text: the shirt's white (17.2:1 on ink) */
   --color-muted: #a8a7ae; /* secondary text: the curtain's grey (8.1:1 on ink, 7.3:1 on surfaces) */
   --color-accent: #f2c53d; /* the hood's gold: accents and highlights only (11.8:1 on ink) */
+  --color-accent-lift: #ffd75a; /* gold under the pointer */
   --color-accent-ink: #0e0e10; /* text on accent */
   --color-signal: #ff6b5b; /* errors and warnings only (6.2:1 on surfaces) */
   /* The inverse ground (the brand deal's --p-inv-*): one light band on the dark page. Text on it
@@ -137,180 +140,11 @@
   }
 }
 
-/* A word in its clipping box (the welcome screen's top line). The padding keeps tall glyphs
-   inside the box; the negative margin keeps the line height. */
-.motion-word {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: top;
-  padding-block: 0.12em;
-  margin-block: -0.12em;
-}
-
-.motion-word-inner {
-  display: inline-block;
-}
-
-/*
- * The welcome screen (components/intro.tsx, lib/intro.ts). Shown only while <html> carries
- * data-intro, which the gate script sets before the first paint. A gold screen counts to
- * 100 over 2.5 s while the backend's wake-up request runs (holding at 92% while the server
- * hasn't answered: data-intro-waiting, set by intro.tsx), leaves when the bar's fill ends, and
- * shrinks into the hero's cream block, turning cream on the way, while the hero enters.
- */
-.intro {
-  display: none;
-}
-
-html[data-intro] .intro {
-  display: grid;
-}
-
-/* If the page's JavaScript never runs, the screen still leaves on its own (once the script runs,
-   it times the exit itself and marks <html> data-intro-timed). */
-html[data-intro="playing"]:not([data-intro-timed]) .intro {
-  animation: intro-fallback 0.6s ease-in 3s forwards;
-}
-
-.intro .motion-word-inner {
-  animation: intro-word 0.7s var(--ease-out-expo) both;
-}
-
-/* The counter: each digit a strip of glyphs in a one-glyph window, slid by steps. Painted once,
-   then only moved (transform), so no new text paints while it counts. Hundreds turn at the end,
-   tens once every 0.25 s, ones ten times as fast; all end on "100". */
-.intro-digit {
-  display: inline-block;
-  height: 1em;
-  overflow: hidden;
-}
-
-/* One line per digit (the strings carry line breaks), each line exactly 1em, so a step of 1em
-   shows the next digit. */
-.intro-strip {
-  display: block;
-  white-space: pre;
-  line-height: 1;
-}
-
-.intro-digit:nth-child(1) .intro-strip {
-  animation: intro-count-1 2.5s steps(1, end) forwards;
-}
-
-.intro-digit:nth-child(2) .intro-strip {
-  animation: intro-count-10 2.5s steps(10, end) forwards;
-}
-
-.intro-digit:nth-child(3) .intro-strip {
-  animation: intro-count-10 0.25s steps(10, end) 10 forwards;
-}
-
-.intro-track {
-  background-color: color-mix(in oklab, var(--color-accent-ink) 18%, var(--color-accent));
-}
-
-/* Fills over the greeting's time on screen; its end is the cue to leave (intro.tsx). */
-.intro-progress {
-  transform-origin: left;
-  animation: intro-progress 2.5s linear both;
-}
-
-/* Waiting for the server: the count and the bar hold where they are. The strips' selector is as
-   specific as their `.intro-digit:nth-child(n) .intro-strip` rules plus one, or their animation
-   shorthand (which resets the play state) wins and the count runs on while the bar holds. */
-html[data-intro-waiting] .intro-digit .intro-strip,
-html[data-intro-waiting] .intro-progress {
-  animation-play-state: paused;
-}
-
-/* The exit: the content fades, the screen moves and scales onto the hero's block (--intro-to,
-   set by intro.tsx from the block's box) while a cream layer fades in over it, then it fades
-   out over the real block, whose rounded corners take over. Transform and opacity only: the
-   compositor runs it (a clip-path and colour animation repainted the screen every frame and
-   cost Lighthouse's home page ~60 ms of blocking time). Without the block it lifts away. */
-html[data-intro="leaving"] .intro {
-  transform-origin: 0 0;
-  will-change: transform, opacity;
-  animation: intro-out 0.9s var(--ease-in-out-quart) forwards;
-}
-
-.intro::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-color: var(--color-cream);
-  opacity: 0;
-}
-
-html[data-intro="leaving"] .intro::after {
-  animation: intro-cream 0.7s ease-in forwards;
-}
-
-html[data-intro="leaving"] .intro-content {
-  animation: intro-content-out 0.3s ease-in forwards;
-}
-
-@keyframes intro-word {
-  from {
-    transform: translateY(110%);
-  }
-}
-
-@keyframes intro-count-1 {
-  to {
-    transform: translateY(-1em);
-  }
-}
-
-@keyframes intro-count-10 {
-  to {
-    transform: translateY(-10em);
-  }
-}
-
-@keyframes intro-progress {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes intro-content-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes intro-out {
-  85% {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    transform: var(--intro-to, translateY(-100%));
-  }
-}
-
-@keyframes intro-cream {
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes intro-fallback {
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-
 /*
  * The hero's entrance (app/(site)/_components/hero.tsx): the headline's lines rise in their
  * masks, the cream block grows from its floor, the portrait rises into it, the rest fades up.
  * Every element is partly on screen from the first frame (a line starts 45% down its mask, the
- * portrait 12% low), so the LCP is never held back by the animation. Held while the welcome
- * screen plays and started as it leaves; after a welcome the block skips its own entrance (the
- * screen shrinking into it was the entrance) and the rest plays during the shrink, so the hero
- * is complete about when the panel lands (0.9 s).
+ * portrait 12% low), so the LCP is never held back by the animation.
  */
 .hero-mask {
   /* Room for the letters' tails (the "g" hangs below its tight line), taken back outside. */
@@ -337,26 +171,6 @@ html[data-intro="leaving"] .intro-content {
   animation: hero-fade 0.8s var(--ease-out-expo) 0.4s both;
 }
 
-html[data-intro="playing"] :is(.hero-line, .hero-block, .hero-portrait, .hero-fade) {
-  animation-play-state: paused;
-}
-
-html[data-intro-played] .hero-block {
-  animation: none;
-}
-
-html[data-intro-played] .hero-line {
-  animation-delay: calc(0.1s + var(--line, 0) * 60ms);
-}
-
-html[data-intro-played] .hero-portrait {
-  animation-delay: 0s;
-}
-
-html[data-intro-played] .hero-fade {
-  animation-delay: 0.3s;
-}
-
 @keyframes hero-line {
   from {
     transform: translateY(45%);
@@ -379,24 +193,6 @@ html[data-intro-played] .hero-fade {
   from {
     opacity: 0;
     transform: translateY(0.75rem);
-  }
-}
-
-/* Scroll entrances: a `data-reveal` element still below the screen waits faded and a little
-   low, and rises in when it scrolls into view (`data-shown`, set by the motion observer). Only
-   once the observer runs (`data-motion` on <html>) and never with reduced motion, so without
-   JavaScript everything simply shows. `--reveal` staggers neighbours. */
-@media (prefers-reduced-motion: no-preference) {
-  html[data-motion] [data-reveal] {
-    transition:
-      opacity 0.9s var(--ease-out-expo),
-      transform 0.9s var(--ease-out-expo);
-    transition-delay: calc(var(--reveal, 0) * 90ms);
-  }
-
-  html[data-motion] [data-reveal]:not([data-shown]) {
-    opacity: 0;
-    transform: translateY(2.5rem);
   }
 }
 
@@ -501,75 +297,66 @@ html[data-intro-played] .hero-fade {
   }
 }
 
-/* The header's status dot sends out a ring every 2 s. */
-.status-dot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background-color: inherit;
-  animation: ping 2s var(--ease-out-expo) infinite;
-}
-
-@keyframes ping {
-  to {
-    transform: scale(3);
-    opacity: 0;
-  }
-}
-
-/* Page transitions (app/(site)/template.tsx): the old page lifts away fast, the new one rises
-   and uncovers from the bottom. The header stays put, the rest of the frame swaps at once. */
+/*
+ * From page to page (components/site/page-frame.tsx): the old page fades as the new one appears.
+ * A box both pages share grows into its page and shrinks back into its box (shared-box.tsx). A
+ * quarter of a second, and clicks go through to the new page meanwhile. Phones, where the two
+ * pages are seldom scrolled alike, change at once.
+ */
 ::view-transition {
   pointer-events: none;
 }
 
-::view-transition-old(root),
+::view-transition-old(root) {
+  display: none;
+}
+
 ::view-transition-new(root) {
   animation: none;
 }
 
-::view-transition-group(site-header) {
-  z-index: 100;
-  animation: none;
+::view-transition-group(*) {
+  animation-duration: 0.25s;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
-::view-transition-old(site-header) {
-  display: none;
+::view-transition-old(.page),
+::view-transition-new(.page) {
+  animation-duration: 0.16s;
 }
 
-::view-transition-new(site-header) {
-  animation: none;
+::view-transition-image-pair(.tile) {
+  overflow: clip;
+  border-radius: 20px;
 }
 
-::view-transition-old(.page-exit) {
-  animation: page-out 220ms cubic-bezier(0.7, 0, 0.84, 0) both;
+::view-transition-old(.tile),
+::view-transition-new(.tile) {
+  height: 100%;
+  object-fit: cover;
+  object-position: 0 0;
 }
 
-::view-transition-new(.page-enter) {
-  animation: page-in 700ms var(--ease-out-expo) 150ms both;
-}
-
-@keyframes page-out {
-  to {
-    opacity: 0;
-    translate: 0 -2rem;
+@media (max-width: 640px), (max-height: 600px) and (max-width: 1000px) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 
-@keyframes page-in {
-  from {
-    opacity: 0;
-    translate: 0 3rem;
-    clip-path: inset(20% 0 0 0);
+/* On one screen that doesn't scroll, a swipe turns the page of a text (page-turner.tsx): it
+   must not make the browser go back or bounce the page. */
+@media (min-width: 640.02px) and (min-height: 600.02px), (min-width: 1000.02px) {
+  html:has([data-site]) {
+    overscroll-behavior: none;
   }
 }
 
-/* Reduced motion: movement goes, feedback stays. Keyframe animations here all move (entrances,
-   the welcome's counter, the status dot's ring), so they end at once; transitions keep colour,
+/* Reduced motion: movement goes, feedback stays. Keyframe animations here all move (the
+   entrances), so they end at once; transitions keep colour,
    background, border, outline and opacity changes (hover, focus) and drop transform and the
-   rest, so nothing slides, lifts or floods in. The welcome screen and the scroll entrances are
-   switched off for these visitors by their own code. */
+   rest, so nothing slides, lifts or floods in. */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { Pagination } from "@/components/pagination";
 import { ProjectCard } from "@/components/project-card";
 import { PosterHeading } from "@/components/poster-heading";
+import { LevelUp, RememberList } from "@/components/site/level-up";
+import { PageFrame } from "@/components/site/page-frame";
 import { ProjectListSkeleton } from "@/components/skeletons";
 import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -27,13 +29,16 @@ const FIRST_ROW = 3;
 
 export default function ProjectsPage({ searchParams }: PageProps<"/projects">) {
   return (
-    <Container className="flex flex-col gap-12 py-14 sm:py-20">
+    <PageFrame>
+      <LevelUp to="/" />
+      <Container className="flex flex-col gap-12 py-14 sm:py-20">
       <PosterHeading as="h1" title="Projects" />
       {/* The fallback fills the screen, so the footer never jumps when the list streams in. */}
       <Suspense fallback={<ProjectListSkeleton />}>
         <ProjectList searchParams={searchParams} />
       </Suspense>
-    </Container>
+      </Container>
+    </PageFrame>
   );
 }
 
@@ -50,6 +55,7 @@ async function ProjectList({ searchParams }: Pick<PageProps<"/projects">, "searc
   // At least a screen tall, like the fallback: a short (empty) list never pulls the footer up.
   return (
     <div className="flex min-h-svh flex-col gap-10">
+      <RememberList href={listHref("/projects", { type, skill, page })} />
       <ProjectTabs index={index} current={type} />
       {skills.length > 0 && (
         <nav aria-label="Filter by skill">

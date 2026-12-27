@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { JsonLd } from "@/components/json-ld";
 import { Markdown } from "@/components/markdown";
 import { MediaImage } from "@/components/media-image";
+import { LevelUp } from "@/components/site/level-up";
+import { PageFrame } from "@/components/site/page-frame";
 import { ArticleSkeleton } from "@/components/skeletons";
 import { Container } from "@/components/ui/container";
 import { Tag } from "@/components/ui/tag";
@@ -31,9 +33,12 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
 /** Not prerendered per slug: the first visit renders and caches it (no API needed at build). */
 export default function PostPage({ params }: PageProps<"/blog/[slug]">) {
   return (
-    <Suspense fallback={<ArticleSkeleton narrow />}>
-      <PostArticle params={params} />
-    </Suspense>
+    <PageFrame>
+      <LevelUp to="/blog" />
+      <Suspense fallback={<ArticleSkeleton narrow />}>
+        <PostArticle params={params} />
+      </Suspense>
+    </PageFrame>
   );
 }
 

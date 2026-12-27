@@ -3,6 +3,7 @@ import { currentNavHref, SITE } from "@/lib/site";
 
 describe("currentNavHref", () => {
   it.each([
+    ["/", "/"],
     ["/projects", "/projects"],
     ["/projects/marathon-timing", "/projects"],
     ["/blog/how-i-built-my-portfolio", "/blog"],
@@ -12,7 +13,7 @@ describe("currentNavHref", () => {
     expect(currentNavHref(pathname)).toBe(expected);
   });
 
-  it.each(["/", "/projectsx", "/admin", "/does-not-exist"])("marks nothing on %s", (pathname) => {
+  it.each(["/projectsx", "/admin", "/does-not-exist"])("marks nothing on %s", (pathname) => {
     expect(currentNavHref(pathname)).toBeNull();
   });
 });

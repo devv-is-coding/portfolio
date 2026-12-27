@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PageFrame } from "@/components/site/page-frame";
 import { GallerySkeleton } from "@/components/skeletons";
 import { galleryMetadata, GalleryView } from "./_components/gallery-view";
 
@@ -12,9 +13,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** A project's gallery: its folders and the pictures outside them. Rendered and cached on the first visit. */
 export default function GalleryPage({ params }: Props) {
   return (
-    <Suspense fallback={<GallerySkeleton />}>
-      <Gallery params={params} />
-    </Suspense>
+    <PageFrame>
+      <Suspense fallback={<GallerySkeleton />}>
+        <Gallery params={params} />
+      </Suspense>
+    </PageFrame>
   );
 }
 

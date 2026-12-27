@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PageFrame } from "@/components/site/page-frame";
 import { GallerySkeleton } from "@/components/skeletons";
 import { galleryMetadata, GalleryView } from "../_components/gallery-view";
 
@@ -13,9 +14,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** One folder of a project's gallery, at any depth. Anything that isn't one of its folders is a 404. */
 export default function GalleryFolderPage({ params }: Props) {
   return (
-    <Suspense fallback={<GallerySkeleton />}>
-      <Folder params={params} />
-    </Suspense>
+    <PageFrame>
+      <Suspense fallback={<GallerySkeleton />}>
+        <Folder params={params} />
+      </Suspense>
+    </PageFrame>
   );
 }
 

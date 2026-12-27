@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { SectionErrorBoundary } from "@/components/section-error-boundary";
+import { PageFrame } from "@/components/site/page-frame";
 import { HomeSectionsSkeleton } from "@/components/skeletons";
 import { pageMetadata } from "@/lib/metadata";
 import { Hero } from "./_components/hero";
@@ -13,7 +14,7 @@ export const metadata = pageMetadata({ path: "/" });
 
 export default function HomePage() {
   return (
-    <>
+    <PageFrame>
       <Hero />
       {/*
         Below the fold. One boundary with a screen-tall fallback: when the page renders per
@@ -35,6 +36,6 @@ export default function HomePage() {
           </Suspense>
         </SectionErrorBoundary>
       </div>
-    </>
+    </PageFrame>
   );
 }

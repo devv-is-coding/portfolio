@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { PosterHeading } from "@/components/poster-heading";
+import { LevelUp } from "@/components/site/level-up";
+import { PageFrame } from "@/components/site/page-frame";
 import { Container } from "@/components/ui/container";
 import { getProfile, readAtRequestTimeWithoutApi } from "@/lib/api/public";
 import { pageMetadata } from "@/lib/metadata";
@@ -15,7 +17,9 @@ export const metadata = pageMetadata({
 
 export default function ContactPage() {
   return (
-    <Container className="flex flex-col gap-12 py-14 sm:py-20">
+    <PageFrame>
+      <LevelUp to="/" />
+      <Container className="flex flex-col gap-12 py-14 sm:py-20">
       <div className="flex flex-col gap-6">
         <PosterHeading as="h1" title="Get in touch" />
         <p className="max-w-2xl text-lg leading-relaxed text-muted">
@@ -30,7 +34,8 @@ export default function ContactPage() {
           <ContactDetails />
         </Suspense>
       </div>
-    </Container>
+      </Container>
+    </PageFrame>
   );
 }
 
