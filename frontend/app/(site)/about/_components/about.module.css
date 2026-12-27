@@ -1,0 +1,237 @@
+/* ---------- Who this is ---------- */
+
+.person {
+  gap: calc(var(--u) * 1);
+}
+
+.person h1 {
+  font-size: calc(var(--u) * 5.6);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+
+.biography {
+  font-size: 1.5em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.facts {
+  line-height: 1.45;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.portrait {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0 calc(var(--px) * -1) calc(var(--py) * -1);
+  overflow: hidden;
+}
+
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+/* ---------- The way so far ---------- */
+
+.path {
+  font-size: max(14px, calc(var(--text) * 0.94));
+}
+
+.path h2,
+.skills h2 {
+  font-size: calc(var(--u) * 2.3);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.path h2 {
+  margin-bottom: 0.42em;
+  break-after: avoid;
+}
+
+.entry ~ h2 {
+  margin-top: 0.55em;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 5.4) minmax(0, 1fr);
+  padding-bottom: calc(var(--u) * 1.2);
+  break-inside: avoid;
+}
+
+.entry:last-child {
+  padding-bottom: 0;
+}
+
+.year {
+  color: var(--color-accent);
+  font-size: calc(var(--u) * 2.5);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+.entry h3 {
+  margin-bottom: 0.2em;
+  font-size: 1.36em;
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+.place {
+  color: var(--color-muted);
+  line-height: 1.42;
+}
+
+.text {
+  margin-top: 0.35em;
+  line-height: 1.42;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4em;
+  margin-top: 0.35em;
+}
+
+.links a {
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- Skills ---------- */
+
+.skills dl > div {
+  padding-bottom: calc(var(--u) * 1.05);
+  break-inside: avoid;
+}
+
+.skills dt {
+  color: var(--color-muted);
+  line-height: 1.3;
+}
+
+.skills dd {
+  font-size: 1.3em;
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.005em;
+  line-height: 1.22;
+}
+
+.skills a {
+  color: var(--color-accent);
+}
+
+.skills a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 640.02px) and (min-height: 600.02px), (min-width: 1000.02px) {
+  .about {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 0.9fr);
+  }
+
+  /* Without a way so far, or without skills; without both, one box is the page. */
+  .about:not(:has(> :nth-of-type(3))) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  }
+
+  .about > .person:only-of-type {
+    grid-column: 1 / -1;
+  }
+
+  .person {
+    --px: calc(var(--u) * 2);
+    --py: calc(var(--u) * 1.8);
+    padding: var(--py) var(--px);
+  }
+
+  .person[data-text="long"] > .portrait {
+    flex: 0 0 32%;
+  }
+}
+
+@media (min-width: 640.02px) and (min-height: 600.02px) and (orientation: portrait) {
+  .about {
+    grid-template: minmax(0, 0.8fr) minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .about:has([data-text="long"]) {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .path {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .about:not(:has(> .path)) {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px), (max-height: 600px) and (max-width: 1000px) {
+  .person {
+    --px: var(--pad);
+    --py: 0px;
+    padding-bottom: 0;
+  }
+
+  .person h1 {
+    font-size: 3.25rem;
+  }
+
+  .portrait {
+    flex: none;
+    height: 78vw;
+  }
+
+  .path h2,
+  .skills h2 {
+    font-size: 1.6875rem;
+  }
+
+  .entry {
+    grid-template-columns: 74px minmax(0, 1fr);
+    padding-bottom: 20px;
+  }
+
+  .year {
+    font-size: 1.75rem;
+  }
+
+  .links a {
+    padding-block: 0.75em;
+  }
+
+  .skills {
+    scroll-margin-top: var(--bar);
+  }
+
+  .skills dd {
+    line-height: 1.9;
+  }
+}

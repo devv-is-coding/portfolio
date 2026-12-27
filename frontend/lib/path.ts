@@ -23,7 +23,7 @@ export function shortDegree(degree: string): string {
   return long ? `${DEGREES[long]}${degree.slice(long.length)}` : degree;
 }
 
-const startYear = (start: string | null) => start?.slice(0, 4) ?? null;
+export const startYear = (start: string | null) => start?.slice(0, 4) ?? null;
 
 /** Jobs and schools in one list, newest first; a school without a start date comes last. */
 export function pathEntries(experiences: readonly Experience[], education: readonly Education[]): PathEntry[] {
