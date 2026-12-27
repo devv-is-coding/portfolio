@@ -138,7 +138,7 @@
         if (Math.min(tile.offsetWidth, tile.offsetHeight) < TAP_MINIMUM - 0.5) {
           findings.add(`SMALL TILE ${name(tile)} ${tile.offsetWidth}x${tile.offsetHeight}`);
         }
-        if (image?.naturalWidth && !tile.closest("[data-folder]")) {
+        if (image?.naturalWidth && !image.closest("[data-folder]")) {
           const shape = image.naturalWidth / image.naturalHeight / (tile.offsetWidth / tile.offsetHeight);
           if (getComputedStyle(image).objectFit === "cover" && (shape > 1.06 || shape < 0.94)) {
             findings.add(`CROPPED ${image.currentSrc.split("?")[0].slice(-30)} ${shape.toFixed(2)}`);

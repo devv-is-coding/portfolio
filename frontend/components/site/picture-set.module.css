@@ -1,0 +1,91 @@
+/* The boxes inside lie in the page as if this weren't here. */
+.set {
+  display: contents;
+}
+
+.viewer {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: #08080a;
+  color: var(--color-cream);
+}
+
+.viewer[open] {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+
+/* On phones the page behind would move with the finger. */
+:global(html):has(.viewer[open]) {
+  overflow: hidden;
+}
+
+.viewer::backdrop {
+  background: #08080a;
+}
+
+.viewer img {
+  place-self: center;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  max-height: 100%;
+  padding: 12px 12px 0;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 10px 16px 14px;
+}
+
+.foot p span {
+  margin-left: 0.5em;
+  color: var(--color-muted);
+}
+
+.foot > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.foot :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.15em;
+  border-radius: 99px;
+  background: var(--color-ink-lift);
+  font-weight: 600;
+  transition: background-color 0.15s;
+}
+
+.foot :is(button, a):hover {
+  background: #3a3a43;
+}
+
+.foot .close {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+.foot .close:hover {
+  background: #fff;
+}
+
+@media (max-width: 640px), (max-height: 600px) and (max-width: 1000px) {
+  .foot,
+  .foot > div {
+    justify-content: center;
+    text-align: center;
+  }
+}

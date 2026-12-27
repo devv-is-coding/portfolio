@@ -112,6 +112,8 @@ describe("pagePictures", () => {
   it("shows three small ones at most", () => {
     const shown = pagePictures({ ...nothing, thumbnail: picture("e"), images: [at(1, a), at(2, b), at(3, c), at(4, d)] });
     expect([names(shown.pictures), shown.more, shown.total]).toEqual([["a", "b", "c"], true, 5]);
+    // Those without room can still be looked at, after the others.
+    expect(names(shown.set)).toEqual(["e", "a", "b", "c", "d"]);
   });
 
   it("leads with a landscape picture when there is no thumbnail, a ticked one first", () => {
@@ -128,7 +130,7 @@ describe("pagePictures", () => {
   });
 
   it("has nothing to show for a project without pictures", () => {
-    expect(pagePictures(nothing)).toEqual({ lead: null, folders: [], pictures: [], total: 0, more: false });
+    expect(pagePictures(nothing)).toEqual({ lead: null, folders: [], pictures: [], set: [], total: 0, more: false });
   });
 });
 

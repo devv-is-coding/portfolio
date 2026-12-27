@@ -60,6 +60,8 @@ export function pagePictures({
   lead: Media | null;
   folders: GalleryFolder[];
   pictures: Media[];
+  /** What can be looked at large, one after the other: `lead`, `pictures` and those that found no room. */
+  set: Media[];
   total: number;
   more: boolean;
 } {
@@ -73,6 +75,7 @@ export function pagePictures({
     lead,
     folders: shownFolders,
     pictures: pictures.slice(0, SMALL - shownFolders.length),
+    set: lead ? [lead, ...pictures] : pictures,
     total: uniqueFiles(lead ? [lead, ...all] : all).length,
     more: top.folders.length > 0 || pictures.length > SMALL,
   };
