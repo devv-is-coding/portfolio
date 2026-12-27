@@ -9,7 +9,8 @@ Monorepo: Next.js 16 frontend (`frontend/`) + FastAPI backend (`backend/`). The 
 
 ## Plan
 
-- `TODO.md` (gitignored) is the plan. Start every task from it; after each verified task, tick it, add follow-ups and a dated log entry. `backend/progress.md` / `frontend/progress.md` (gitignored) get a dated log entry too.
+- `TODO.md` (gitignored) is the plan, made from `V3.md` (gitignored). Start every task from it; update it after each verified task: tick it, add follow-ups and a dated log entry.
+- `progress.md` (gitignored) is the record of finished work. Update it only right before a push: move the ticked tasks and log entries from `TODO.md` into it. The same timing for `backend/progress.md` and `frontend/progress.md`.
 - Backend first: no frontend feature work until every backend completion requirement in `TODO.md` is ticked with evidence. One verified task per session; never mark a task done without verification.
 
 ## Secrets

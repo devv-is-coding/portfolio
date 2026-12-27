@@ -1,0 +1,7 @@
+# Left out of the Graphify scan: tools and generated files would swamp the project's own code.
+.claude/
+.impeccable/
+.taste-skill/
+package-lock.json
+uv.lock
+frontend/lib/api/schema.ts
