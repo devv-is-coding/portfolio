@@ -175,8 +175,8 @@ export function PageTurner({ id, label, columns = 1, kind = "prose", reserve = f
   );
 }
 
-/** The width of a page and of the gap to the next one. */
-const sizeOf = (flow: HTMLElement) => ({ width: flow.clientWidth, gap: parseFloat(getComputedStyle(flow).columnGap) || 0 });
+/** The width of a page and of the gap to the next one. Not `clientWidth`: rounded up, it hides the last page. */
+const sizeOf = (flow: HTMLElement) => ({ width: flow.getBoundingClientRect().width, gap: parseFloat(getComputedStyle(flow).columnGap) || 0 });
 
 const stepOf = (flow: HTMLElement) => {
   const { width, gap } = sizeOf(flow);
