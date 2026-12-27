@@ -105,9 +105,14 @@ export function listMore(names: readonly string[]): string {
   return others > 0 ? `${named} and ${others} ${others === 1 ? "other" : "others"}` : named;
 }
 
+/** A long row cut into groups of `size`: the group this one is in. */
+export function groupOf<Item>(items: readonly Item[], size: number, isThisOne: (item: Item) => boolean): Item[] {
+  const at = Math.max(0, items.findIndex(isThisOne));
+  const start = at - (at % size);
+  return items.slice(start, start + size);
+}
+
 /** The projects that share a page of the list with this one. */
 export function neighbours(index: readonly ProjectIndexEntry[], slug: string, size = 6): ProjectIndexEntry[] {
-  const at = Math.max(0, index.findIndex((project) => project.slug === slug));
-  const start = at - (at % size);
-  return index.slice(start, start + size);
+  return groupOf(index, size, (project) => project.slug === slug);
 }

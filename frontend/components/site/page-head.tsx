@@ -20,7 +20,7 @@ export function Tabs({ label, items }: { label: string; items: readonly Tab[] })
     <nav aria-label={label} className={styles.tabs}>
       {items.map((tab) => (
         <Link key={tab.text} href={tab.href} aria-current={tab.current ? "page" : undefined}>
-          {tab.text} <span>{tab.count}</span>
+          <b>{tab.text}</b> <span>{tab.count}</span>
         </Link>
       ))}
     </nav>

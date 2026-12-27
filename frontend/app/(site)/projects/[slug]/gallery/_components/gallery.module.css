@@ -1,0 +1,136 @@
+/* ---------- The way here, the folder's name, the folders beside it ---------- */
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px calc(var(--u) * 1.8);
+  min-width: 0;
+  min-height: calc(var(--u) * 5.6);
+  padding: 0 12px calc(var(--u) * 0.95);
+}
+
+.title {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.title nav {
+  display: flex;
+  color: var(--color-muted);
+  font-size: calc(var(--u) * 1.4);
+}
+
+.title nav > span {
+  display: flex;
+  gap: 0.3em;
+  min-width: 2.5em;
+  margin-right: 0.3em;
+}
+
+/* A long name of the project gives way first. */
+.title nav > :first-child {
+  flex-shrink: 100;
+}
+
+.title nav a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title a:hover {
+  color: var(--color-cream);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.title h1 {
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  font-size: calc(var(--u) * 3.6);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  flex: none;
+  color: var(--color-muted);
+}
+
+/* ---------- The collage ---------- */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.collage {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.none {
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  font-size: 1.2em;
+  text-align: center;
+}
+
+@media (min-width: 640.02px) and (min-height: 600.02px), (min-width: 1000.02px) {
+  /* The name gives way before the folders beside it do. */
+  .title {
+    min-width: 30%;
+  }
+
+  .head > nav {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .head > nav a {
+    flex: 0 1 auto;
+    min-width: 5.5em;
+    max-width: 15em;
+  }
+}
+
+@media (max-width: 640px), (max-height: 600px) and (max-width: 1000px) {
+  .head {
+    flex-wrap: wrap;
+    padding: 14px 12px 12px;
+  }
+
+  .title {
+    flex: 1 1 100%;
+  }
+
+  .title nav {
+    flex-wrap: wrap;
+    font-size: 1rem;
+    line-height: 2.75;
+  }
+
+  .title h1 {
+    font-size: 2.75rem;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .collage {
+    flex: none;
+  }
+
+  .none {
+    min-height: 50svh;
+  }
+}

@@ -1,20 +1,32 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Collage } from "@/components/collage";
-import { FolderCard } from "@/components/folder-card";
-import { GalleryTrail } from "@/components/gallery-trail";
-import { LevelUp } from "@/components/site/level-up";
 import { JsonLd } from "@/components/json-ld";
-import { MediaImage } from "@/components/media-image";
-import { Container } from "@/components/ui/container";
-import { EmptyState } from "@/components/ui/empty-state";
-import { getProject } from "@/lib/api/public";
-import { describeContents, folderContents, folderPath, GALLERY, galleryHref } from "@/lib/gallery";
+import { LevelUp } from "@/components/site/level-up";
+import { Mosaic, type MosaicItem } from "@/components/site/mosaic";
+import { Tabs } from "@/components/site/page-head";
+import { PageLinks } from "@/components/site/page-links";
+import { PictureSet } from "@/components/site/picture-set";
+import { FolderShot, PictureShot } from "@/components/site/shots";
+import { SiteButton } from "@/components/site/site-button";
+import { Tile } from "@/components/site/tile";
+import { getProject, type ProjectDetail } from "@/lib/api/public";
+import { collageTiles } from "@/lib/collage";
+import { everythingInside, folderContents, folderPath, GALLERY, type Gallery, type GalleryFolder, galleryHref } from "@/lib/gallery";
+import { largePictures } from "@/lib/large-pictures";
 import { pageMetadata } from "@/lib/metadata";
+import { FOLDER_SHAPES } from "@/lib/mosaic";
+import { groupOf, projectName, splitTitle } from "@/lib/projects";
+import { listHref } from "@/lib/search-params";
 import { breadcrumbs } from "@/lib/structured-data";
+import styles from "./gallery.module.css";
 
-// The first row of folders is on screen at once; its covers aren't lazy.
-const FIRST_ROW = 3;
+const PAGE_SIZE = 15;
+// Folders beside this one that fit next to its name.
+const NEAR = 5;
+const FOLDER_SHAPE = 1.5;
+// For a picture whose size isn't known.
+const USUAL_SHAPE = 16 / 9;
 
 /** The project and the way down to one of its folders (none: the gallery), or null if either is missing. */
 async function readFolder(slug: string, folderId: number | null) {
@@ -38,20 +50,21 @@ export async function galleryMetadata(slug: string, folderId: number | null): Pr
   });
 }
 
-/** One gallery folder (null: the gallery itself): the folders inside it, then its pictures. */
-export async function GalleryView({ slug, folderId }: { slug: string; folderId: number | null }) {
+type GalleryViewProps = { slug: string; folderId: number | null; page: number };
+
+/** One gallery folder (null: the gallery itself) as one collage: the folders in it, then its pictures. */
+export async function GalleryView({ slug, folderId, page }: GalleryViewProps) {
   const found = await readFolder(slug, folderId);
   if (!found) {
     notFound();
   }
   const { project, path } = found;
-  const contents = folderContents(project, folderId);
-  const { folders, images } = contents;
   const projectPath = `/projects/${slug}`;
+  const above = folderId === null ? projectPath : galleryHref(slug, path.at(-2)?.id ?? null);
 
   return (
-    <Container className="flex min-h-svh flex-col gap-12 py-14 sm:py-20">
-      <LevelUp to={folderId === null ? projectPath : galleryHref(slug, path.at(-2)?.id ?? null)} />
+    <>
+      <LevelUp to={above} />
       <JsonLd
         nodes={[
           breadcrumbs([
@@ -62,44 +75,130 @@ export async function GalleryView({ slug, folderId }: { slug: string; folderId: 
           ]),
         ]}
       />
-      <header className="flex flex-col gap-6">
-        <GalleryTrail
-          project={{ href: projectPath, title: project.title }}
-          path={path}
-          href={(id) => galleryHref(slug, id)}
-        />
-        <h1 className="font-display text-[clamp(2.75rem,6.5vw,6rem)] leading-[0.88] tracking-[-0.035em] wrap-anywhere">
-          {path.at(-1)?.name ?? GALLERY}
-        </h1>
-        <p className="font-semibold text-muted">{describeContents(contents)}</p>
-      </header>
-      {folders.length > 0 && (
-        <section aria-label="Folders" className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {folders.map((folder, index) => (
-            <FolderCard
-              key={folder.id}
-              href={galleryHref(slug, folder.id)}
-              name={folder.name}
-              details={describeContents(folderContents(project, folder.id))}
-            >
-              <MediaImage
-                src={folder.cover.url}
-                // The name right under it says what the folder is.
-                alt={folder.cover.alt_text ?? ""}
-                width={folder.cover.width}
-                height={folder.cover.height}
-                sizes="(min-width: 1024px) 390px, (min-width: 640px) 50vw, 100vw"
-                loading={index < FIRST_ROW ? "eager" : "lazy"}
-                className="aspect-[16/10] w-full object-cover object-top transition-transform duration-700 ease-(--ease-enter) pointer-fine:group-hover:scale-[1.035]"
-              />
-            </FolderCard>
-          ))}
-        </section>
-      )}
-      {images.length > 0 && <Collage images={images} first={folders.length === 0} />}
-      {folders.length === 0 && images.length === 0 && (
-        <EmptyState title="Nothing in here yet">The pictures are on their way.</EmptyState>
-      )}
-    </Container>
+      <GalleryHead project={project} path={path} />
+      <GalleryPage project={project} folderId={folderId} name={path.at(-1)?.name ?? GALLERY} above={above} page={page} />
+    </>
   );
+}
+
+/** The way here, the folder's name, and the folders beside it. */
+function GalleryHead({ project, path }: { project: ProjectDetail; path: readonly GalleryFolder[] }) {
+  const folder = path.at(-1);
+  const steps = [
+    { name: projectName(project), href: `/projects/${project.slug}` },
+    ...(folder ? [{ name: GALLERY, href: galleryHref(project.slug, null) }] : []),
+    ...path.slice(0, -1).map((step) => ({ name: step.name, href: galleryHref(project.slug, step.id) })),
+  ];
+  const beside = folder ? folderContents(project, folder.parent_id).folders : [];
+  const count = folder ? everythingInside(project, folder.id).images.length : project.images.length;
+  return (
+    <header className={styles.head}>
+      <div className={styles.title}>
+        <nav aria-label="Where you are">
+          {steps.map((step) => (
+            <span key={step.href}>
+              <Link href={step.href}>{step.name}</Link>
+              <span aria-hidden="true"> / </span>
+            </span>
+          ))}
+        </nav>
+        <h1>{folder?.name ?? GALLERY}</h1>
+      </div>
+      {folder && beside.length > 1 ? (
+        <Tabs
+          label="Folders beside this one"
+          items={groupOf(beside, NEAR, ({ id }) => id === folder.id).map(({ id, name }) => ({
+            href: galleryHref(project.slug, id),
+            text: name,
+            count: everythingInside(project, id).images.length,
+            current: id === folder.id,
+          }))}
+        />
+      ) : (
+        count > 0 && (
+          <p className={styles.count}>
+            {count} {count === 1 ? "picture" : "pictures"}
+          </p>
+        )
+      )}
+    </header>
+  );
+}
+
+type GalleryPageProps = { project: ProjectDetail; folderId: number | null; name: string; above: string; page: number };
+
+/** One page of the folder. The picture view goes through all of the folder's pictures. */
+function GalleryPage({ project, folderId, name, above, page }: GalleryPageProps) {
+  const contents = folderContents(project, folderId);
+  const total = contents.folders.length + contents.images.length;
+  const items = tilesOf(project, contents, name, page);
+  if (items.length === 0) {
+    return (
+      <Tile className={styles.none}>
+        <p>{total > 0 ? "Nothing on this page." : "No pictures here yet."}</p>
+        <SiteButton href={total > 0 ? galleryHref(project.slug, folderId) : above} tone="cream">
+          {total > 0 ? "To the first page" : "Go back"}
+        </SiteButton>
+      </Tile>
+    );
+  }
+  return (
+    <div className={styles.page}>
+      <PictureSet
+        name={`${splitTitle(project.title).name}, ${name}`}
+        pictures={largePictures(
+          name,
+          contents.images.map(({ image }) => image),
+        )}
+      >
+        <div className={styles.collage}>
+          <Mosaic items={items} />
+        </div>
+      </PictureSet>
+      <PageLinks page={page} pages={Math.ceil(total / PAGE_SIZE)} href={(target) => listHref(galleryHref(project.slug, folderId), { page: target })} />
+    </div>
+  );
+}
+
+/** The tiles of one page: folders first, then pictures. */
+function tilesOf(project: ProjectDetail, { folders, images }: Gallery, name: string, page: number): MosaicItem[] {
+  const start = (page - 1) * PAGE_SIZE;
+  const all = [
+    ...folders.map((folder) => ({ ratio: FOLDER_SHAPE, folder })),
+    ...images.map(({ image }, index) => ({ ratio: image.width && image.height ? image.width / image.height : USUAL_SHAPE, image, index })),
+  ].slice(start, start + PAGE_SIZE);
+  const rows = collageTiles(all.map(({ ratio }) => ratio));
+  return all.flatMap((tile, place) => {
+    const row = rows[place];
+    if (!row) {
+      return [];
+    }
+    const sizes = sizesOf(tile.ratio, all.length, row.imageShare);
+    if ("folder" in tile) {
+      const { folder } = tile;
+      return {
+        key: `folder-${folder.id}`,
+        ratio: tile.ratio,
+        shapes: FOLDER_SHAPES,
+        row,
+        content: (
+          <FolderShot
+            href={galleryHref(project.slug, folder.id)}
+            name={folder.name}
+            count={everythingInside(project, folder.id).images.length}
+            cover={folder.cover}
+            sizes={sizes}
+          />
+        ),
+      };
+    }
+    const { image, index, ratio } = tile;
+    return { key: `picture-${index}`, ratio, row, content: <PictureShot picture={image} name={name} index={index} sizes={sizes} isFirst={place === 0} /> };
+  });
+}
+
+/** Roughly how wide a tile will be: on large screens all of them share the screen about evenly. */
+function sizesOf(ratio: number, count: number, phoneShare: number): string {
+  const share = (screenShape: number) => Math.min(100, Math.ceil(100 * Math.sqrt(ratio / (count * screenShape))));
+  return `(max-width: 640px) ${Math.ceil(phoneShare * 100)}vw, (orientation: portrait) ${share(0.8)}vw, ${share(2.4)}vw`;
 }

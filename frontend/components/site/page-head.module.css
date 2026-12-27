@@ -46,6 +46,14 @@
   transition: background-color 0.15s;
 }
 
+/* A name too long for its room ends in "…". */
+.tabs b {
+  overflow: hidden;
+  font-weight: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .tabs a span {
   color: var(--color-muted);
   font-weight: 400;

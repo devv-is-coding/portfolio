@@ -121,26 +121,6 @@ export function AboutSkeleton() {
   );
 }
 
-/** A gallery folder's page: where it is, its name, a grid of folders; at least a screen tall. */
-export function GallerySkeleton() {
-  return (
-    <Loading label="Loading the gallery" className="min-h-svh">
-      <Container className="flex flex-col gap-12 py-14 sm:py-20">
-        <div className="flex flex-col gap-6">
-          <Bone className="h-4 w-56" />
-          <Bone className="h-[clamp(2.5rem,5.7vw,5.25rem)] w-3/5" />
-          <Bone className="h-4 w-40" />
-        </div>
-        <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }, (_, index) => (
-            <Bone key={index} className="aspect-[4/3] w-full rounded-card" />
-          ))}
-        </div>
-      </Container>
-    </Loading>
-  );
-}
-
 /** A project or post page: back link, date, title, summary, picture, first paragraphs. */
 export function ArticleSkeleton({ narrow = false }: { narrow?: boolean }) {
   return (
