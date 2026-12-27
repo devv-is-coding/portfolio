@@ -30,7 +30,7 @@ function NavList({ current, onNavigate }: NavLinksProps & { current: NavHref | n
     <ul>
       {NAV_ITEMS.map(({ href, label }) => (
         <li key={href}>
-          <Link href={href} onClick={onNavigate} aria-current={href === current ? "page" : undefined}>
+          <Link href={href} prefetch onClick={onNavigate} aria-current={href === current ? "page" : undefined}>
             {label}
           </Link>
         </li>

@@ -20,7 +20,7 @@ export function ProjectCard({ project, sizes, isFirst }: ProjectCardProps) {
   const period = formatWorkPeriod(project.started_on, project.ended_on);
   return (
     <SharedBox name={`project-${project.id}`}>
-      <Link href={`/projects/${project.slug}`} className={styles.card} style={{ "--c": projectColor(project) } as CSSProperties}>
+      <Link href={`/projects/${project.slug}`} prefetch className={styles.card} style={{ "--c": projectColor(project) } as CSSProperties}>
         <span className={styles.inside}>
           <Art project={project} sizes={sizes} isFirst={isFirst} />
           <span className={styles.label}>

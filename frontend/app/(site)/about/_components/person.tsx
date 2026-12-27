@@ -4,6 +4,7 @@ import { MediaImage } from "@/components/media-image";
 import { LocalTime } from "@/components/site/local-time";
 import { PageTurner } from "@/components/site/page-turner";
 import { SharedBox } from "@/components/site/shared-box";
+import { EagerImage } from "@/components/site/pictures";
 import { SiteButton } from "@/components/site/site-button";
 import { Tile } from "@/components/site/tile";
 import type { Profile } from "@/lib/api/public";
@@ -68,9 +69,7 @@ export function Person({ profile }: { profile: Profile | null }) {
               loading="eager"
             />
           ) : (
-            <picture>
-              <img {...portraitProps} alt={PORTRAIT_ALT} />
-            </picture>
+            <EagerImage {...portraitProps} alt={PORTRAIT_ALT} />
           )}
         </span>
       </Tile>

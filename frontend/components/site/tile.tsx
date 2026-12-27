@@ -17,5 +17,5 @@ export function Tile({ as = "section", tone = "dark", className, ...props }: Til
 
 /** The link in a box's title that makes the whole box lead there. Other links in the box lie above it. */
 export function CoverLink({ className, ...props }: ComponentProps<typeof Link>) {
-  return <Link className={cn(styles.cover, className)} {...props} />;
+  return <Link prefetch className={cn(styles.cover, className)} {...props} />;
 }

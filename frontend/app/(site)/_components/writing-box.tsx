@@ -21,7 +21,7 @@ export async function WritingBox() {
       <ul className={styles.posts} data-count={items.length}>
         {items.map((post) => (
           <li key={post.id}>
-            <Link href={`/blog/${post.slug}`}>
+            <Link href={`/blog/${post.slug}`} prefetch>
               {post.cover && (
                 <span data-clips className={styles.cover}>
                   <MediaImage src={post.cover.url} alt="" width={post.cover.width} height={post.cover.height} sizes="(max-width: 640px) 120px, 12vw" loading="lazy" />

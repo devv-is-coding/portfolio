@@ -43,6 +43,8 @@
 
   /* Every small step of a control: no overshoot. */
   --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* What travels on the public site: sets off at once and comes to rest softly. */
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Fonts come from next/font (app/layout.tsx), which sets these variables on <html>. */
@@ -158,31 +160,24 @@
 }
 
 /*
- * From page to page (components/site/page-frame.tsx): the old page fades as the new one appears.
- * A box both pages share grows into its page and shrinks back into its box (shared-box.tsx). A
- * quarter of a second, and clicks go through to the new page meanwhile. Phones, where the two
- * pages are seldom scrolled alike, change at once.
+ * From page to page (components/site/page-frame.tsx): one fades into the other. A box both
+ * pages share grows into its page and shrinks back into its box (shared-box.tsx). Clicks go
+ * through to the new page meanwhile. On phones, where the two pages are seldom scrolled alike,
+ * nothing travels: the whole screen fades from one to the other.
  */
 ::view-transition {
   pointer-events: none;
 }
 
-::view-transition-old(root) {
-  display: none;
-}
-
-::view-transition-new(root) {
-  animation: none;
-}
-
 ::view-transition-group(*) {
-  animation-duration: 0.25s;
-  animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+  animation-duration: 0.45s;
+  animation-timing-function: var(--ease-glide);
 }
 
-::view-transition-old(.page),
-::view-transition-new(.page) {
-  animation-duration: 0.16s;
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.28s;
+  animation-timing-function: ease-in-out;
 }
 
 ::view-transition-image-pair(.tile) {
@@ -198,10 +193,17 @@
 }
 
 @media (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
+  [data-site] [style*="view-transition-name"] {
+    view-transition-name: none !important;
+  }
+}
+
+/* Browsers that can't do that (instrumentation-client.ts): the new page fades in. */
+[data-moved="fade"] [data-site] main > div {
+  transition: opacity 0.28s ease-out;
+
+  @starting-style {
+    opacity: 0;
   }
 }
 

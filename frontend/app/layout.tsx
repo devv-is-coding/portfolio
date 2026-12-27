@@ -34,7 +34,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${instrumentSans.variable} h-full antialiased`}>
+    // Named, or React leaves the screen as a whole out of a page change; phones fade just that (globals.css).
+    <html lang="en" className={`${instrumentSans.variable} h-full antialiased`} style={{ viewTransitionName: "root" }}>
       <body className="flex min-h-full flex-col bg-ink font-sans text-paper">
         <a
           href="#main"

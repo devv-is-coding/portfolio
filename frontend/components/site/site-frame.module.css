@@ -9,7 +9,7 @@
   --round: clamp(12px, calc(var(--u) * 1.5), 26px);
   --pad: calc(var(--u) * 1.5);
   --text: clamp(0.875rem, calc(var(--u) * 1.13), 1.3125rem);
-  --ease: cubic-bezier(0.3, 0.7, 0.2, 1);
+  --ease: var(--ease-glide);
   font-size: var(--text);
   line-height: 1.42;
 }

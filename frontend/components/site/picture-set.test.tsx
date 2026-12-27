@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react";
+import { Activity } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { PictureSet } from "./picture-set";
 
@@ -86,7 +87,6 @@ describe("PictureSet", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(dialog()?.open).toBe(false);
     expect(document.activeElement?.textContent).toBe("login");
-    expect(document.querySelector("img")).toBeNull();
 
     open("home");
     fireEvent.click(dialog() as HTMLDialogElement);
@@ -108,6 +108,28 @@ describe("PictureSet", () => {
     const left = dialog();
     unmount();
     expect(left?.open).toBe(false);
+  });
+
+  it("is still closed when the visitor comes back before the browser reports that it was closed", () => {
+    HTMLDialogElement.prototype.close = function close() {
+      this.open = false;
+    };
+    // Next.js keeps a page that was left, hidden.
+    const page = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <PictureSet name="DevvStack" pictures={[picture("home")]}>
+          <a href="/home.png" data-picture={0}>
+            home
+          </a>
+        </PictureSet>
+      </Activity>
+    );
+    const { rerender } = render(page("visible"));
+    open("home");
+    rerender(page("hidden"));
+    expect(dialog()?.open).toBe(false);
+    rerender(page("visible"));
+    expect(dialog()?.open).toBe(false);
   });
 
   it("doesn't follow the link it answers", () => {

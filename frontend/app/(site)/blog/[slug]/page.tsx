@@ -118,7 +118,7 @@ function AboutPost({ post, next }: { post: PostDetail; next: { slug: string; tit
             All posts
           </SiteButton>
           {next && (
-            <Link href={`/blog/${next.slug}`} className={styles.next}>
+            <Link href={`/blog/${next.slug}`} prefetch className={styles.next}>
               <span>Next</span>
               <b>{next.title}</b>
             </Link>

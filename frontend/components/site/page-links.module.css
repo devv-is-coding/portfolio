@@ -14,7 +14,7 @@
   border-radius: 99px;
   background: var(--color-ink-raised);
   font-weight: 600;
-  transition: background-color 0.15s;
+  transition: background-color 0.2s, color 0.2s;
 }
 
 .links a:hover {

@@ -13,7 +13,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.28s var(--ease);
+  transition: transform 0.5s var(--ease);
 }
 
 .shot:hover img {
@@ -55,7 +55,7 @@
   background: rgb(255 255 255 / 0.13);
   line-height: 1.15;
   text-align: center;
-  transition: background-color 0.15s;
+  transition: background-color 0.2s, color 0.2s;
 }
 
 .more:hover {

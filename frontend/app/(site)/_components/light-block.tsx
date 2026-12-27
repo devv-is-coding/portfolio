@@ -1,6 +1,7 @@
 import { getImageProps } from "next/image";
 import { Suspense } from "react";
 import { SectionErrorBoundary } from "@/components/section-error-boundary";
+import { EagerImage } from "@/components/site/pictures";
 import { SiteButton } from "@/components/site/site-button";
 import { Tile } from "@/components/site/tile";
 import { getProfile, getProjects, readAtRequestTimeWithoutApi } from "@/lib/api/public";
@@ -56,9 +57,7 @@ export function LightBlock() {
         </div>
       </div>
       <span data-clips className={styles.portrait}>
-        <picture>
-          <img {...portraitProps} alt={PORTRAIT_ALT} />
-        </picture>
+        <EagerImage {...portraitProps} alt={PORTRAIT_ALT} />
       </span>
     </Tile>
   );

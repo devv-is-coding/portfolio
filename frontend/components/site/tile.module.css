@@ -44,7 +44,7 @@
 }
 
 .tile:has(.cover) {
-  transition: background-color 0.15s;
+  transition: background-color 0.2s;
 }
 
 .dark:has(.cover:hover) {

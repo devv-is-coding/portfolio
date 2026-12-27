@@ -50,7 +50,7 @@ export function PictureShot({
 /** A folder of the gallery: its cover, its name and how much is in it. */
 export function FolderShot({ href, name, count, cover, sizes, className }: ShotProps & { href: string; name: string; count: number; cover: Media }) {
   return (
-    <Link href={href} data-folder className={cn(styles.shot, styles.folder, className)}>
+    <Link href={href} prefetch data-folder className={cn(styles.shot, styles.folder, className)}>
       <MediaImage src={cover.url} alt="" width={cover.width} height={cover.height} sizes={sizes} loading="lazy" />
       <span className={styles.caption}>
         <b>{name}</b> {count}
@@ -63,7 +63,7 @@ export function FolderShot({ href, name, count, cover, sizes, className }: ShotP
 /** The way to everything else. */
 export function MoreShot({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className={cn(styles.shot, styles.more)}>
+    <Link href={href} prefetch className={cn(styles.shot, styles.more)}>
       {children}
     </Link>
   );

@@ -18,7 +18,7 @@ export function PostCard({ post, hasExcerpt, sizes, isFirst }: PostCardProps) {
   const { cover } = post;
   return (
     <SharedBox name={`post-${post.id}`}>
-      <Link href={`/blog/${post.slug}`} className={styles.post}>
+      <Link href={`/blog/${post.slug}`} prefetch className={styles.post}>
         <span data-clips className={styles.cover}>
           {cover && (
             <MediaImage

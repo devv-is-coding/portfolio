@@ -1,6 +1,6 @@
 "use client";
 
-import { OutageMessage } from "@/components/outage-message";
+import { OutageMessage } from "@/components/api-status";
 import { MessagePage } from "@/components/site/message-page";
 import { SiteButton } from "@/components/site/site-button";
 

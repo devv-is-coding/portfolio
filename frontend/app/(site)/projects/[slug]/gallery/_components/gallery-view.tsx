@@ -97,7 +97,7 @@ function GalleryHead({ project, path }: { project: ProjectDetail; path: readonly
         <nav aria-label="Where you are">
           {steps.map((step) => (
             <span key={step.href}>
-              <Link href={step.href}>{step.name}</Link>
+              <Link href={step.href} prefetch>{step.name}</Link>
               <span aria-hidden="true"> / </span>
             </span>
           ))}

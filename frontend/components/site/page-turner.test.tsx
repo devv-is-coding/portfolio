@@ -82,6 +82,19 @@ describe("PageTurner", () => {
     expect(screen.getByText("2 of 3")).toBeTruthy();
   });
 
+  it("ends a slide that still runs before it moves the box", async () => {
+    render(text());
+    await userEvent.click(next());
+    // While the text slides the box is shorter, and the browser wouldn't scroll far enough.
+    const view = document.querySelector<HTMLElement>("[data-view]")!;
+    const scrolledAtCancel: number[] = [];
+    const slide = { cancel: () => scrolledAtCancel.push(view.scrollLeft) };
+    (view.firstElementChild as HTMLElement).getAnimations = () => [slide as unknown as Animation];
+    await userEvent.click(next());
+    expect(scrolledAtCancel).toEqual([470]);
+    expect(view.scrollLeft).toBe(940);
+  });
+
   it("starts where the visitor left the same text", async () => {
     render(text());
     await userEvent.click(next());

@@ -17,6 +17,7 @@ export async function ProjectTabs({ slug }: { slug: string }) {
         <Link
           key={project.id}
           href={`/projects/${project.slug}`}
+          prefetch
           aria-current={project.slug === slug ? "page" : undefined}
           style={{ "--c": projectColor(project) } as CSSProperties}
         >
@@ -24,7 +25,7 @@ export async function ProjectTabs({ slug }: { slug: string }) {
         </Link>
       ))}
       {index.length > shown.length && (
-        <Link href="/projects">
+        <Link href="/projects" prefetch>
           <span>All {index.length} projects</span>
         </Link>
       )}

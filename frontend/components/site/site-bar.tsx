@@ -57,7 +57,7 @@ function Bar({ isHome }: { isHome: boolean }) {
 
   return (
     <header className={cn(styles.bar, isOpen && styles.open)} data-home={isHome || undefined}>
-      <Link href="/" className={styles.name} onClick={() => setIsOpen(false)}>
+      <Link href="/" prefetch className={styles.name} onClick={() => setIsOpen(false)}>
         {SITE.name}
       </Link>
       <button

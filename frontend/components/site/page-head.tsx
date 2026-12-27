@@ -19,7 +19,7 @@ export function Tabs({ label, items }: { label: string; items: readonly Tab[] })
   return (
     <nav aria-label={label} className={styles.tabs}>
       {items.map((tab) => (
-        <Link key={tab.text} href={tab.href} aria-current={tab.current ? "page" : undefined}>
+        <Link key={tab.text} href={tab.href} prefetch aria-current={tab.current ? "page" : undefined}>
           <b>{tab.text}</b> {tab.count !== undefined && <span>{tab.count}</span>}
         </Link>
       ))}

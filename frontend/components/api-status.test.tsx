@@ -6,7 +6,7 @@ const fetchMock = vi.fn(async () => new Response("{}"));
 
 async function openPage() {
   vi.resetModules();
-  const { WakeUp } = await import("./wake-up");
+  const { WakeUp } = await import("./api-status");
   render(<WakeUp />);
   return WakeUp;
 }

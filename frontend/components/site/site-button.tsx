@@ -6,7 +6,7 @@ import styles from "./site-button.module.css";
 type Look = { tone?: "dark" | "cream" | "line"; className?: string; children: ReactNode };
 type SiteButtonProps = Look &
   (
-    | ({ href: string; external?: boolean; prefetch?: false } & Omit<ComponentProps<"a">, "href">)
+    | ({ href: string; external?: boolean; prefetch?: boolean } & Omit<ComponentProps<"a">, "href">)
     | ({ href?: undefined; external?: undefined } & ComponentProps<"button">)
   );
 
@@ -24,7 +24,7 @@ export function SiteButton({ tone = "dark", className, children, ...props }: Sit
       </button>
     );
   }
-  const { external, href, prefetch, ...rest } = props;
+  const { external, href, prefetch = true, ...rest } = props;
   if (external) {
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" className={look} {...rest}>

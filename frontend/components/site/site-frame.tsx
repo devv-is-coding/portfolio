@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
+import { WakeUp } from "@/components/api-status";
 import { EscapeKey } from "./escape-key";
+import { PicturesFadeIn } from "./pictures";
 import { SiteBar } from "./site-bar";
 import styles from "./site-frame.module.css";
-import { WakeUp } from "./wake-up";
 
 /** What every public page stands in: the measures the layouts use, the bar, and the page itself. */
 export function SiteFrame({ children }: { children: ReactNode }) {
@@ -14,6 +15,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
         {children}
       </main>
       <EscapeKey />
+      <PicturesFadeIn />
       <WakeUp />
     </div>
   );

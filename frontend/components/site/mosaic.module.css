@@ -30,11 +30,13 @@
   .mosaic {
     position: relative;
     height: 100%;
+    transition: opacity 0.3s ease-out;
   }
 
   /* The rows are what is left when the script never came: they scroll in the box then. */
   .mosaic:not([data-placed]) {
     overflow-y: auto;
+    opacity: 0;
     visibility: hidden;
     animation: appear 0s 3s forwards;
   }
@@ -56,6 +58,7 @@
 
 @keyframes appear {
   to {
+    opacity: 1;
     visibility: visible;
   }
 }

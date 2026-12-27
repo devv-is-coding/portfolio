@@ -1,7 +1,8 @@
 "use client";
 
 import { type MouseEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { keyTurn, swipeTurn, type Turn, type WheelMemory, wheelTurn } from "@/lib/page-turner";
+import type { Turn } from "@/lib/page-turner";
+import { listenForTurns } from "@/lib/turn-listener";
 import styles from "./picture-set.module.css";
 
 export type LargePicture = {
@@ -29,9 +30,10 @@ type PictureSetProps = {
 export function PictureSet({ name, pictures, children }: PictureSetProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
+  // Stays after closing: the picture fades out with its window.
   const [at, setAt] = useState<number | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
   const picture = at === null ? undefined : pictures[at];
-  const isOpen = picture !== undefined;
   const count = pictures.length;
 
   function open(event: MouseEvent) {
@@ -44,19 +46,26 @@ export function PictureSet({ name, pictures, children }: PictureSetProps) {
     event.preventDefault();
     opener.current = link;
     setAt(wanted);
+    setIsOpen(true);
     // Closed a moment ago, and the browser hasn't said so yet: the window is still filled.
     if (isOpen && !dialog.current?.open) {
       dialog.current?.showModal();
     }
   }
 
-  const goBy = useCallback((by: Turn) => setAt((now) => (now === null ? null : (now + by + count) % count)), [count]);
+  const goBy = useCallback(
+    (by: Turn) => {
+      setAt((now) => (now === null ? null : (now + by + count) % count));
+      return true;
+    },
+    [count],
+  );
 
   function forget() {
     if (dialog.current?.open) {
       return;
     }
-    setAt(null);
+    setIsOpen(false);
     opener.current?.focus({ preventScroll: true });
   }
 
@@ -66,11 +75,15 @@ export function PictureSet({ name, pictures, children }: PictureSetProps) {
       return;
     }
     element.showModal();
-    // Also when the visitor goes to another page: Next.js keeps this one, hidden.
-    return () => element.close();
+    // Also when the visitor goes to another page: Next.js keeps this one, hidden. The browser
+    // reports the closing a moment later, and the visitor may be back by then.
+    return () => {
+      element.close();
+      setIsOpen(false);
+    };
   }, [isOpen]);
 
-  useEffect(() => (isOpen && count > 1 ? listen(goBy) : undefined), [isOpen, count, goBy]);
+  useEffect(() => (isOpen && count > 1 ? listenForTurns({ turn: goBy, isSidewaysOnly: true }) : undefined), [isOpen, count, goBy]);
 
   return (
     <div className={styles.set} onClick={open}>
@@ -134,53 +147,4 @@ export function PictureSet({ name, pictures, children }: PictureSetProps) {
       </dialog>
     </div>
   );
-}
-
-/** Wheel, arrow keys and swipes to the side, while a picture is open. */
-function listen(turn: (by: Turn) => void): () => void {
-  const controller = new AbortController();
-  const options = { signal: controller.signal, passive: true };
-  let memory: WheelMemory = { turned: 0, felt: 0 };
-  let finger: { x: number; y: number } | null = null;
-  const tell = (by: Turn) => by !== 0 && turn(by);
-
-  document.addEventListener(
-    "wheel",
-    (event) => {
-      const result = wheelTurn(memory, event, Date.now());
-      memory = result.memory;
-      tell(result.turn);
-    },
-    options,
-  );
-  document.addEventListener(
-    "touchstart",
-    ({ touches }) => {
-      // Two fingers, or a picture made larger with them: that isn't a swipe.
-      const isOne = touches.length === 1 && (window.visualViewport?.scale ?? 1) < 1.01;
-      finger = isOne ? { x: touches[0].clientX, y: touches[0].clientY } : null;
-    },
-    options,
-  );
-  document.addEventListener(
-    "touchend",
-    ({ changedTouches }) => {
-      if (finger) {
-        const [dx, dy] = [changedTouches[0].clientX - finger.x, changedTouches[0].clientY - finger.y];
-        tell(Math.abs(dx) > Math.abs(dy) ? swipeTurn(dx, 0) : 0);
-      }
-      finger = null;
-    },
-    options,
-  );
-  document.addEventListener(
-    "keydown",
-    (event) => {
-      if (!event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
-        tell(keyTurn(event.key));
-      }
-    },
-    options,
-  );
-  return () => controller.abort();
 }

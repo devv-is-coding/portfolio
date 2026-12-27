@@ -1,6 +1,6 @@
 "use client";
 
-import { OutageMessage } from "@/components/outage-message";
+import { OutageMessage } from "@/components/api-status";
 import { SiteButton } from "./site-button";
 import styles from "./box-notice.module.css";
 

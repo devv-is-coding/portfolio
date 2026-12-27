@@ -68,6 +68,7 @@ function ProjectBox({ project }: { project: ProjectSummary }) {
     <SharedBox name={`project-${project.id}`}>
       <Link
         href={`/projects/${project.slug}`}
+        prefetch
         data-skills={slugs([project])}
         className={styles.sq}
         style={{ "--c": projectColor(project) } as BoxStyle}
@@ -85,7 +86,7 @@ function ProjectBox({ project }: { project: ProjectSummary }) {
 function MoreBox({ projects }: { projects: readonly ProjectSummary[] }) {
   const small = projects.slice(0, SMALL_PICTURES);
   return (
-    <Link href="/projects" data-skills={slugs(projects)} className={cn(styles.sq, styles.more)}>
+    <Link href="/projects" prefetch data-skills={slugs(projects)} className={cn(styles.sq, styles.more)}>
       <span className={styles.minis} style={{ "--n": small.length } as BoxStyle}>
         {small.map((project) => (
           <span key={project.id} className={styles.mini} style={{ "--c": projectColor(project) } as BoxStyle}>

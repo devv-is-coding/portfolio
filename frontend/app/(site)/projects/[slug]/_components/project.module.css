@@ -167,7 +167,7 @@
   font-weight: 700;
   font-stretch: 75%;
   letter-spacing: -0.01em;
-  transition: filter 0.15s;
+  transition: filter 0.2s;
 }
 
 .tabs span {

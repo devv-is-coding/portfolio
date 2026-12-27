@@ -3,7 +3,13 @@
   display: contents;
 }
 
+/* Closed it is only invisible, not gone: Firefox and Safari can't fade out what goes. */
 .viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
   width: 100vw;
   max-width: none;
   height: 100dvh;
@@ -12,11 +18,18 @@
   border: 0;
   background: #08080a;
   color: var(--color-cream);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s ease-out,
+    visibility 0.25s;
 }
 
 .viewer[open] {
-  display: grid;
-  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  opacity: 1;
+  visibility: visible;
+  /* Visible at once, or it couldn't take the focus. */
+  transition: opacity 0.25s ease-out;
 }
 
 /* On phones the page behind would move with the finger. */
@@ -25,7 +38,7 @@
 }
 
 .viewer::backdrop {
-  background: #08080a;
+  background: none;
 }
 
 .viewer img {
@@ -36,6 +49,14 @@
   min-height: 0;
   max-height: 100%;
   padding: 12px 12px 0;
+  transition:
+    opacity 0.3s ease-out,
+    transform 0.4s var(--ease);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.97);
+  }
 }
 
 .foot {
@@ -66,7 +87,7 @@
   border-radius: 99px;
   background: var(--color-ink-lift);
   font-weight: 600;
-  transition: background-color 0.15s;
+  transition: background-color 0.2s, color 0.2s;
 }
 
 .foot :is(button, a):hover {

@@ -7,7 +7,7 @@
   border-radius: 99px;
   font-weight: 600;
   white-space: nowrap;
-  transition: background-color 0.15s;
+  transition: background-color 0.2s, color 0.2s;
 }
 
 .dark {

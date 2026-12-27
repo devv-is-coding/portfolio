@@ -16,12 +16,12 @@ export function PageLinks({ page, pages, href }: PageLinksProps) {
   return (
     <nav aria-label="Pages of the list" className={styles.links}>
       {page > 1 && (
-        <Link href={href(Math.min(page - 1, pages))} rel="prev">
+        <Link href={href(Math.min(page - 1, pages))} prefetch rel="prev">
           Back
         </Link>
       )}
       {page < pages && (
-        <Link href={href(page + 1)} rel="next">
+        <Link href={href(page + 1)} prefetch rel="next">
           Next
         </Link>
       )}

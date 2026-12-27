@@ -1,4 +1,5 @@
 import { getImageProps } from "next/image";
+import { EagerImage } from "@/components/site/pictures";
 import { imagekitLoader } from "@/lib/imagekit";
 
 type MediaImageProps = {
@@ -15,8 +16,8 @@ type MediaImageProps = {
 
 /**
  * An image from the media library (ImageKit), sized for the space it takes. Rendered on the
- * server from getImageProps(): the same responsive srcset as next/image, but no browser
- * JavaScript. The <picture> wrapper has `display: contents`, so it doesn't affect layout.
+ * server from getImageProps(): the same responsive srcset as next/image, but (nearly) no
+ * browser JavaScript. The <picture> wrapper has `display: contents`, so it doesn't affect layout.
  */
 export function MediaImage({ src, alt, width, height, sizes, loading, fetchPriority, className }: MediaImageProps) {
   const { props } = getImageProps({
@@ -29,6 +30,9 @@ export function MediaImage({ src, alt, width, height, sizes, loading, fetchPrior
     loading,
     fetchPriority,
   });
+  if (loading === "eager") {
+    return <EagerImage {...props} alt={alt} className={className} />;
+  }
   return (
     <picture className="contents">
       <img {...props} alt={alt} className={className} />

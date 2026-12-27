@@ -2,8 +2,9 @@
 
 import { type CSSProperties, type FocusEvent, type ReactNode, type UIEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { keyTurn, pageAt, swipeTurn, type Turn, type WheelMemory, wheelTurn } from "@/lib/page-turner";
+import { pageAt, type Turn } from "@/lib/page-turner";
 import { PHONE_QUERY } from "@/lib/screen";
+import { listenForTurns } from "@/lib/turn-listener";
 import styles from "./page-turner.module.css";
 
 type PageTurnerProps = {
@@ -88,9 +89,9 @@ export function PageTurner({ id, label, columns = 1, kind = "prose", reserve = f
     const held = document.activeElement;
     const place = target / pages.count;
     places.set(id, place);
-    flushSync(() => setPages({ ...pages, place }));
-    // A slide still running would do the same.
+    // While an earlier slide runs the box is shorter: it could not be scrolled as far as it has to.
     text.current?.getAnimations?.().forEach((running) => running.cancel());
+    flushSync(() => setPages({ ...pages, place }));
     if (slides) {
       slide(text.current, target - page);
     }
@@ -185,7 +186,7 @@ const stepOf = (flow: HTMLElement) => {
 /** The page is there at once; it only looks as if it slid in. */
 function slide(flow: HTMLElement | null, by: number) {
   if (flow && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    flow.animate?.([{ transform: `translateX(${by * stepOf(flow)}px)` }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(0.3, 0.7, 0.2, 1)" });
+    flow.animate?.([{ transform: `translateX(${by * stepOf(flow)}px)` }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
   }
 }
 
@@ -240,7 +241,7 @@ let stopListening: (() => void) | null = null;
 
 function listen(element: HTMLElement, turn: (by: Turn) => void): () => void {
   texts.set(element, turn);
-  stopListening ??= startListening();
+  stopListening ??= listenForTurns({ turn: turnTextAt, isMeant });
   return () => {
     texts.delete(element);
     if (texts.size === 0) {
@@ -257,69 +258,21 @@ function textFor(target: EventTarget | null): ((by: Turn) => void) | undefined {
   return (own ?? all.find(([element]) => element.clientWidth > 0 && element.dataset.turning !== undefined))?.[1];
 }
 
-const isBusy = () => document.querySelector("dialog[open]") !== null || matchMedia(PHONE_QUERY).matches;
-const isIn = (target: EventTarget | null, selector: string) => target instanceof Element && target.closest(selector) !== null;
-const FIELDS = "input, textarea, select, [contenteditable]";
-// Wide code and tables move sideways by themselves (markdown.tsx).
-const SCROLLS = "[data-scrolls]";
+function turnTextAt(by: Turn, target: EventTarget | null): boolean {
+  const turn = textFor(target);
+  turn?.(by);
+  return turn !== undefined;
+}
 
-function startListening(): () => void {
-  const controller = new AbortController();
-  const options = { signal: controller.signal, passive: true };
-  let memory: WheelMemory = { turned: 0, felt: 0 };
-  let finger: { x: number; y: number; target: EventTarget | null } | null = null;
-
-  document.addEventListener(
-    "wheel",
-    (event) => {
-      const isSideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
-      if (isBusy() || isIn(event.target, "textarea, select") || (isSideways && isIn(event.target, SCROLLS))) {
-        return;
-      }
-      const result = wheelTurn(memory, event, Date.now());
-      memory = result.memory;
-      if (result.turn !== 0) {
-        textFor(event.target)?.(result.turn);
-      }
-    },
-    options,
-  );
-  document.addEventListener(
-    "touchstart",
-    ({ touches, target }) => {
-      const isOne = touches.length === 1 && !isIn(target, `${FIELDS}, ${SCROLLS}`);
-      finger = isOne ? { x: touches[0].clientX, y: touches[0].clientY, target } : null;
-    },
-    options,
-  );
-  document.addEventListener(
-    "touchend",
-    ({ changedTouches }) => {
-      if (finger && !isBusy()) {
-        const by = swipeTurn(changedTouches[0].clientX - finger.x, changedTouches[0].clientY - finger.y);
-        if (by !== 0) {
-          textFor(finger.target)?.(by);
-        }
-      }
-      finger = null;
-    },
-    options,
-  );
-  document.addEventListener(
-    "keydown",
-    (event) => {
-      const by = keyTurn(event.key);
-      const hasModifier = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
-      if (by === 0 || hasModifier || event.defaultPrevented || isBusy() || isIn(event.target, `${FIELDS}, ${SCROLLS}`)) {
-        return;
-      }
-      const turn = textFor(event.target);
-      if (turn) {
-        event.preventDefault();
-        turn(by);
-      }
-    },
-    { signal: controller.signal },
-  );
-  return () => controller.abort();
+/** Not on phones or behind a picture, not in a field, and not where wide code or a table moves sideways (markdown.tsx). */
+function isMeant(event: WheelEvent | TouchEvent | KeyboardEvent): boolean {
+  if (document.querySelector("dialog[open]") || matchMedia(PHONE_QUERY).matches) {
+    return false;
+  }
+  const isIn = (selector: string) => event.target instanceof Element && event.target.closest(selector) !== null;
+  if (event instanceof WheelEvent) {
+    const isSideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+    return !isIn("textarea, select") && !(isSideways && isIn("[data-scrolls]"));
+  }
+  return !isIn("input, textarea, select, [contenteditable], [data-scrolls]");
 }
