@@ -47,7 +47,10 @@ export function Person({ profile }: { profile: Profile | null }) {
           )}
         </p>
         <div className={styles.buttons}>
-          <SiteButton href="/contact">Get in touch</SiteButton>
+          {/* The menu fetches this page early where there is room for it; a phone gets it on the tap. */}
+          <SiteButton href="/contact" prefetch={false}>
+            Get in touch
+          </SiteButton>
           {profile?.resume && (
             <SiteButton href={profile.resume.url} external tone="line">
               Résumé

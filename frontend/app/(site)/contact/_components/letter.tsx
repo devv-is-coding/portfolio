@@ -157,7 +157,9 @@ function OneLetter({ isAnother, onStartOver }: { isAnother: boolean; onStartOver
             {problem?.text ?? (failed && !isPending && [failed.error, ...Object.values(failed.fieldErrors)].join(" "))}
           </p>
           <p className={styles.fine}>
-            I use your details only to reply to you, and delete the message after 12 months. <Link href="/privacy">Privacy policy</Link>
+            I use your details only to reply to you, and delete the message after 12 months. <Link href="/privacy" prefetch={false}>
+              Privacy policy
+            </Link>
           </p>
         </div>
       </form>

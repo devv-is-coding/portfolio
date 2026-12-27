@@ -9,7 +9,7 @@ type PostCardProps = {
   post: PostSummary;
   hasExcerpt: boolean;
   sizes: string;
-  /** On screen when the page opens. */
+  /** The largest thing on a phone's screen when the page opens: it loads before all others. */
   isFirst: boolean;
 };
 
@@ -20,7 +20,17 @@ export function PostCard({ post, hasExcerpt, sizes, isFirst }: PostCardProps) {
     <SharedBox name={`post-${post.id}`}>
       <Link href={`/blog/${post.slug}`} className={styles.post}>
         <span data-clips className={styles.cover}>
-          {cover && <MediaImage src={cover.url} alt="" width={cover.width} height={cover.height} sizes={sizes} loading={isFirst ? "eager" : "lazy"} />}
+          {cover && (
+            <MediaImage
+              src={cover.url}
+              alt=""
+              width={cover.width}
+              height={cover.height}
+              sizes={sizes}
+              loading={isFirst ? "eager" : "lazy"}
+              fetchPriority={isFirst ? "high" : undefined}
+            />
+          )}
         </span>
         <span className={styles.label}>
           <h2>{post.title}</h2>

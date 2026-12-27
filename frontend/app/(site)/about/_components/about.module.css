@@ -67,10 +67,10 @@
   margin-top: 0.55em;
 }
 
+/* Not a grid: Firefox cuts through a line where a grid goes on in the next column. */
 .entry {
-  display: grid;
-  grid-template-columns: calc(var(--u) * 5.4) minmax(0, 1fr);
-  padding-bottom: calc(var(--u) * 1.2);
+  position: relative;
+  padding: 0 0 calc(var(--u) * 1.2) calc(var(--u) * 5.4);
   break-inside: avoid;
 }
 
@@ -79,6 +79,9 @@
 }
 
 .year {
+  position: absolute;
+  top: 0;
+  left: 0;
   color: var(--color-accent);
   font-size: calc(var(--u) * 2.5);
   font-weight: 700;
@@ -140,16 +143,19 @@
   line-height: 1.22;
 }
 
+/* The thin line tells a link from a word where gold and cream look alike. */
 .skills a {
   color: var(--color-accent);
-}
-
-.skills a:hover {
-  text-decoration: underline;
+  text-decoration: underline 1px;
+  text-decoration-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
   text-underline-offset: 0.2em;
 }
 
-@media (min-width: 640.02px) and (min-height: 600.02px), (min-width: 1000.02px) {
+.skills a:hover {
+  text-decoration: underline 2px;
+}
+
+@media screen and (min-width: 40.001em) and (min-height: 37.501em), screen and (min-width: 62.501em) {
   .about {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 0.9fr);
   }
@@ -174,7 +180,7 @@
   }
 }
 
-@media (min-width: 640.02px) and (min-height: 600.02px) and (orientation: portrait) {
+@media screen and (min-width: 40.001em) and (min-height: 37.501em) and (orientation: portrait) {
   .about {
     grid-template: minmax(0, 0.8fr) minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -193,7 +199,7 @@
   }
 }
 
-@media (max-width: 640px), (max-height: 600px) and (max-width: 1000px) {
+@media print, (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em) {
   .person {
     --px: var(--pad);
     --py: 0px;
@@ -215,8 +221,7 @@
   }
 
   .entry {
-    grid-template-columns: 74px minmax(0, 1fr);
-    padding-bottom: 20px;
+    padding: 0 0 20px 74px;
   }
 
   .year {

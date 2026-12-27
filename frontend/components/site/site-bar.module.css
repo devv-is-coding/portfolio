@@ -58,7 +58,7 @@
   color: var(--color-ink);
 }
 
-@media (max-width: 640px), (max-height: 600px) and (max-width: 1000px) {
+@media print, (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em) {
   .open {
     position: fixed;
     inset: 0 0 auto;
@@ -104,7 +104,7 @@
   }
 }
 
-@media (min-width: 640.02px) and (min-height: 600.02px), (min-width: 1000.02px) {
+@media screen and (min-width: 40.001em) and (min-height: 37.501em), screen and (min-width: 62.501em) {
   .bar {
     position: static;
     flex-wrap: nowrap;
@@ -149,5 +149,16 @@
 
   .menu li:last-child a:not([aria-current]):hover {
     background: var(--color-accent-lift);
+  }
+}
+
+/* On paper only the name is of use. */
+@media print {
+  .bar {
+    position: static;
+  }
+
+  .button {
+    display: none;
   }
 }

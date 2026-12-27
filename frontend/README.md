@@ -41,8 +41,8 @@ The admin lives under `/admin` (`app/admin/`), never indexed. Create the account
 
 Every public page is boxes on one board. On computers and tablets a page fits one screen and never scrolls (long texts turn pages); on phones it is one column that scrolls. The two media queries behind that are in every style module and, for scripts, in `lib/screen.ts`:
 
-- phones: `(max-width: 640px), (max-height: 600px) and (max-width: 1000px)`
-- everything larger: `(min-width: 640.02px) and (min-height: 600.02px), (min-width: 1000.02px)`
+- phones and paper: `print, (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em)`
+- everything larger: `screen and (min-width: 40.001em) and (min-height: 37.501em), screen and (min-width: 62.501em)`
 
 The tokens live in `app/globals.css` (`@theme`). The default Tailwind palette is removed, so only these colors exist:
 

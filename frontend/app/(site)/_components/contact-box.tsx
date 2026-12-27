@@ -16,7 +16,10 @@ export function ContactBox() {
         <p>{SITE.availability}</p>
         <div>
           <h2 className={styles.huge}>
-            <CoverLink href="/contact">Get in touch</CoverLink>
+            {/* The menu fetches this page early where there is room for it; a phone gets it on the tap. */}
+            <CoverLink href="/contact" prefetch={false}>
+              Get in touch
+            </CoverLink>
           </h2>
           <SectionErrorBoundary fallback={null}>
             <Suspense>

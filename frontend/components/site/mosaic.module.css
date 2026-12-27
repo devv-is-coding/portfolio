@@ -26,7 +26,7 @@
   object-fit: contain;
 }
 
-@media (min-width: 640.02px) and (min-height: 600.02px), (min-width: 1000.02px) {
+@media screen and (min-width: 40.001em) and (min-height: 37.501em), screen and (min-width: 62.501em) {
   .mosaic {
     position: relative;
     height: 100%;

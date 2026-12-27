@@ -10,7 +10,7 @@ import styles from "./projects.module.css";
 type ProjectCardProps = {
   project: ProjectSummary;
   sizes: string;
-  /** On screen when the page opens: the first picture loads at once. */
+  /** The largest thing on a phone's screen when the page opens: its picture loads before all others. */
   isFirst: boolean;
 };
 

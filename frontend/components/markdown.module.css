@@ -101,6 +101,7 @@
   border-collapse: collapse;
   font-size: 0.94em;
   text-align: left;
+  break-inside: avoid;
 }
 
 .prose :is(th, td) {

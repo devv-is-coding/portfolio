@@ -97,7 +97,7 @@ async function ProjectList({ searchParams }: Props) {
               key={project.id}
               project={project}
               sizes={`(max-width: 640px) 94vw, (orientation: portrait) 94vw, ${SIZES[items.length]}`}
-              isFirst={index < 3}
+              isFirst={index === 0}
             />
           ))}
         </div>

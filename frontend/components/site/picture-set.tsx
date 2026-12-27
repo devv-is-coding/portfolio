@@ -1,6 +1,6 @@
 "use client";
 
-import { type MouseEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type MouseEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { keyTurn, swipeTurn, type Turn, type WheelMemory, wheelTurn } from "@/lib/page-turner";
 import styles from "./picture-set.module.css";
 
@@ -44,11 +44,18 @@ export function PictureSet({ name, pictures, children }: PictureSetProps) {
     event.preventDefault();
     opener.current = link;
     setAt(wanted);
+    // Closed a moment ago, and the browser hasn't said so yet: the window is still filled.
+    if (isOpen && !dialog.current?.open) {
+      dialog.current?.showModal();
+    }
   }
 
-  const goBy = (by: Turn) => setAt((now) => (now === null ? null : (now + by + count) % count));
+  const goBy = useCallback((by: Turn) => setAt((now) => (now === null ? null : (now + by + count) % count)), [count]);
 
   function forget() {
+    if (dialog.current?.open) {
+      return;
+    }
     setAt(null);
     opener.current?.focus({ preventScroll: true });
   }
@@ -63,7 +70,7 @@ export function PictureSet({ name, pictures, children }: PictureSetProps) {
     return () => element.close();
   }, [isOpen]);
 
-  useEffect(() => (isOpen && count > 1 ? listen((by) => setAt((now) => (now === null ? null : (now + by + count) % count))) : undefined), [isOpen, count]);
+  useEffect(() => (isOpen && count > 1 ? listen(goBy) : undefined), [isOpen, count, goBy]);
 
   return (
     <div className={styles.set} onClick={open}>

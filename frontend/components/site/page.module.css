@@ -6,7 +6,7 @@
   padding: 0 var(--gap) var(--gap);
 }
 
-@media (min-width: 640.02px) and (min-height: 600.02px), (min-width: 1000.02px) {
+@media screen and (min-width: 40.001em) and (min-height: 37.501em), screen and (min-width: 62.501em) {
   .page {
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     height: calc(var(--h) - var(--bar));
@@ -20,13 +20,5 @@
 
   .page .box {
     padding: calc(var(--u) * 1.9) calc(var(--u) * 2) calc(var(--u) * 1.8);
-  }
-}
-
-/* On paper nothing turns: all of it, one after the other. */
-@media print {
-  .page {
-    display: block;
-    height: auto;
   }
 }

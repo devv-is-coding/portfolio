@@ -61,7 +61,7 @@
   z-index: 1;
 }
 
-@media (max-width: 640px), (max-height: 600px) and (max-width: 1000px) {
+@media print, (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em) {
   .tile {
     gap: 14px;
     padding: 20px var(--pad) 22px;

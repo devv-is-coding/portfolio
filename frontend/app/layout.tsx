@@ -10,6 +10,9 @@ const instrumentSans = Instrument_Sans({
   variable: "--font-instrument-sans",
   subsets: ["latin"],
   axes: ["wdth"],
+  // Until the file is there (app/globals.css): cut like this font, so nothing moves when it comes.
+  adjustFontFallback: false,
+  fallback: ["Site Fallback", "Site Fallback Android"],
 });
 
 export const metadata: Metadata = {

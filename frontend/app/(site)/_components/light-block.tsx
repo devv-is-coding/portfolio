@@ -67,7 +67,11 @@ export function LightBlock() {
 /** `count` is null while it isn't known. */
 function SeeProjects({ count }: { count: number | null }) {
   if (count === 0) {
-    return <SiteButton href="/contact">Get in touch</SiteButton>;
+    return (
+      <SiteButton href="/contact" prefetch={false}>
+        Get in touch
+      </SiteButton>
+    );
   }
   return <SiteButton href="/projects">{count && count > 1 ? `See all ${count} projects` : "See the projects"}</SiteButton>;
 }

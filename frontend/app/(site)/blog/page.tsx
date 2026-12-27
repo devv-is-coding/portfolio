@@ -24,6 +24,8 @@ const PAGE_SIZE = 6;
 // With more posts than this on a page there is no room for how each one starts.
 const WITH_EXCERPT = 4;
 // How wide a cover is with so many posts on the page.
+// (On phones the page says a little less than the real 94vw: the file is one step smaller,
+// which nobody sees, and the first cover is there sooner.)
 const SIZES = ["", "60vw", "49vw", "33vw", "49vw", "49vw", "33vw"];
 
 type Props = Pick<PageProps<"/blog">, "searchParams">;
@@ -103,8 +105,8 @@ async function PostList({ searchParams }: Props) {
             key={post.id}
             post={post}
             hasExcerpt={items.length <= WITH_EXCERPT}
-            sizes={`(max-width: 640px) 94vw, (orientation: portrait) 49vw, ${SIZES[items.length]}`}
-            isFirst={index < 3}
+            sizes={`(max-width: 640px) 88vw, (orientation: portrait) 49vw, ${SIZES[items.length]}`}
+            isFirst={index === 0}
           />
         ))}
       </div>

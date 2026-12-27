@@ -10,9 +10,9 @@
  *   data-mosaic  a collage; data-folder on a tile whose cover may be cropped
  */
 (() => {
-  const PHONE = matchMedia("(max-width: 640px), (max-height: 600px) and (max-width: 1000px)").matches;
+  const PHONE = matchMedia("(max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em)").matches;
   // Below this height the board keeps its size and the page scrolls (V3.md, section 13).
-  const LOWEST = 560;
+  const LOWEST = 35 * parseFloat(getComputedStyle(document.documentElement).fontSize);
   const TEXT_MINIMUM = 13;
   const TAP_MINIMUM = 44;
   const width = document.documentElement.clientWidth;

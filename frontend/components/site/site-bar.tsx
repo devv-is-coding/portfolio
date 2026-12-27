@@ -37,7 +37,7 @@ function Bar({ isHome }: { isHome: boolean }) {
     const close = () => setIsOpen(false);
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        // Taken: the page behind the menu doesn't go one step up as well (level-up.tsx).
+        // Taken: the page behind the menu doesn't go one step up as well (escape-key.tsx).
         event.preventDefault();
         close();
         button.current?.focus();

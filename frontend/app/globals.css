@@ -50,6 +50,72 @@
   --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
+/*
+ * What text is set in until Instrument Sans is there: the visitor's own Arial (Roboto on
+ * Android), sized so that lines are as wide as they will be. next/font can do that by itself,
+ * but for the normal width only: the narrow headlines would break differently and move the page.
+ */
+@font-face {
+  font-family: "Site Fallback";
+  src: local("Arial");
+  font-stretch: 80% 100%;
+  font-weight: 400 500;
+  size-adjust: 101.5%;
+  ascent-override: 95.6%;
+  descent-override: 24.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Site Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-stretch: 80% 100%;
+  font-weight: 600 700;
+  size-adjust: 97%;
+  ascent-override: 100.0%;
+  descent-override: 25.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Site Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-stretch: 75%;
+  font-weight: 600 700;
+  size-adjust: 74.9%;
+  ascent-override: 129.5%;
+  descent-override: 33.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Site Fallback Android";
+  src: local("Roboto"), local("Roboto-Regular");
+  font-stretch: 80% 100%;
+  font-weight: 400 500;
+  size-adjust: 101.6%;
+  ascent-override: 95.5%;
+  descent-override: 24.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Site Fallback Android";
+  src: local("Roboto Bold"), local("Roboto-Bold"), local("Roboto");
+  font-stretch: 80% 100%;
+  font-weight: 600 700;
+  size-adjust: 103.1%;
+  ascent-override: 94.1%;
+  descent-override: 24.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Site Fallback Android";
+  src: local("Roboto Bold"), local("Roboto-Bold"), local("Roboto");
+  font-stretch: 75%;
+  font-weight: 600 700;
+  size-adjust: 79.6%;
+  ascent-override: 121.9%;
+  descent-override: 31.4%;
+  line-gap-override: 0%;
+}
+
 /* Headlines: the same family at 700, narrowed to 75% on the font's width axis. One utility, so
    every heading changes together. */
 @utility font-display {
@@ -131,7 +197,7 @@
   object-position: 0 0;
 }
 
-@media (max-width: 640px), (max-height: 600px) and (max-width: 1000px) {
+@media (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em) {
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
@@ -141,7 +207,7 @@
 
 /* On one screen that doesn't scroll, a swipe turns the page of a text (page-turner.tsx): it
    must not make the browser go back or bounce the page. */
-@media (min-width: 640.02px) and (min-height: 600.02px), (min-width: 1000.02px) {
+@media (min-width: 40.001em) and (min-height: 37.501em), (min-width: 62.501em) {
   html:has([data-site]) {
     overscroll-behavior: none;
   }

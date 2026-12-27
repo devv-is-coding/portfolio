@@ -117,4 +117,19 @@ describe("PictureSet", () => {
     fireEvent(link, click);
     expect(click.defaultPrevented).toBe(true);
   });
+
+  it("stays open when it is opened again before the browser reports that it was closed", () => {
+    // Real browsers close at once and send the event a moment later.
+    HTMLDialogElement.prototype.close = function close() {
+      this.open = false;
+    };
+    set("home", "login");
+    open("home");
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+    open("login");
+    fireEvent(dialog()!, new Event("close"));
+    expect(dialog()?.open).toBe(true);
+    expect(shown()).toBe("The login page");
+  });
 });

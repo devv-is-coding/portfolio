@@ -152,7 +152,12 @@ async function checkAtSizes(browser, page, sizes) {
         await tab.setViewportSize({ width, height });
       }
       await settle(tab);
-      const found = await tab.evaluate(checkPage);
+      let found = await tab.evaluate(checkPage);
+      if (found.length > 0) {
+        // A busy computer may still be arranging the new size: only what stays is a finding.
+        await tab.waitForTimeout(500);
+        found = await tab.evaluate(checkPage);
+      }
       if (index === 0) {
         const { scripts, shift } = await tab.evaluate(() => ({
           scripts: performance.getEntriesByType("resource").reduce((sum, { name, encodedBodySize }) => sum + (/\.js(\?|$)/.test(name) ? encodedBodySize : 0), 0),

@@ -4,7 +4,7 @@
  * The smallest letter sizes are in rem: a larger letter size set in the browser counts.
  */
 .frame {
-  --u: min(1vw, 1.72svh);
+  --u: min(1vw, max(1.72svh, 0.602rem)); /* as if at least 35rem high, like --h */
   --gap: clamp(6px, calc(var(--u) * 0.75), 14px);
   --round: clamp(12px, calc(var(--u) * 1.5), 26px);
   --pad: calc(var(--u) * 1.5);
@@ -18,22 +18,23 @@
   outline: none;
 }
 
-/* Computers and tablets: a page is one screen, at least 560 px high. */
-@media (min-width: 640.02px) and (min-height: 600.02px), (min-width: 1000.02px) {
+/* Computers and tablets: a page is one screen, at least 560 px (35rem) high. The media queries
+   count in em: with larger letters set in the browser, a screen counts as a smaller one. */
+@media screen and (min-width: 40.001em) and (min-height: 37.501em), screen and (min-width: 62.501em) {
   .frame {
-    --h: max(100svh, 560px);
+    --h: max(100svh, 35rem);
     --bar: max(52px, calc(var(--u) * 4.3));
   }
 }
 
-@media (min-width: 640.02px) and (min-height: 600.02px) and (orientation: portrait) {
+@media screen and (min-width: 40.001em) and (min-height: 37.501em) and (orientation: portrait) {
   .frame {
     --u: min(1.36vw, 1.02svh);
     --text: clamp(0.90625rem, calc(var(--u) * 1.35), 1.3125rem);
   }
 }
 
-@media (max-width: 640px), (max-height: 600px) and (max-width: 1000px) {
+@media print, (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em) {
   .frame {
     --u: clamp(10px, 2.9vw, 13px);
     --text: 1.03125rem;
