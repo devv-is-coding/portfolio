@@ -1,0 +1,114 @@
+.text {
+  overflow-wrap: break-word;
+}
+
+/* Text for reading: a step larger than the rest. */
+.text[data-kind="prose"] {
+  font-size: clamp(0.96875rem, calc(var(--u) * 1.16), 1.3125rem);
+  line-height: 1.52;
+}
+
+.buttons {
+  display: none;
+}
+
+@media (min-width: 640.02px) and (min-height: 600.02px), (min-width: 1000.02px) {
+  .turner {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .view {
+    container-type: size;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* A page is the box's width. The text goes on beyond its right edge, column after column. */
+  .text {
+    position: relative;
+    height: 100%;
+    columns: var(--columns) 21em;
+    column-gap: 2.6em;
+    column-fill: balance;
+    orphans: 3;
+    widows: 3;
+  }
+
+  /* The last page is a whole one too, or the box couldn't move that far. */
+  .text::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc((var(--count) - 1) * (100% + 2.6em));
+    width: 100%;
+    height: 1px;
+  }
+
+  .text img {
+    max-height: 70cqh;
+  }
+
+  .turner[data-reserve] > .buttons,
+  .turner[data-turning] > .buttons {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    min-height: calc(44px + var(--u) * 0.9);
+    padding-top: calc(var(--u) * 0.9);
+  }
+}
+
+/* On paper all of it, one after the other. */
+@media print {
+  .turner,
+  .view {
+    display: block;
+    container-type: normal;
+    overflow: visible;
+  }
+
+  .text {
+    height: auto;
+    columns: auto;
+  }
+
+  .turner > .buttons {
+    display: none;
+  }
+}
+
+/* No script to turn pages: the box scrolls instead. */
+@media (scripting: none) {
+  .view {
+    overflow: auto;
+  }
+}
+
+.buttons button {
+  min-height: 44px;
+  padding: 0 1.15em;
+  border-radius: 99px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-weight: 600;
+  transition: background-color 0.15s;
+}
+
+.buttons button:hover:enabled {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.buttons button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.buttons span {
+  margin-left: 8px;
+  opacity: 0.8;
+}

@@ -1,0 +1,23 @@
+.updated {
+  color: var(--color-muted);
+}
+
+.responsible {
+  margin-bottom: 1.05em;
+}
+
+.responsible h2 {
+  margin-bottom: 0.4em;
+  font-size: 1.62em;
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.015em;
+  line-height: 1.06;
+  break-after: avoid;
+}
+
+.responsible a {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
+}
