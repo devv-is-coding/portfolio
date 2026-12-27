@@ -765,7 +765,8 @@
     bottom: -50vw;
     left: 50%;
     height: 124vw;
-    transform: translateX(-46%);
+    /* The person stands a hair right of the middle of the picture. */
+    transform: translateX(-50.5%);
   }
 
   /* Two by two; a project alone, or the third of three, has the row to itself. */
