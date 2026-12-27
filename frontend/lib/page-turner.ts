@@ -2,9 +2,12 @@
 
 export type PageSize = { width: number; gap: number };
 
-/** The page (from 0) of a line that stands `offset` px from the text's left edge. */
+/**
+ * The page (from 0) of a line that stands `offset` px from the text's left edge. A line may lie a
+ * hair before its column: browsers measure in fractions of a pixel.
+ */
 export function pageAt(offset: number, { width, gap }: PageSize): number {
-  return width > 0 ? Math.max(0, Math.floor(offset / (width + gap))) : 0;
+  return width > 0 ? Math.max(0, Math.floor((offset + 1) / (width + gap))) : 0;
 }
 
 export type Turn = -1 | 0 | 1;

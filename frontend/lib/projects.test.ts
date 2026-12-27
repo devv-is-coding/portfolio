@@ -139,13 +139,21 @@ describe("the projects on the home page", () => {
 });
 
 describe("neighbours", () => {
-  const fourteen = Array.from({ length: 14 }, (_, i) => entry(i + 1));
-  const slugs = (slug: string) => neighbours(fourteen, slug).map((project) => project.slug);
+  const slugs = (slug: string, count = 14) =>
+    neighbours(
+      Array.from({ length: count }, (_, i) => entry(i + 1)),
+      slug,
+    ).map((project) => project.slug);
 
   it("are the projects on the same page of the list", () => {
     expect(slugs("p8")).toEqual(["p7", "p8", "p9", "p10", "p11", "p12"]);
-    expect(slugs("p14")).toEqual(["p13", "p14"]);
     expect(slugs("p1")).toHaveLength(6);
+  });
+
+  it("are the last six for the projects at the end", () => {
+    expect(slugs("p14")).toEqual(["p9", "p10", "p11", "p12", "p13", "p14"]);
+    expect(slugs("p7", 7)).toEqual(["p2", "p3", "p4", "p5", "p6", "p7"]);
+    expect(slugs("p2", 3)).toEqual(["p1", "p2", "p3"]);
   });
 
   it("are the first ones for a project that isn't in the list yet", () => {

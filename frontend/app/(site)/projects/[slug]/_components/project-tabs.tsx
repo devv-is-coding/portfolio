@@ -4,7 +4,7 @@ import { getProjectIndex } from "@/lib/api/public";
 import { neighbours, projectColor, projectName } from "@/lib/projects";
 import styles from "./project.module.css";
 
-/** The other projects, one click away; with many, those on the same page of the list. */
+/** The other projects, one click away; with many, six of them and the way to all. */
 export async function ProjectTabs({ slug }: { slug: string }) {
   const index = await getProjectIndex();
   const shown = neighbours(index, slug);

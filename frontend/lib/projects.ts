@@ -112,7 +112,8 @@ export function groupOf<Item>(items: readonly Item[], size: number, isThisOne: (
   return items.slice(start, start + size);
 }
 
-/** The projects that share a page of the list with this one. */
+/** The projects around this one, six at a time; the last six for those at the end, so none stands alone. */
 export function neighbours(index: readonly ProjectIndexEntry[], slug: string, size = 6): ProjectIndexEntry[] {
-  return groupOf(index, size, (project) => project.slug === slug);
+  const group = groupOf(index, size, (project) => project.slug === slug);
+  return group.length < size ? index.slice(-size) : group;
 }

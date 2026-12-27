@@ -305,6 +305,13 @@
   white-space: nowrap;
 }
 
+/* A long place ends in "…" instead of losing its beginning. */
+.now > span:first-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .time:not(:empty)::before {
   content: ", ";
 }

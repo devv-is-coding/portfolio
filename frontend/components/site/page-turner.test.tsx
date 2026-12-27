@@ -4,8 +4,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as pageTurner from "./page-turner";
 
-// jsdom has no layout: a text 430 px wide with a gap of 40, whose last line stands at `lastLine`.
+// jsdom has no layout: a text `width` px wide with a gap of 40, whose last line stands at `lastLine`.
 let lastLine: number;
+let width: number;
 let measureAgain: () => void;
 let PageTurner: typeof pageTurner.PageTurner;
 
@@ -21,9 +22,12 @@ class ResizeObserverStub {
 
 beforeEach(async () => {
   lastLine = 940;
+  width = 430;
   vi.stubGlobal("ResizeObserver", ResizeObserverStub);
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
-  vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(430);
+  // Browsers round this one.
+  vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(() => Math.round(width));
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(() => new DOMRect(0, 0, width, 500));
   vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(500);
   Range.prototype.getClientRects = () => [{ left: 0, width: 400 }, { left: lastLine, width: 100 }] as unknown as DOMRectList;
   const computed = window.getComputedStyle.bind(window);
@@ -55,6 +59,17 @@ describe("PageTurner", () => {
     expect(screen.getByText("1 of 3")).toBeTruthy();
     expect(back().disabled).toBe(true);
     expect(next().disabled).toBe(false);
+  });
+
+  it("counts the last page when the box isn't a whole number of pixels wide", () => {
+    width = 423.8;
+    lastLine = 463.8;
+    render(text());
+    expect(screen.getByText("1 of 2")).toBeTruthy();
+    cleanup();
+    lastLine = 463.8 * 9 - 0.01;
+    render(text());
+    expect(screen.getByText("1 of 10")).toBeTruthy();
   });
 
   it("turns with the buttons and hands the focus over at the end", async () => {
