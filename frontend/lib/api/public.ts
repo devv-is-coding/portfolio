@@ -83,12 +83,15 @@ export async function getProject(slug: string): Promise<ProjectDetail | null> {
   );
 }
 
-/** What a published project counts towards: its tab, and the skills (slugs) it uses. */
-export type ProjectIndexEntry = { type: ProjectType; skills: string[] };
+/** A published project in short: what a link to it shows, its tab, and the skills (slugs) it uses. */
+export type ProjectIndexEntry = Pick<ProjectSummary, "id" | "slug" | "title" | "short_title" | "color"> & {
+  type: ProjectType;
+  skills: string[];
+};
 
 /**
- * Every published project's type and skills, for the tabs' counts and for the skills that
- * lead to projects (lib/projects.ts, lib/skills.ts). Cached under both tags, since editing a
+ * Every published project in display order, for the tabs' counts, the skills that lead to
+ * projects and the links between projects (lib/projects.ts, lib/skills.ts). Cached under both tags, since editing a
  * project's skills or a skill's slug changes the answer.
  */
 export async function getProjectIndex(): Promise<ProjectIndexEntry[]> {
@@ -99,7 +102,8 @@ export async function getProjectIndex(): Promise<ProjectIndexEntry[]> {
   for (let page = 1, pages = 1; page <= pages; page += 1) {
     const list = await unwrap(apiClient().GET("/projects", { params: { query: { page, size: ALL } } }));
     for (const project of list.items) {
-      index.push({ type: project.project_type, skills: project.skills.map((skill) => skill.slug) });
+      const { id, slug, title, short_title, color, project_type: type, skills } = project;
+      index.push({ id, slug, title, short_title, color, type, skills: skills.map((skill) => skill.slug) });
     }
     pages = list.pages;
   }
@@ -147,6 +151,20 @@ export async function getPosts(query: PostQuery = {}): Promise<Page<PostSummary>
   cacheLife(PUBLIC_CACHE_LIFE);
   cacheTag(CACHE_TAGS.blog);
   return unwrap(apiClient().GET("/blog/posts", { params: { query } }));
+}
+
+/** Every published post's address and title, newest first, for the link to the next one. */
+export async function getPostIndex(): Promise<{ slug: string; title: string }[]> {
+  "use cache";
+  cacheLife(PUBLIC_CACHE_LIFE);
+  cacheTag(CACHE_TAGS.blog);
+  const index: { slug: string; title: string }[] = [];
+  for (let page = 1, pages = 1; page <= pages; page += 1) {
+    const list = await unwrap(apiClient().GET("/blog/posts", { params: { query: { page, size: ALL } } }));
+    index.push(...list.items.map(({ slug, title }) => ({ slug, title })));
+    pages = list.pages;
+  }
+  return index;
 }
 
 /** A published post, or null for an unknown, draft or archived one. */

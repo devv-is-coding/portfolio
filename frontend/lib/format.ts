@@ -1,6 +1,7 @@
 // Dates from the API are ISO strings: `2024-03-01` (dates) or `2024-03-01T10:00:00` (UTC
 // timestamps). They are formatted in UTC, so the server's time zone never shifts a day.
 const MONTH_YEAR = new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" });
+const LONG_MONTH_YEAR = new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "UTC" });
 const FULL_DATE = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 /** An API date or timestamp as a Date. */
@@ -26,13 +27,27 @@ export function formatPeriod(start: string | null, end: string | null, ongoingLa
   return start ? `${formatMonthYear(start)} – ${to}` : to;
 }
 
-/** When a project's work happened: like formatPeriod, one month once, null without dates. */
+function periodInWords(start: string | null, end: string | null, month: (value: string) => string): string | null {
+  if (!start) {
+    return end && month(end);
+  }
+  if (!end) {
+    return `${month(start)} to now`;
+  }
+  return month(start) === month(end) ? month(start) : `${month(start)} to ${month(end)}`;
+}
+
+/** `Mar 2025 to Jun 2025`, `Mar 2025 to now`, one month once, null without dates. */
 export function formatWorkPeriod(start: string | null, end: string | null): string | null {
-  if (!start && !end) {
-    return null;
-  }
-  if (start && end && formatMonthYear(start) === formatMonthYear(end)) {
-    return formatMonthYear(start);
-  }
-  return formatPeriod(start, end);
+  return periodInWords(start, end, formatMonthYear);
+}
+
+/** formatWorkPeriod with whole months: `July 2025 to January 2026`. */
+export function formatLongPeriod(start: string | null, end: string | null): string | null {
+  return periodInWords(start, end, (value) => LONG_MONTH_YEAR.format(parseApiDate(value)));
+}
+
+/** The time on a clock in a time zone: `10:05 AM`. */
+export function formatLocalTime(now: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit", timeZone }).format(now);
 }

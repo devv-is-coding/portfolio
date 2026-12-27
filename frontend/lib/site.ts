@@ -10,8 +10,13 @@ export const SITE = {
   title: "Devin Bendaño | Full-Stack Developer, FastAPI & Next.js",
   description:
     "Portfolio of Devin Bendaño, a full-stack developer in the Philippines building APIs, backend systems and web applications. Projects, writing and experience.",
-  // What he's open to, one sentence shown as is in the hero and on the contact page, so the
-  // two never drift apart.
+  role: "Full-stack developer",
+  // The sentence under the home page's headline.
+  pitch: "I build web products end to end, from APIs and databases to the pages people use.",
+  // For the local time beside the address.
+  timeZone: "Asia/Manila",
+  // What he's open to, one sentence shown as is on the home and contact pages, so the two
+  // never drift apart.
   availability:
     "Open to full-stack and backend roles and to freelance projects, remote or on-site, anywhere.",
   // The same, short, for the header's status and the hero's badge.

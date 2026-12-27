@@ -16,7 +16,15 @@ function skill(id: number, name: string, category: string | null): Skill {
   };
 }
 
-const work = (...slugs: string[]): ProjectIndexEntry => ({ type: "work", skills: slugs });
+const work = (...slugs: string[]): ProjectIndexEntry => ({
+  id: 1,
+  slug: "a-project",
+  title: "A project",
+  short_title: null,
+  color: null,
+  type: "work",
+  skills: slugs,
+});
 
 describe("groupSkills", () => {
   it("groups in display order and puts uncategorized skills last", () => {

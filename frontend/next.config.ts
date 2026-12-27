@@ -72,7 +72,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname),
     rules: {
+      // Style modules keep Next.js's own handling: as "*.css" their class names would be lost.
       "*.css": {
+        condition: { not: { path: "**/*.module.css" } },
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
