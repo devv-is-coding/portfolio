@@ -27,6 +27,16 @@
   };
   // Text cut on purpose, with "…" at its end.
   const isShortened = (style) => style.textOverflow === "ellipsis" || !["none", ""].includes(style.webkitLineClamp);
+  /** The box that shortens this text: its rectangle counts then, not the lines it hides. */
+  function shortenedBy(element) {
+    for (let box = element; box && box !== document.body; box = box.parentElement) {
+      if (isShortened(getComputedStyle(box))) {
+        return box.getBoundingClientRect();
+      }
+    }
+    return null;
+  }
+
   const isPainted = (style) => style.backgroundImage !== "none" || !/^rgba\(.*, 0\)$|^transparent$/.test(style.backgroundColor);
   const inView = (rect, element) => {
     const view = element.closest("[data-view]")?.getBoundingClientRect();
@@ -46,7 +56,7 @@
     }
     for (let box = element; box && box !== document.body; box = box.parentElement) {
       const style = getComputedStyle(box);
-      if (box.matches("[data-clips], textarea, select") || isShortened(style)) {
+      if (box.matches("[data-clips], textarea, select")) {
         return;
       }
       const cuts = style.overflowX !== "visible" || style.overflowY !== "visible";
@@ -75,8 +85,9 @@
         findings.add(`SMALL TEXT ${name(element)} ${size.toFixed(1)}px`);
       }
       range.selectNodeContents(walker.currentNode);
+      const shortened = shortenedBy(element);
       // A line's rectangle is taller than its letters: a quarter of their size is empty.
-      for (const rect of range.getClientRects()) {
+      for (const rect of shortened ? [shortened] : range.getClientRects()) {
         lookAtEdges(rect, element, size * 0.25);
       }
     }

@@ -124,18 +124,6 @@ export function PostListSkeleton() {
   );
 }
 
-/** The home page below the hero: its first section (the work stack's headline and first card), a screen tall. */
-export function HomeSectionsSkeleton() {
-  return (
-    <Loading label="Loading" className="min-h-svh border-t border-line py-16 sm:py-22">
-      <Container className="flex flex-col gap-12">
-        <Bone className="h-[clamp(2.625rem,6.2vw,5.75rem)] w-[min(36rem,80%)]" />
-        <Bone className="h-[26rem] rounded-card md:h-[min(72svh,40rem)]" />
-      </Container>
-    </Loading>
-  );
-}
-
 /** The about page below its title: the profile, then the first timeline section. */
 export function AboutSkeleton() {
   return (

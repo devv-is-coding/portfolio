@@ -1,0 +1,89 @@
+.art {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  gap: 6cqw;
+  min-height: 0;
+  padding: 6cqw 6cqw 0;
+  overflow: hidden;
+}
+
+.art img {
+  flex: none;
+  align-self: flex-start;
+  height: auto;
+  max-width: none;
+  border-radius: 2.4cqw;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.1),
+    0 4cqw 10cqw rgb(0 0 0 / 0.42);
+  transition: transform 0.28s var(--ease);
+}
+
+.art[data-shape="landscape"] img {
+  width: 142cqw;
+}
+
+.art[data-shape="upright"] img {
+  width: 41cqw;
+  border-radius: 4.6cqw;
+}
+
+/* One phone alone stands in the middle, a little larger. */
+.art[data-shape="upright"][data-count="1"] {
+  justify-content: center;
+}
+
+.art[data-shape="upright"][data-count="1"] img {
+  width: 56cqw;
+}
+
+/* A box wider than tall: the landscape picture whole across, and room for three phones. */
+@container box (min-aspect-ratio: 1.15) {
+  .art[data-shape="landscape"] img {
+    width: 105cqw;
+  }
+
+  .art[data-shape="upright"] {
+    gap: 2.9cqw;
+  }
+
+  .art[data-shape="upright"] img {
+    width: 27.4cqw;
+    border-radius: 3.2cqw;
+  }
+
+  .art[data-shape="upright"][data-count="1"] img {
+    width: 40cqw;
+  }
+}
+
+/* A long box (one or two projects on the home page): the words stand on the left. */
+@container box (min-aspect-ratio: 2.4) {
+  .art {
+    gap: 2cqw;
+    margin-left: 40cqw;
+    padding: 3cqw 3cqw 0 0;
+  }
+
+  .art[data-shape="landscape"] img {
+    width: 62cqw;
+    border-radius: 1.4cqw;
+  }
+
+  .art[data-shape="upright"] img,
+  .art[data-shape="upright"][data-count="1"] img {
+    width: 17cqw;
+    border-radius: 2cqw;
+  }
+}
+
+.words {
+  font-size: clamp(1.25rem, min(11cqw, 24cqh), 3.5rem);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  opacity: 0.5;
+  overflow-wrap: anywhere;
+}

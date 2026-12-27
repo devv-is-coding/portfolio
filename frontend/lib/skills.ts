@@ -2,10 +2,6 @@ import type { ProjectIndexEntry, Skill } from "@/lib/api/public";
 
 export type SkillGroup = { category: string; skills: Skill[] };
 
-// How many skill categories the home page shows: the first ones in display order (the admin
-// sets it); the about page lists them all.
-export const HOME_SKILL_GROUPS = 6;
-
 /**
  * The slugs of the skills at least one of these projects uses. Only those lead somewhere as
  * a link or filter; the rest would open "No projects here".
