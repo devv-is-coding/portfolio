@@ -1,6 +1,6 @@
 """Portfolio projects: public reads (published only), admin CRUD, gallery and skills."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -46,6 +46,8 @@ MAX_FOLDER_DEPTH = 10
 UNKNOWN_FOLDER = "No folder with this id in this project"
 # Kept as dates: the JSON dump used for the rest of the body turns them into strings.
 PERIOD_FIELDS = {"started_on", "ended_on"}
+# Ticked gallery images a project's box shows; any more are ignored.
+BOX_IMAGES = 3
 
 
 class ProjectNotFoundError(NotFoundError):
@@ -63,7 +65,10 @@ class ProjectFolderNotFoundError(NotFoundError):
 # --- reads -----------------------------------------------------------------------------
 
 
-def _summary_fields(project: Project, url_endpoint: str | None) -> dict[str, object]:
+def _summary_fields(
+    project: Project, ticked: Sequence[ProjectImage], url_endpoint: str | None
+) -> dict[str, object]:
+    """`ticked`: the project's `on_box` images, in display order."""
     return {
         "id": project.id,
         "title": project.title,
@@ -78,6 +83,10 @@ def _summary_fields(project: Project, url_endpoint: str | None) -> dict[str, obj
         "published_at": project.published_at,
         "started_on": project.started_on,
         "ended_on": project.ended_on,
+        "short_title": project.short_title,
+        "tagline": project.tagline,
+        "color": project.color,
+        "box_images": [_image_read(image, url_endpoint).image for image in ticked[:BOX_IMAGES]],
         "skills": [SkillSummary.model_validate(skill) for skill in project.skills],
     }
 
@@ -108,11 +117,13 @@ def _image_read(image: ProjectImage, url_endpoint: str | None) -> ProjectImageRe
         media_id=image.media_id,
         image=media.model_copy(update={"alt_text": image.alt_text or media.alt_text}),
         display_order=image.display_order,
+        on_box=image.on_box,
     )
 
 
 def _detail_fields(project: Project, url_endpoint: str | None) -> dict[str, object]:
-    return _summary_fields(project, url_endpoint) | {
+    ticked = [image for image in project.images if image.on_box]
+    return _summary_fields(project, ticked, url_endpoint) | {
         "description": project.description,
         "role": project.role,
         "problem": project.problem,
@@ -154,7 +165,9 @@ async def list_published(
         sort=sort,
         page=page,
     )
-    summaries = [ProjectSummary.model_validate(_summary_fields(p, url_endpoint)) for p in items]
+    summaries = [
+        ProjectSummary.model_validate(_summary_fields(p, p.box_images, url_endpoint)) for p in items
+    ]
     return Page.create(summaries, total, page)
 
 

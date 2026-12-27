@@ -73,6 +73,10 @@ class Project(IdMixin, TimestampMixin, Base):
     role: Mapped[str | None] = mapped_column(String(200))
     problem: Mapped[str | None] = mapped_column(String(500))
     outcome: Mapped[str | None] = mapped_column(String(500))
+    # The project's box on the site; each has a fallback there, so all are optional.
+    short_title: Mapped[str | None] = mapped_column(String(40))
+    tagline: Mapped[str | None] = mapped_column(String(60))
+    color: Mapped[str | None] = mapped_column(String(7))  # "#rrggbb"
 
     thumbnail: Mapped[Media | None] = relationship(lazy="raise")
     images: Mapped[list[ProjectImage]] = relationship(
@@ -82,6 +86,13 @@ class Project(IdMixin, TimestampMixin, Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
         # Stable order for images with the same display_order.
+        order_by="(ProjectImage.display_order, ProjectImage.id)",
+    )
+    # The ticked images alone, for lists: they don't load whole galleries.
+    box_images: Mapped[list[ProjectImage]] = relationship(
+        viewonly=True,
+        lazy="raise",
+        primaryjoin="and_(Project.id == ProjectImage.project_id, ProjectImage.on_box)",
         order_by="(ProjectImage.display_order, ProjectImage.id)",
     )
     folders: Mapped[list[ProjectFolder]] = relationship(

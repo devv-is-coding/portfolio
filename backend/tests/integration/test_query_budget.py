@@ -59,7 +59,9 @@ async def _projects(session: AsyncSession, numbers: range) -> None:
             status=PublicationStatus.PUBLISHED,
             published_at=utc_now(),
         )
-        project.images = [ProjectImage(media=_media(f"shot-{n}-{i}")) for i in range(3)]
+        project.images = [
+            ProjectImage(media=_media(f"shot-{n}-{i}"), on_box=i == 0) for i in range(3)
+        ]
         project.folders = [
             ProjectFolder(name=f"Folder {i}", cover=_media(f"folder-{n}-{i}")) for i in range(3)
         ]
@@ -147,7 +149,7 @@ async def _profile(session: AsyncSession, numbers: range) -> None:
 @pytest.mark.parametrize(
     ("path", "build", "budget"),
     [
-        ("/projects", _projects, 2),
+        ("/projects", _projects, 3),
         ("/projects/budget-0", _projects, 4),
         ("/blog/posts", _posts, 2),
         ("/blog/posts/budget-0", _posts, 2),

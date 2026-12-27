@@ -43,6 +43,8 @@ from app.models.enums import ContactMessageStatus, ProjectType, PublicationStatu
 
 PROJECTS = 100
 IMAGES_PER_PROJECT = 3
+BOXED_PROJECTS = 8
+BOX_COLOR = "#11394a"
 FOLDER_PATH = ("Tenant", "Staff")
 SKILLS = 30
 SKILLS_PER_PROJECT = 4
@@ -148,9 +150,17 @@ async def seed(session: AsyncSession, rng: random.Random) -> None:
             is_featured=n % 10 == 0,
             display_order=n,
             published_at=now - timedelta(days=n) if status is PublicationStatus.PUBLISHED else None,
+            # A few with the box filled in; the site picks something for the others.
+            short_title=f"Seed {n}" if n < BOXED_PROJECTS else None,
+            tagline=f"One line about project {n}" if n < BOXED_PROJECTS else None,
+            color=BOX_COLOR if n < BOXED_PROJECTS else None,
         )
         project.images = [
-            ProjectImage(media=_media(f"shot-{n}-{i}"), display_order=i)
+            ProjectImage(
+                media=_media(f"shot-{n}-{i}"),
+                display_order=i,
+                on_box=i == 0 and n < BOXED_PROJECTS,
+            )
             for i in range(IMAGES_PER_PROJECT)
         ]
         project.skills = rng.sample(skills, SKILLS_PER_PROJECT)

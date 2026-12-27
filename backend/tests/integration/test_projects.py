@@ -515,3 +515,126 @@ async def test_summary_and_period_are_validated(
 
     assert response.status_code == 422
     assert [detail["field"] for detail in response.json()["error"]["details"]] == [field]
+
+
+# --- the project's box: short texts, colour and pictures -------------------------------
+
+BOX = {
+    "short_title": "Marathon",
+    "tagline": "Desktop app that times races",
+    "color": "#1e3d7a",
+}
+
+
+async def test_box_fields_are_shown_publicly(
+    client: AsyncClient, admin_headers: dict[str, str]
+) -> None:
+    await _create(client, admin_headers, title="Timing", status="published", **BOX)
+
+    [listed] = (await client.get("/projects")).json()["items"]
+    detail = (await client.get("/projects/timing")).json()
+
+    for project in (listed, detail):
+        assert {key: project[key] for key in BOX} == BOX
+        assert project["box_images"] == []
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("short_title", "x" * 41),
+        ("tagline", "x" * 61),
+        ("color", "#11394A"),
+        ("color", "#123"),
+        ("color", "teal"),
+    ],
+)
+async def test_box_fields_are_validated(
+    client: AsyncClient, admin_headers: dict[str, str], field: str, value: str
+) -> None:
+    refused = await client.post(
+        "/admin/projects", json={"title": "A", field: value}, headers=admin_headers
+    )
+
+    assert refused.status_code == 422
+    assert [d["field"] for d in refused.json()["error"]["details"]] == [f"body.{field}"]
+
+
+async def test_blank_box_text_is_stored_as_null(
+    client: AsyncClient, admin_headers: dict[str, str]
+) -> None:
+    project = await _create(client, admin_headers, title="A", short_title=" ", tagline="", color="")
+
+    assert (project["short_title"], project["tagline"], project["color"]) == (None, None, None)
+
+
+async def test_ticked_pictures_are_the_box_pictures(
+    client: AsyncClient, admin_headers: dict[str, str], db_session: AsyncSession
+) -> None:
+    project = await _create(client, admin_headers, title="A", status="published")
+    await _create(client, admin_headers, title="B", status="published")
+    url = f"/admin/projects/{project['id']}"
+    media = {
+        name: await create_media(db_session, f"box-{name}", file_path=f"/{name}.webp")
+        for name in "abcde"
+    }
+    folder = (
+        await client.post(
+            f"{url}/folders",
+            json={"name": "Inside", "cover_media_id": media["a"].id},
+            headers=admin_headers,
+        )
+    ).json()
+    # b isn't ticked; e is in a folder; the four ticked ones are one too many.
+    for order, name in zip(range(5, 0, -1), "abcde", strict=True):
+        created = await client.post(
+            f"{url}/images",
+            json={
+                "media_id": media[name].id,
+                "alt_text": f"Picture {name}",
+                "display_order": order,
+                "folder_id": folder["id"] if name == "e" else None,
+            }
+            | ({} if name == "b" else {"on_box": True}),
+            headers=admin_headers,
+        )
+        assert created.json()["on_box"] is (name != "b")
+
+    listed = {p["slug"]: p for p in (await client.get("/projects")).json()["items"]}
+    detail = (await client.get("/projects/a")).json()
+    admin = (await client.get(url, headers=admin_headers)).json()
+
+    for read in (listed["a"], detail, admin):
+        assert [image["url"] for image in read["box_images"]] == [
+            f"{ENDPOINT}/{name}.webp" for name in "edc"
+        ]
+        assert read["box_images"][0]["alt_text"] == "Picture e"  # the gallery's own alt text
+    assert listed["b"]["box_images"] == []
+
+
+async def test_patch_ticks_and_unticks_a_picture(
+    client: AsyncClient, admin_headers: dict[str, str], db_session: AsyncSession
+) -> None:
+    shot = await create_media(db_session, "box-shot")
+    project = await _create(client, admin_headers, title="A", status="published")
+    images_url = f"/admin/projects/{project['id']}/images"
+    image = (
+        await client.post(images_url, json={"media_id": shot.id}, headers=admin_headers)
+    ).json()
+    url = f"{images_url}/{image['id']}"
+
+    ticked = await client.patch(url, json={"on_box": True}, headers=admin_headers)
+    with_picture = (await client.get("/projects/a")).json()["box_images"]
+    unticked = await client.patch(url, json={"on_box": False}, headers=admin_headers)
+    without = (await client.get("/projects/a")).json()["box_images"]
+    refused = await client.patch(url, json={"on_box": None}, headers=admin_headers)
+
+    assert (ticked.json()["on_box"], len(with_picture)) == (True, 1)
+    assert (unticked.json()["on_box"], without) == (False, [])
+    assert refused.status_code == 422
+    assert [d["field"] for d in refused.json()["error"]["details"]] == ["body.on_box"]
+    entries = await audit_entries(db_session, "project_image.update")
+    assert [entry.details for entry in entries] == [
+        {"on_box": {"old": False, "new": True}},
+        {"on_box": {"old": True, "new": False}},
+    ]
