@@ -1,0 +1,44 @@
+.message {
+  justify-content: space-between;
+}
+
+.message h1 {
+  max-width: 9em;
+  padding-bottom: 0.04em;
+  font-size: calc(var(--u) * 15);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.048em;
+  line-height: 0.84;
+}
+
+.text {
+  max-width: 30em;
+  font-size: 1.25em;
+  line-height: 1.38;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 1.4em;
+}
+
+.actions > * {
+  min-height: max(50px, calc(var(--u) * 4.2));
+  font-size: calc(var(--u) * 2.1);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 640px), (max-height: 600px) and (max-width: 1000px) {
+  .message h1 {
+    font-size: min(21vw, 6.5rem);
+  }
+
+  .actions > * {
+    font-size: 1.3125rem;
+  }
+}
