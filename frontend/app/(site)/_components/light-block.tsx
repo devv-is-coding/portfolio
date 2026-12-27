@@ -1,25 +1,14 @@
-import { getImageProps } from "next/image";
 import { Suspense } from "react";
 import { SectionErrorBoundary } from "@/components/section-error-boundary";
 import { EagerImage } from "@/components/site/pictures";
 import { SiteButton } from "@/components/site/site-button";
 import { Tile } from "@/components/site/tile";
 import { getProfile, getProjects, readAtRequestTimeWithoutApi } from "@/lib/api/public";
+import { PORTRAIT } from "@/lib/portrait";
 import { SITE } from "@/lib/site";
-import portrait from "@/public/images/portrait-shadow.webp";
 import styles from "./board.module.css";
 
-const PORTRAIT_ALT = `Portrait of ${SITE.name} in a graduation gown`;
-
-// The largest paint: loaded at once. Not preloaded: the hint would travel with every link to
-// the home page and every page would download it.
-const { props: portraitProps } = getImageProps({
-  src: portrait,
-  alt: PORTRAIT_ALT,
-  loading: "eager",
-  fetchPriority: "high",
-  sizes: "(max-width: 640px) 97vw, (orientation: portrait) 65vw, 32vw",
-});
+const PORTRAIT_SIZES = "(max-width: 640px) 97vw, (orientation: portrait) 65vw, 32vw";
 
 /**
  * Who this is, in one look: name, role, headline, one sentence, the portrait and the first
@@ -57,7 +46,9 @@ export function LightBlock() {
         </div>
       </div>
       <span data-clips className={styles.portrait}>
-        <EagerImage {...portraitProps} alt={PORTRAIT_ALT} />
+        {/* The largest paint: loaded at once. Not preloaded: the hint would travel with every link
+            to the home page and every page would download it. */}
+        <EagerImage {...PORTRAIT} sizes={PORTRAIT_SIZES} fetchPriority="high" />
       </span>
     </Tile>
   );

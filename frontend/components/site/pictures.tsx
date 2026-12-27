@@ -7,11 +7,12 @@ const loaded = () => {};
 /**
  * An image that loads at once, with the page. React shows a new page's empty boxes until its
  * images are there, unless somebody listens for them: with this the page itself comes first,
- * and the picture fades in (PicturesFadeIn).
+ * and the picture fades in (PicturesFadeIn). `avif` is a srcset for browsers that know AVIF.
  */
-export function EagerImage({ alt, ...props }: ComponentProps<"img"> & { alt: string }) {
+export function EagerImage({ alt, avif, ...props }: ComponentProps<"img"> & { alt: string; avif?: string }) {
   return (
     <picture className="contents">
+      {avif && <source type="image/avif" srcSet={avif} sizes={props.sizes} />}
       <img {...props} alt={alt} onLoad={loaded} />
     </picture>
   );

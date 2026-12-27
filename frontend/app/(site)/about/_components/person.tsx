@@ -1,4 +1,3 @@
-import { getImageProps } from "next/image";
 import { Markdown } from "@/components/markdown";
 import { MediaImage } from "@/components/media-image";
 import { LocalTime } from "@/components/site/local-time";
@@ -8,13 +7,11 @@ import { EagerImage } from "@/components/site/pictures";
 import { SiteButton } from "@/components/site/site-button";
 import { Tile } from "@/components/site/tile";
 import type { Profile } from "@/lib/api/public";
+import { PORTRAIT } from "@/lib/portrait";
 import { SITE } from "@/lib/site";
-import portrait from "@/public/images/portrait-shadow.webp";
 import styles from "./about.module.css";
 
 const SIZES = "(max-width: 640px) 94vw, (orientation: portrait) 48vw, 30vw";
-const PORTRAIT_ALT = `Portrait of ${SITE.name} in a graduation gown`;
-const { props: portraitProps } = getImageProps({ src: portrait, alt: PORTRAIT_ALT, loading: "eager", sizes: SIZES });
 
 // A sentence or two stand large; a long text gets the room, and pages if it needs them.
 const SHORT = 150;
@@ -69,7 +66,7 @@ export function Person({ profile }: { profile: Profile | null }) {
               loading="eager"
             />
           ) : (
-            <EagerImage {...portraitProps} alt={PORTRAIT_ALT} />
+            <EagerImage {...PORTRAIT} sizes={SIZES} />
           )}
         </span>
       </Tile>
