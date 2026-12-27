@@ -7,6 +7,18 @@ export const PROJECT_TYPES = [
   { value: "hobby", label: "Hobby" },
 ] as const satisfies readonly { value: ProjectType; label: string }[];
 
+/** The colours a project's box can have: dark enough for cream and gold letters on them. */
+export const PROJECT_COLORS = [
+  { value: "#430c1b", label: "Burgundy" },
+  { value: "#4f3d2d", label: "Brown" },
+  { value: "#11394a", label: "Teal" },
+  { value: "#363c3d", label: "Grey" },
+  { value: "#1e3d7a", label: "Navy" },
+  { value: "#2a1626", label: "Plum" },
+  { value: "#1c4433", label: "Green" },
+  { value: "#6b2d15", label: "Rust" },
+] as const satisfies readonly { value: string; label: string }[];
+
 export function projectTypeLabel(type: ProjectType): string {
   return PROJECT_TYPES.find((option) => option.value === type)?.label ?? type;
 }

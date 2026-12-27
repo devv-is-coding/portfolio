@@ -18,7 +18,7 @@ function folder(id: number, name: string, parentId: number | null = null): Galle
 }
 
 function image(id: number, folderId: number | null): GalleryImage {
-  return { id, folder_id: folderId, media_id: id, image: media, display_order: 0 };
+  return { id, folder_id: folderId, media_id: id, image: media, display_order: 0, on_box: false };
 }
 
 // The gallery: Super admin, Tenant (Staff (Shifts), Manager), Regular users.

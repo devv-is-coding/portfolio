@@ -1,11 +1,14 @@
 import type { Field } from "@/lib/admin/fields";
 import { PUBLICATION_STATUS_OPTIONS } from "@/lib/admin/options";
 import { folderOptions, GALLERY, type GalleryFolder } from "@/lib/gallery";
-import { PROJECT_TYPES } from "@/lib/projects";
+import { PROJECT_COLORS, PROJECT_TYPES } from "@/lib/projects";
 
 export const PROJECT_FIELDS: readonly Field[] = [
   { kind: "text", name: "title", label: "Title", required: true, maxLength: 200 },
   { kind: "text", name: "slug", label: "Slug", maxLength: 220, hint: "The URL: /projects/<slug>. Left empty: made from the title." },
+  { kind: "text", name: "short_title", label: "Short name", maxLength: 40, hint: "For the boxes. Left empty: the first part of the title." },
+  { kind: "text", name: "tagline", label: "Short line", maxLength: 60, hint: "One line under the name on the boxes. Left empty: the start of the short description." },
+  { kind: "select", name: "color", label: "Colour of the box", options: PROJECT_COLORS, emptyLabel: "Automatic" },
   { kind: "select", name: "project_type", label: "Type", required: true, options: PROJECT_TYPES, hint: "The tab it is under on the projects page." },
   { kind: "select", name: "status", label: "Status", required: true, options: PUBLICATION_STATUS_OPTIONS, hint: "Only published projects show on the site." },
   { kind: "datetime", name: "published_at", label: "Published at (UTC)", hint: "Empty: set when you publish." },
@@ -29,6 +32,7 @@ export function imageFields(folders: readonly GalleryFolder[] = []): readonly Fi
     { kind: "text", name: "alt_text", label: "Alt text", maxLength: 255 },
     { kind: "select", name: "folder_id", label: "Folder", options: folderOptions(folders), emptyLabel: GALLERY },
     { kind: "number", name: "display_order", label: "Display order", min: 0, max: 10000 },
+    { kind: "checkbox", name: "on_box", label: "Show on the project's box", hint: "Up to three. None ticked: the thumbnail." },
   ];
 }
 
