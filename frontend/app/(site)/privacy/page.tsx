@@ -5,7 +5,7 @@ import { LevelUp } from "@/components/site/level-up";
 import { PageFrame } from "@/components/site/page-frame";
 import { PageHead } from "@/components/site/page-head";
 import { PageTurner } from "@/components/site/page-turner";
-import page from "@/components/site/page.module.css";
+import pageStyles from "@/components/site/page.module.css";
 import { Tile } from "@/components/site/tile";
 import { cn } from "@/lib/cn";
 import { getProfile, readAtRequestTimeWithoutApi } from "@/lib/api/public";
@@ -87,12 +87,12 @@ When this policy changes, the date at the top changes with it.
 
 export default function PrivacyPage() {
   return (
-    <PageFrame className={cn(page.page, page.withHead)}>
+    <PageFrame className={cn(pageStyles.page, pageStyles.withHead)}>
       <LevelUp to="/" />
       <PageHead title="Privacy policy">
         <p className={styles.updated}>What this site does with your data. Last updated {UPDATED}</p>
       </PageHead>
-      <Tile tone="paper" className={page.box}>
+      <Tile tone="paper" className={pageStyles.box}>
         <PageTurner id="privacy" label="Privacy policy" columns={4} reserve>
           <section aria-labelledby="privacy-who" className={styles.responsible}>
             <h2 id="privacy-who">Who is responsible</h2>

@@ -26,3 +26,69 @@
     font-size: 3.25rem;
   }
 }
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 44px;
+  padding: 0 1.1em;
+  border-radius: 99px;
+  background: var(--color-ink-raised);
+  font-weight: 600;
+  transition: background-color 0.15s;
+}
+
+.tabs a span {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.tabs a:hover {
+  background: #2d2d35;
+}
+
+.tabs a[aria-current] {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+.tabs a[aria-current] span {
+  color: var(--color-cream-muted);
+}
+
+@media (min-width: 640.02px) and (min-height: 600.02px) and (orientation: portrait) {
+  .head {
+    column-gap: calc(var(--u) * 1.4);
+  }
+
+  .tabs {
+    flex-wrap: nowrap;
+  }
+
+  .tabs a {
+    padding: 0 0.85em;
+  }
+}
+
+@media (max-width: 640px), (max-height: 600px) and (max-width: 1000px) {
+  .tabs {
+    flex: 1 1 100%;
+    gap: 5px;
+  }
+
+  .tabs a {
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: 0.35em;
+    padding: 0 0.5em;
+    font-size: 0.96875rem;
+  }
+}

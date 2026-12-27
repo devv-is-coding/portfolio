@@ -10,16 +10,6 @@ export function slugsWithProjects(index: readonly ProjectIndexEntry[]): Readonly
   return new Set(index.flatMap((project) => project.skills));
 }
 
-/**
- * The skills to offer as filters for these projects: every skill one of them uses, in the
- * admin's display order, plus the one filtered on right now (a visitor who arrived with it in
- * the URL can see what's filtered and clear it).
- */
-export function filterSkills(skills: readonly Skill[], index: readonly ProjectIndexEntry[], current?: string): Skill[] {
-  const used = slugsWithProjects(index);
-  return skills.filter((skill) => used.has(skill.slug) || skill.slug === current);
-}
-
 const UNCATEGORIZED = "Other";
 
 /**

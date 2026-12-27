@@ -103,6 +103,12 @@
       if (!inline) {
         lookAtEdges(rect, element, 0);
       }
+      // Its middle has to be its own, or something else takes the click.
+      const [x, y] = [rect.left + rect.width / 2, rect.top + rect.height / 2];
+      const onTop = x > 0 && x < width && y > 0 && y < height && inView(rect, element) ? document.elementFromPoint(x, y) : null;
+      if (onTop && !element.contains(onTop) && !onTop.contains(element) && !onTop.closest("label")?.contains(element)) {
+        findings.add(`COVERED ${name(element)} by ${name(onTop)}`);
+      }
       if (PHONE && !inline && rect.width > 1 && rect.right > 0 && rect.height < TAP_MINIMUM - 0.5) {
         findings.add(`SMALL TAP ${name(element)} ${Math.round(rect.height)}px`);
       }

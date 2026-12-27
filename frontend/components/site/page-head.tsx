@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import styles from "./page-head.module.css";
 
@@ -9,4 +10,24 @@ export function PageHead({ title, children }: { title: string; children?: ReactN
       {children}
     </header>
   );
+}
+
+type Tab = { href: string; text: string; count: number; current: boolean };
+
+/** Kinds of things in a list, each with how many there are. Links, so a tab can be shared. */
+export function Tabs({ label, items }: { label: string; items: readonly Tab[] }) {
+  return (
+    <nav aria-label={label} className={styles.tabs}>
+      {items.map((tab) => (
+        <Link key={tab.text} href={tab.href} aria-current={tab.current ? "page" : undefined}>
+          {tab.text} <span>{tab.count}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** The tabs' room while they load. */
+export function TabsWaiting() {
+  return <div className={styles.tabs} />;
 }

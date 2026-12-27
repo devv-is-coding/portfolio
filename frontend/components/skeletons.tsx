@@ -37,27 +37,6 @@ function HeadingSkeleton() {
   );
 }
 
-/** Like components/project-card.tsx: picture, title, summary, skills. */
-function ProjectCardSkeleton() {
-  return (
-    <div className="flex flex-col overflow-hidden rounded-card border border-line bg-ink-raised">
-      <Bone className="aspect-[16/10] rounded-none bg-ink" />
-      <div className="flex flex-col gap-4 p-6">
-        <Bone className="h-7 w-2/3" />
-        <div className="flex flex-col gap-2">
-          <Bone className="h-4 w-full" />
-          <Bone className="h-4 w-4/5" />
-        </div>
-        <div className="flex gap-2">
-          <Bone className="h-6 w-16 rounded-btn" />
-          <Bone className="h-6 w-20 rounded-btn" />
-          <Bone className="h-6 w-14 rounded-btn" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** Like components/post-row.tsx: date and category, title, excerpt. */
 function PostRowSkeleton() {
   return (
@@ -93,20 +72,6 @@ function FilterTagsSkeleton() {
         <Bone key={width} className={cn("h-7 rounded-btn", width)} />
       ))}
     </div>
-  );
-}
-
-/** The projects page list: filter tags and a grid of cards, at least a screen tall. */
-export function ProjectListSkeleton() {
-  return (
-    <Loading label="Loading projects" className="flex min-h-svh flex-col gap-10">
-      <FilterTagsSkeleton />
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }, (_, index) => (
-          <ProjectCardSkeleton key={index} />
-        ))}
-      </div>
-    </Loading>
   );
 }
 

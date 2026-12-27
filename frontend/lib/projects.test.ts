@@ -6,7 +6,6 @@ import {
   isUpright,
   listMore,
   neighbours,
-  openTab,
   projectColor,
   projectLine,
   projectName,
@@ -38,28 +37,6 @@ const picture = (width: number | null, height: number | null): Media => ({
   width,
   height,
   alt_text: null,
-});
-
-describe("openTab", () => {
-  it("opens the tab in the URL, even an empty one", () => {
-    expect(openTab(INDEX, "work")).toBe("work");
-    expect(openTab(INDEX, "hobby", "react")).toBe("hobby");
-  });
-
-  it("without one, opens the first tab that has projects", () => {
-    expect(openTab(INDEX)).toBe("personal");
-    expect(openTab(INDEX, "school")).toBe("personal");
-  });
-
-  it("follows a skill link to the first tab with a match", () => {
-    expect(openTab(INDEX, undefined, "react")).toBe("personal");
-    expect(openTab(INDEX, undefined, "godot")).toBe("hobby");
-  });
-
-  it("falls back to the first tab when nothing matches", () => {
-    expect(openTab([])).toBe("work");
-    expect(openTab(INDEX, undefined, "unknown")).toBe("work");
-  });
 });
 
 describe("projectTab", () => {

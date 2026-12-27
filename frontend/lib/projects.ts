@@ -33,21 +33,6 @@ export function countByType(index: readonly ProjectIndexEntry[], type: ProjectTy
   return index.filter((project) => (!type || project.type === type) && (!skill || project.skills.includes(skill))).length;
 }
 
-/**
- * The tab to open: the one asked for (`?type=`), else the first with projects (that use the
- * skill filtered on, if any), so a link such as /projects?skill=fastapi never lands on an
- * empty tab while another has matches. With nothing to show anywhere: the first tab.
- */
-export function openTab(index: readonly ProjectIndexEntry[], requested?: string, skill?: string): ProjectType {
-  const asked = PROJECT_TYPES.find((option) => option.value === requested);
-  if (asked) {
-    return asked.value;
-  }
-  const matches = skill ? index.filter((project) => project.skills.includes(skill)) : index;
-  const first = PROJECT_TYPES.find((option) => countByType(matches, option.value) > 0);
-  return (first ?? PROJECT_TYPES[0]).value;
-}
-
 // Where a title stops naming the project and starts explaining it: "Orders: one list for all".
 const TITLE_BREAK = /: | - | – /;
 
