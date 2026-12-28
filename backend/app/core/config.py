@@ -13,6 +13,13 @@ MIN_JWT_SECRET_KEY_LENGTH = 32
 MIN_FRONTEND_API_KEY_LENGTH = 32
 
 
+def _is_origin(url: str) -> bool:
+    """scheme://host[:port] and nothing after it."""
+    parts = urlsplit(url)
+    has_path = bool(parts.path or parts.query or parts.fragment)
+    return parts.scheme in ("http", "https") and bool(parts.netloc) and not has_path
+
+
 class Settings(BaseSettings):
     """App settings, read from environment variables (and backend/.env in development).
 
@@ -30,6 +37,11 @@ class Settings(BaseSettings):
     # Largest accepted request body. Files go to ImageKit directly, never through the API;
     # the biggest JSON body is a blog post (up to 200,000 characters of Markdown).
     max_request_body_bytes: int = 1_048_576
+
+    # Where the admin is opened (scheme://host[:port], no path): the start of the link in a
+    # password reset email, never taken from the request, which anyone can fake. Optional:
+    # without it (or without SMTP) there is no "forgot password".
+    admin_url: str | None = None
 
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     # "json" (one JSON object per line) for production log collectors.
@@ -92,8 +104,8 @@ class Settings(BaseSettings):
     # frontend's NEXT_PUBLIC_TURNSTILE_SITE_KEY), or every message is refused.
     turnstile_secret_key: SecretStr | None = None
 
-    # Email about new contact messages (SMTP, e.g. Gmail with an app password).
-    # Optional: without SMTP_HOST and CONTACT_NOTIFY_EMAIL nothing is sent.
+    # Email about new contact messages and password reset links (SMTP, e.g. Gmail with an app
+    # password). Optional: without SMTP_HOST, SMTP_FROM and CONTACT_NOTIFY_EMAIL nothing is sent.
     smtp_host: str | None = None
     smtp_port: int = 587
     smtp_username: str | None = None
@@ -131,14 +143,21 @@ class Settings(BaseSettings):
             if origin == "*":
                 raise ValueError('CORS_ORIGINS can\'t contain "*": the API allows credentials')
             # An origin never has a path: "https://example.com/" would match no request.
-            parts = urlsplit(origin)
-            has_path = bool(parts.path or parts.query or parts.fragment)
-            if parts.scheme not in ("http", "https") or not parts.netloc or has_path:
+            if not _is_origin(origin):
                 raise ValueError(
                     f"CORS_ORIGINS entry {origin!r} must be scheme://host[:port] with no path"
                 )
-            if self.environment == "production" and parts.scheme != "https":
+            if self.environment == "production" and not origin.startswith("https://"):
                 raise ValueError("CORS_ORIGINS must be https:// origins in production")
+        return self
+
+    @model_validator(mode="after")
+    def _check_admin_url(self) -> Self:
+        if self.admin_url:
+            if not _is_origin(self.admin_url):
+                raise ValueError("ADMIN_URL must be scheme://host[:port] with no path")
+            if self.environment == "production" and not self.admin_url.startswith("https://"):
+                raise ValueError("ADMIN_URL must be https:// in production")
         return self
 
     @model_validator(mode="after")

@@ -15,10 +15,8 @@ import sys
 from pydantic import EmailStr, TypeAdapter, ValidationError
 
 from app.core.database import SessionLocal, engine
+from app.schemas.auth import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH
 from app.services.auth import UserExistsError, UserNotFoundError, create_admin
-
-MIN_PASSWORD_LENGTH = 12
-MAX_PASSWORD_LENGTH = 256
 
 
 def _read_password() -> str:

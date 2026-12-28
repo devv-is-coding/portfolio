@@ -91,6 +91,20 @@ def test_cors_origins_must_be_exact_origins(origins: list[str], message: str) ->
         IsolatedSettings(cors_origins=origins)
 
 
+@pytest.mark.parametrize("url", ["admin.example.com", "https://example.com/admin", "ftp://a.com"])
+def test_admin_url_is_an_address_without_a_path(url: str) -> None:
+    with pytest.raises(ValidationError, match="ADMIN_URL"):
+        IsolatedSettings(admin_url=url)
+
+
+def test_admin_url_is_optional_and_https_in_production() -> None:
+    assert IsolatedSettings(admin_url="").admin_url == ""
+    assert IsolatedSettings(admin_url="http://localhost:3000").admin_url == "http://localhost:3000"
+    assert _production(admin_url="https://admin.example.com").admin_url
+    with pytest.raises(ValidationError, match="ADMIN_URL must be https://"):
+        _production(admin_url="http://admin.example.com")
+
+
 def test_production_cors_origins_must_be_https() -> None:
     with pytest.raises(ValidationError, match="https:// origins in production"):
         _production(cors_origins=["https://example.com", "http://example.com"])

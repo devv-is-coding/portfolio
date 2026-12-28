@@ -24,6 +24,9 @@ class RefreshTokenRepository(BaseRepository[RefreshToken]):
             .values(revoked_at=revoked_at)
         )
 
+    async def delete_all_for_user(self, user_id: int) -> None:
+        await self.execute_bulk(delete(RefreshToken).where(RefreshToken.user_id == user_id))
+
     async def delete_expired_before(self, cutoff: datetime) -> int:
         """Delete the tokens that expired before `cutoff`; returns how many."""
         return await self.execute_bulk(delete(RefreshToken).where(RefreshToken.expires_at < cutoff))

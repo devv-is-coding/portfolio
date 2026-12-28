@@ -7,7 +7,9 @@ from pydantic import SecretStr
 from app.core.security import (
     JWT_ALGORITHM,
     create_access_token,
+    create_password_reset_token,
     decode_access_token,
+    decode_password_reset_token,
     generate_refresh_token,
     hash_password,
     hash_refresh_token,
@@ -74,3 +76,32 @@ def test_refresh_tokens_are_random_and_hashed_to_64_hex_characters() -> None:
     assert token != generate_refresh_token()
     assert len(hash_refresh_token(token)) == 64
     assert hash_refresh_token(token) == hash_refresh_token(token)
+
+
+def test_a_reset_token_works_until_the_password_changes() -> None:
+    password_hash = hash_password("the old password")
+    token = create_password_reset_token(7, password_hash, SETTINGS)
+
+    claims = decode_password_reset_token(token, SETTINGS)
+
+    assert claims.user_id == 7
+    assert claims.is_for(password_hash)
+    assert not claims.is_for(hash_password("the new password"))
+    assert password_hash not in str(jwt.decode(token, options={"verify_signature": False}))
+
+
+def test_reset_and_access_tokens_are_not_interchangeable() -> None:
+    reset = create_password_reset_token(7, "hash", SETTINGS)
+
+    with pytest.raises(jwt.InvalidTokenError):
+        decode_access_token(reset, SETTINGS)
+    with pytest.raises(jwt.InvalidTokenError):
+        decode_password_reset_token(create_access_token(7, SETTINGS), SETTINGS)
+
+
+def test_an_expired_reset_token_is_rejected() -> None:
+    past = datetime.now(UTC) - timedelta(minutes=31)
+    payload = {"sub": "1", "type": "password_reset", "iat": past, "exp": past, "pwd": "x"}
+
+    with pytest.raises(jwt.ExpiredSignatureError):
+        decode_password_reset_token(_encode(payload), SETTINGS)

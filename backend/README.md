@@ -111,6 +111,7 @@ missing from `.env.example`.
 | `APP_NAME` | `Portfolio API` | Title in the API docs. |
 | `ENVIRONMENT` | `development` | `production` turns on HSTS and the production checks below. |
 | `CORS_ORIGINS` | `["http://localhost:3000"]` | JSON list of exact frontend origins (no path, never `*`; https in production). |
+| `ADMIN_URL` | empty | Where the admin is opened (`https://admin.example.com`, no path; https in production): the start of the link in a password reset email. Without it or SMTP, `POST /auth/forgot-password` answers 503. |
 | `MAX_REQUEST_BODY_BYTES` | `1048576` | Larger request bodies get 413. |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | local Docker values | MariaDB connection. |
 | `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` | `5`, `10` | Connection pool per API process. |
@@ -126,11 +127,11 @@ missing from `.env.example`.
 | `JWT_SECRET_KEY` | development key | Signs access tokens; 32+ random characters, required in production. |
 | `FRONTEND_API_KEY` | empty | Shared with the Next.js server (`X-Frontend-Key`); in production the API answers only requests with it (and `/health`, `/health/live`). 32+ random characters, required in production, not checked in development. |
 | `ACCESS_TOKEN_EXPIRE_MINUTES`, `REFRESH_TOKEN_EXPIRE_DAYS` | `15`, `30` | Token lifetimes. |
-| `LOGIN_MAX_ATTEMPTS`, `LOGIN_WINDOW_SECONDS` | `5`, `900` | Failed logins per IP before 429. |
+| `LOGIN_MAX_ATTEMPTS`, `LOGIN_WINDOW_SECONDS` | `5`, `900` | Failed logins per IP before 429 (password reset requests: the same numbers, counted apart). |
 | `CONTACT_MAX_MESSAGES`, `CONTACT_WINDOW_SECONDS` | `5`, `3600` | Contact messages per IP before 429. |
 | `TURNSTILE_SECRET_KEY` | empty | Cloudflare Turnstile's secret key. Set, a contact message needs a good token; empty, there is no check. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_STARTTLS`, `SMTP_FROM` | empty, `587`, empty, empty, `true`, empty | Outgoing email for contact notifications. |
-| `CONTACT_NOTIFY_EMAIL` | empty | Who gets the notification; no email is sent without it. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_STARTTLS`, `SMTP_FROM` | empty, `587`, empty, empty, `true`, empty | Outgoing email: contact notifications and password reset links. |
+| `CONTACT_NOTIFY_EMAIL` | empty | Who gets the notification; no email of any kind is sent without it. |
 | `WEB_CONCURRENCY` | `1` | API processes (read by uvicorn under `fastapi run`). |
 | `FORWARDED_ALLOW_IPS` | `127.0.0.1,::1` | Proxies trusted for `X-Forwarded-For` (read by uvicorn). |
 
@@ -170,6 +171,11 @@ A request goes **router → service → repository → model**. Services raise t
   every session out, except within 10 seconds of its rotation while the new one is still
   live, for parallel requests), `POST /auth/logout` revokes it. Every admin change is written to
   the audit log (`GET /admin/audit-logs`).
+- **Passwords** (12–256 characters): `POST /auth/change-password` needs the access token and
+  the current password; `POST /auth/forgot-password` emails the account a link that works
+  once, for 30 minutes (always 202, at most one email per 5 minutes), and
+  `POST /auth/reset-password` takes its token. Both end every session; an access token
+  handed out before still works for its last minutes (15 at most).
 - **Errors** always have one shape:
   ```json
   {"error": {"code": "validation_error", "message": "Invalid request",
@@ -203,7 +209,7 @@ A request goes **router → service → repository → model**. Services raise t
   no-cache`; send the ETag back as `If-None-Match` and an unchanged response is a 304
   without a body. Admin, auth and health responses are `no-store`. Responses over 1 KB
   are gzipped when the client accepts it.
-- **Limits**: failed logins and contact messages are limited per client IP (429). The
+- **Limits**: failed logins, password reset requests and contact messages are limited per client IP (429). The
   contact form has a hidden `website` field: when it's filled, the message is accepted
   but dropped.
 
@@ -212,6 +218,7 @@ A request goes **router → service → repository → model**. Services raise t
 | Task | When | What |
 | --- | --- | --- |
 | `media.delete_file` | after `DELETE /admin/media/{id}` | Deletes the file in ImageKit (retries with backoff). |
+| `auth.send_reset_link` | after a password reset request, when SMTP and `ADMIN_URL` are set | Emails the admin the link (retries with backoff). |
 | `contact.notify_admin` | after a contact message, when SMTP is set | Emails `CONTACT_NOTIFY_EMAIL` (retries with backoff). |
 | `privacy.purge_expired` | daily at 03:00 UTC (beat) | Deletes personal data past its retention (`app/services/retention.py`): contact messages after 12 months, their IP addresses after 30 days, audit entries after a year, refresh tokens 7 days after they expire. Without a worker (FastAPI Cloud), `.github/workflows/purge.yml` runs `python -m app.commands.purge` weekly instead. |
 | `system.ping` | on demand | Worker check: returns `pong`. |

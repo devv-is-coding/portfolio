@@ -23,7 +23,7 @@ Not collected: no accounts for visitors, no cookies on public pages (the admin's
 | Layerbase | Database | Everything in the table above that is stored |
 | FastAPI Cloud | API hosting | Requests to the API, incl. contact form contents and IPs in transit |
 | Vercel | Site hosting, firewall, analytics | Every page request (IP, user agent) |
-| Resend | Email delivery | Each contact message, sent to the owner |
+| Resend | Email delivery | Each contact message, sent to the owner; the owner's own password reset links |
 | Cloudflare Turnstile | Spam check of the contact form | IP address and browser details of who begins to write, never the message |
 | Sentry | Errors and logs | Error reports and warnings, without personal data |
 | ImageKit | Pictures and PDFs | No visitor data (the files are the owner's) |

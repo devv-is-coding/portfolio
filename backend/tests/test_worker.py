@@ -17,6 +17,7 @@ def _tasks_loaded() -> None:
 
 def test_every_task_module_is_included() -> None:
     assert celery_app.conf.include == [
+        "app.tasks.auth",
         "app.tasks.contact",
         "app.tasks.media",
         "app.tasks.privacy",

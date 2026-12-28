@@ -50,6 +50,18 @@ def test_login_rejects_invalid_bodies(client: TestClient, body: dict[str, str]) 
     assert client.post("/auth/login", json=body).status_code == 422
 
 
+@pytest.mark.parametrize("new_password", ["", "x" * 11, "x" * 257])
+def test_reset_rejects_passwords_of_the_wrong_length(client: TestClient, new_password: str) -> None:
+    response = client.post(
+        "/auth/reset-password", json={"token": "any", "new_password": new_password}
+    )
+
+    assert response.status_code == 422
+    assert [detail["field"] for detail in response.json()["error"]["details"]] == [
+        "body.new_password"
+    ]
+
+
 def test_refresh_and_logout_require_a_token(client: TestClient) -> None:
     assert client.post("/auth/refresh", json={}).status_code == 422
     assert client.post("/auth/logout", json={"refresh_token": ""}).status_code == 422

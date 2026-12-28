@@ -1,6 +1,8 @@
-"""Outgoing email over SMTP (standard library only): the new-contact-message notice.
+"""Outgoing email over SMTP (standard library only): the new-contact-message notice and the
+link to set a new password.
 
-Sending happens in the Celery worker (app/tasks/contact.py), never in a request.
+Sending happens in the background (app/tasks/contact.py, app/tasks/auth.py), never while a
+visitor waits.
 """
 
 import smtplib
@@ -11,6 +13,7 @@ from types import TracebackType
 from typing import Protocol, Self
 
 from app.core.config import Settings
+from app.core.security import RESET_TOKEN_LIFETIME
 
 SMTP_TIMEOUT_SECONDS = 15
 
@@ -86,6 +89,23 @@ def build_contact_email(config: SmtpConfig, notification: ContactNotification) -
         f"Subject: {notification.subject or '-'}\n\n"
         f"{notification.message}\n\n"
         f"(Message {notification.message_id} in the admin inbox.)\n"
+    )
+    return email
+
+
+def build_password_reset_email(config: SmtpConfig, recipient: str, link: str) -> EmailMessage:
+    """The link to set a new password, to the account's own address."""
+    minutes = int(RESET_TOKEN_LIFETIME.total_seconds() // 60)
+    email = EmailMessage()
+    email["From"] = config.sender
+    email["To"] = recipient
+    email["Subject"] = "Set a new password for your portfolio admin"
+    email.set_content(
+        "Someone asked for a new password for your portfolio's admin. Open this link to set "
+        "one:\n\n"
+        f"{link}\n\n"
+        f"It works once, for {minutes} minutes. If it wasn't you, ignore this email: your "
+        "password stays as it is.\n"
     )
     return email
 

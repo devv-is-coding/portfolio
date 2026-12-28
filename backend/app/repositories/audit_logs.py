@@ -41,6 +41,19 @@ class AuditLogRepository(BaseRepository[AuditLog]):
         statement = apply_sort(select(AuditLog).where(*conditions), sort, SORT_COLUMNS, AuditLog.id)
         return await self.paginate(statement, page)
 
+    async def happened_since(self, action: str, user_id: int, since: datetime) -> bool:
+        """Whether this user has an entry with this action at or after `since`."""
+        found = await self.session.scalar(
+            select(AuditLog.id)
+            .where(
+                AuditLog.action == action,
+                AuditLog.created_at >= since,
+                AuditLog.user_id == user_id,
+            )
+            .limit(1)
+        )
+        return found is not None
+
     async def delete_created_before(self, cutoff: datetime) -> int:
         """Delete the entries written before `cutoff`; returns how many."""
         return await self.execute_bulk(delete(AuditLog).where(AuditLog.created_at < cutoff))
