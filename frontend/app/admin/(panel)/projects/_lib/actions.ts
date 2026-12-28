@@ -21,7 +21,7 @@ export async function saveProject(id: number | null, _state: FormState, formData
     return adminWrite({
       call: (api) => api.POST("/admin/projects", { body: body as Schemas["ProjectCreate"] }),
       tags: TAGS,
-      redirectTo: (project) => `/admin/projects/${project.id}`,
+      redirectTo: (project) => `/projects/${project.id}`,
     });
   }
   return adminWrite({
@@ -38,7 +38,7 @@ export async function deleteProject(id: number): Promise<void> {
   await adminDelete({
     call: (api) => api.DELETE("/admin/projects/{project_id}", { params: { path: { project_id: id } } }),
     tags: TAGS,
-    redirectTo: "/admin/projects",
+    redirectTo: "/projects",
   });
 }
 

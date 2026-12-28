@@ -26,6 +26,6 @@ export async function deleteMessage(id: number): Promise<void> {
   await adminDelete({
     call: (api) => api.DELETE("/admin/contact-messages/{message_id}", { params: { path: { message_id: id } } }),
     tags: [],
-    redirectTo: "/admin/messages",
+    redirectTo: "/messages",
   });
 }

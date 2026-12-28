@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Posts" };
 export default async function PostsAdminPage({ searchParams }: PageProps<"/admin/blog/posts">) {
   const page = pageParam((await searchParams).page);
   const list = await asAdmin((api) => api.GET("/admin/blog/posts", { params: { query: { page, size: ADMIN_PAGE_SIZE } } }));
-  keepPageInRange(list, "/admin/blog/posts");
+  keepPageInRange(list, "/blog/posts");
   const { items } = list;
   return (
     <>
@@ -24,14 +24,14 @@ export default async function PostsAdminPage({ searchParams }: PageProps<"/admin
         eyebrow="Blog"
         title="Posts"
         action={
-          <ButtonLink href="/admin/blog/posts/new" size="sm">
+          <ButtonLink href="/blog/posts/new" size="sm">
             New post
           </ButtonLink>
         }
       />
       <DataTable
         items={items}
-        href={(post) => `/admin/blog/posts/${post.id}`}
+        href={(post) => `/blog/posts/${post.id}`}
         empty="No posts yet"
         columns={[
           { label: "Title", value: (post) => post.title },
@@ -40,7 +40,7 @@ export default async function PostsAdminPage({ searchParams }: PageProps<"/admin
           { label: "Published", value: (post) => (post.published_at ? formatDate(post.published_at) : "—") },
         ]}
       />
-      <ListPagination path="/admin/blog/posts" list={list} />
+      <ListPagination path="/blog/posts" list={list} />
     </>
   );
 }

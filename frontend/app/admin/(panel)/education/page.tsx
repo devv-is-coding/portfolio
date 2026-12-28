@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Education" };
 export default async function EducationAdminPage({ searchParams }: PageProps<"/admin/education">) {
   const page = pageParam((await searchParams).page);
   const list = await asAdmin((api) => api.GET("/education", { params: { query: { page, size: ADMIN_PAGE_SIZE } } }));
-  keepPageInRange(list, "/admin/education");
+  keepPageInRange(list, "/education");
   const { items } = list;
   return (
     <>
@@ -23,14 +23,14 @@ export default async function EducationAdminPage({ searchParams }: PageProps<"/a
         eyebrow="Content"
         title="Education"
         action={
-          <ButtonLink href="/admin/education/new" size="sm">
+          <ButtonLink href="/education/new" size="sm">
             New school
           </ButtonLink>
         }
       />
       <DataTable
         items={items}
-        href={(item) => `/admin/education/${item.id}`}
+        href={(item) => `/education/${item.id}`}
         empty="No education yet"
         columns={[
           { label: "Institution", value: (item) => item.institution },
@@ -38,7 +38,7 @@ export default async function EducationAdminPage({ searchParams }: PageProps<"/a
           { label: "Period", value: (item) => formatPeriod(item.start_date, item.end_date, "In progress") },
         ]}
       />
-      <ListPagination path="/admin/education" list={list} />
+      <ListPagination path="/education" list={list} />
     </>
   );
 }

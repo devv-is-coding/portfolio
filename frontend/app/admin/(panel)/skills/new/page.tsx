@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "New skill" };
 export default async function NewSkillPage() {
   return (
     <>
-      <PageHeader eyebrow="Skills" title="New skill" back={{ href: "/admin/skills", label: "All skills" }} />
+      <PageHeader eyebrow="Skills" title="New skill" back={{ href: "/skills", label: "All skills" }} />
       <ResourceForm fields={SKILL_FIELDS} action={saveSkill.bind(null, null)} media={await mediaOptions()} submitLabel="Create skill" />
     </>
   );

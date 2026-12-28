@@ -17,7 +17,7 @@ export async function saveCertification(id: number | null, _state: FormState, fo
     return adminWrite({
       call: (api) => api.POST("/admin/certifications", { params: { header: idempotencyHeader(formData) }, body: body as Schemas["CertificationCreate"] }),
       tags: TAGS,
-      redirectTo: (item) => `/admin/certifications/${item.id}`,
+      redirectTo: (item) => `/certifications/${item.id}`,
     });
   }
   return adminWrite({
@@ -34,6 +34,6 @@ export async function deleteCertification(id: number): Promise<void> {
   await adminDelete({
     call: (api) => api.DELETE("/admin/certifications/{certification_id}", { params: { path: { certification_id: id } } }),
     tags: TAGS,
-    redirectTo: "/admin/certifications",
+    redirectTo: "/certifications",
   });
 }

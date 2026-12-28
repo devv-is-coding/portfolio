@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "New tag" };
 export default function NewTagPage() {
   return (
     <>
-      <PageHeader eyebrow="Tags" title="New tag" back={{ href: "/admin/blog/tags", label: "All tags" }} />
+      <PageHeader eyebrow="Tags" title="New tag" back={{ href: "/blog/tags", label: "All tags" }} />
       <ResourceForm fields={TAGS_FIELDS} action={saveTag.bind(null, null)} submitLabel="Create tag" />
     </>
   );

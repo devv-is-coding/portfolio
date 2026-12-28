@@ -26,7 +26,7 @@ export default async function MessagePage({ params }: PageProps<"/admin/messages
       <PageHeader
         eyebrow="Message"
         title={subject}
-        back={{ href: "/admin/messages", label: "All messages" }}
+        back={{ href: "/messages", label: "All messages" }}
         action={<DeleteButton action={deleteMessage.bind(null, id)} what={`the message from ${message.name}`} />}
       />
       <dl className="mb-8 grid max-w-3xl gap-x-8 gap-y-2 text-sm sm:grid-cols-[8rem_1fr]">

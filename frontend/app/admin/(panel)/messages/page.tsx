@@ -21,7 +21,7 @@ export default async function MessagesPage({ searchParams }: PageProps<"/admin/m
   const messages = await asAdmin((api) =>
     api.GET("/admin/contact-messages", { params: { query: { status, page, size: ADMIN_PAGE_SIZE } } }),
   );
-  keepPageInRange(messages, "/admin/messages", { status });
+  keepPageInRange(messages, "/messages", { status });
 
   return (
     <>
@@ -29,13 +29,13 @@ export default async function MessagesPage({ searchParams }: PageProps<"/admin/m
       <nav aria-label="Filter by status" className="mb-6">
         <ul className="flex flex-wrap gap-2">
           <li>
-            <Tag href="/admin/messages" active={!status}>
+            <Tag href="/messages" active={!status}>
               All
             </Tag>
           </li>
           {MESSAGE_STATUS_OPTIONS.map((option) => (
             <li key={option.value}>
-              <Tag href={listHref("/admin/messages", { status: option.value })} active={option.value === status}>
+              <Tag href={listHref("/messages", { status: option.value })} active={option.value === status}>
                 {option.label}
               </Tag>
             </li>
@@ -44,7 +44,7 @@ export default async function MessagesPage({ searchParams }: PageProps<"/admin/m
       </nav>
       <DataTable
         items={messages.items}
-        href={(message) => `/admin/messages/${message.id}`}
+        href={(message) => `/messages/${message.id}`}
         empty={status ? "No messages with this status" : "No messages yet"}
         columns={[
           { label: "From", value: (message) => message.name },
@@ -58,7 +58,7 @@ export default async function MessagesPage({ searchParams }: PageProps<"/admin/m
           },
         ]}
       />
-      <ListPagination path="/admin/messages" list={messages} params={{ status }} />
+      <ListPagination path="/messages" list={messages} params={{ status }} />
     </>
   );
 }

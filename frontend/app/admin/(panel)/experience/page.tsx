@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Experience" };
 export default async function ExperienceAdminPage({ searchParams }: PageProps<"/admin/experience">) {
   const page = pageParam((await searchParams).page);
   const list = await asAdmin((api) => api.GET("/experiences", { params: { query: { page, size: ADMIN_PAGE_SIZE } } }));
-  keepPageInRange(list, "/admin/experience");
+  keepPageInRange(list, "/experience");
   const { items } = list;
   return (
     <>
@@ -23,14 +23,14 @@ export default async function ExperienceAdminPage({ searchParams }: PageProps<"/
         eyebrow="Content"
         title="Experience"
         action={
-          <ButtonLink href="/admin/experience/new" size="sm">
+          <ButtonLink href="/experience/new" size="sm">
             New job
           </ButtonLink>
         }
       />
       <DataTable
         items={items}
-        href={(item) => `/admin/experience/${item.id}`}
+        href={(item) => `/experience/${item.id}`}
         empty="No experience yet"
         columns={[
           { label: "Position", value: (item) => item.position },
@@ -38,7 +38,7 @@ export default async function ExperienceAdminPage({ searchParams }: PageProps<"/
           { label: "Period", value: (item) => formatPeriod(item.start_date, item.end_date) },
         ]}
       />
-      <ListPagination path="/admin/experience" list={list} />
+      <ListPagination path="/experience" list={list} />
     </>
   );
 }

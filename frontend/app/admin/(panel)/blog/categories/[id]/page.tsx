@@ -19,7 +19,7 @@ export default async function EditCategoryPage({ params }: PageProps<"/admin/blo
       <PageHeader
         eyebrow="Categories"
         title={item.name}
-        back={{ href: "/admin/blog/categories", label: "All categories" }}
+        back={{ href: "/blog/categories", label: "All categories" }}
         action={<DeleteButton action={deleteCategory.bind(null, id)} what={`the category ${item.name}`} />}
       />
       <ResourceForm fields={CATEGORIES_FIELDS} action={saveCategory.bind(null, id)} values={item} />

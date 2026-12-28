@@ -21,7 +21,7 @@ export default function AdminError({ error, reset }: { error: Error & { digest?:
         <Button onClick={reset} size="sm">
           Try again
         </Button>
-        <ButtonLink href="/admin" variant="secondary" size="sm">
+        <ButtonLink href="/" variant="secondary" size="sm">
           Dashboard
         </ButtonLink>
       </div>

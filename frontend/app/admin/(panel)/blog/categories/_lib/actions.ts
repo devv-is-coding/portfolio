@@ -16,7 +16,7 @@ export async function saveCategory(id: number | null, _state: FormState, formDat
     return adminWrite({
       call: (api) => api.POST("/admin/blog/categories", { body: body as Schemas["BlogTermCreate"] }),
       tags: TAGS,
-      redirectTo: (item) => `/admin/blog/categories/${item.id}`,
+      redirectTo: (item) => `/blog/categories/${item.id}`,
     });
   }
   return adminWrite({
@@ -33,6 +33,6 @@ export async function deleteCategory(id: number): Promise<void> {
   await adminDelete({
     call: (api) => api.DELETE("/admin/blog/categories/{category_id}", { params: { path: { category_id: id } } }),
     tags: TAGS,
-    redirectTo: "/admin/blog/categories",
+    redirectTo: "/blog/categories",
   });
 }

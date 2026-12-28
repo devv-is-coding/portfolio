@@ -19,7 +19,7 @@ export default async function ProjectsAdminPage({ searchParams }: PageProps<"/ad
   const list = await asAdmin((api) =>
     api.GET("/admin/projects", { params: { query: { page, size: ADMIN_PAGE_SIZE, sort: "display_order" } } }),
   );
-  keepPageInRange(list, "/admin/projects");
+  keepPageInRange(list, "/projects");
   const { items } = list;
   return (
     <>
@@ -27,14 +27,14 @@ export default async function ProjectsAdminPage({ searchParams }: PageProps<"/ad
         eyebrow="Content"
         title="Projects"
         action={
-          <ButtonLink href="/admin/projects/new" size="sm">
+          <ButtonLink href="/projects/new" size="sm">
             New project
           </ButtonLink>
         }
       />
       <DataTable
         items={items}
-        href={(project) => `/admin/projects/${project.id}`}
+        href={(project) => `/projects/${project.id}`}
         empty="No projects yet"
         columns={[
           { label: "Title", value: (project) => project.title },
@@ -45,7 +45,7 @@ export default async function ProjectsAdminPage({ searchParams }: PageProps<"/ad
           { label: "Order", value: (project) => project.display_order },
         ]}
       />
-      <ListPagination path="/admin/projects" list={list} />
+      <ListPagination path="/projects" list={list} />
     </>
   );
 }

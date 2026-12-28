@@ -17,7 +17,7 @@ export async function saveSkill(id: number | null, _state: FormState, formData: 
     return adminWrite({
       call: (api) => api.POST("/admin/skills", { body: body as Schemas["SkillCreate"] }),
       tags: TAGS,
-      redirectTo: (skill) => `/admin/skills/${skill.id}`,
+      redirectTo: (skill) => `/skills/${skill.id}`,
     });
   }
   return adminWrite({
@@ -31,6 +31,6 @@ export async function deleteSkill(id: number): Promise<void> {
   await adminDelete({
     call: (api) => api.DELETE("/admin/skills/{skill_id}", { params: { path: { skill_id: id } } }),
     tags: TAGS,
-    redirectTo: "/admin/skills",
+    redirectTo: "/skills",
   });
 }

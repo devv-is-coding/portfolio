@@ -117,6 +117,6 @@ export function galleryHref(projectSlug: string, folderId: number | null): strin
 
 /** The admin page of a folder; null: the gallery itself. */
 export function adminGalleryHref(projectId: number, folderId: number | null): string {
-  const root = `/admin/projects/${projectId}/gallery`;
+  const root = `/projects/${projectId}/gallery`;
   return folderId === null ? root : `${root}/${folderId}`;
 }

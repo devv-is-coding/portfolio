@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Settings" };
 export default async function SettingsPage({ searchParams }: PageProps<"/admin/settings">) {
   const page = pageParam((await searchParams).page);
   const list = await asAdmin((api) => api.GET("/admin/settings", { params: { query: { page, size: ADMIN_PAGE_SIZE } } }));
-  keepPageInRange(list, "/admin/settings");
+  keepPageInRange(list, "/settings");
   const { items } = list;
 
   return (
@@ -45,7 +45,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
           </article>
         ))}
       </div>
-      <ListPagination path="/admin/settings" list={list} />
+      <ListPagination path="/settings" list={list} />
       <section className="mt-16 flex flex-col gap-6 border-t border-line pt-10" aria-labelledby="new-setting">
         <h2 id="new-setting" className="font-display text-2xl">
           New setting

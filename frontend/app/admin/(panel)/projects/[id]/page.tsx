@@ -30,7 +30,7 @@ export default async function EditProjectPage({ params }: PageProps<"/admin/proj
       <PageHeader
         eyebrow="Projects"
         title={project.title}
-        back={{ href: "/admin/projects", label: "All projects" }}
+        back={{ href: "/projects", label: "All projects" }}
         action={<DeleteButton action={deleteProject.bind(null, id)} what={`the project ${project.title} and its gallery`} />}
       />
       <ResourceForm fields={PROJECT_FIELDS} action={saveProject.bind(null, id)} values={project} media={media} />

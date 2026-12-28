@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ADMIN_HOME, fromAdminFolder } from "@/lib/auth/paths";
 import { cn } from "@/lib/cn";
 import { unreadMessageCount } from "../_lib/unread";
 
@@ -10,19 +11,19 @@ import { unreadMessageCount } from "../_lib/unread";
 const UNREAD_CHECK_MS = 60_000;
 
 const ITEMS = [
-  { href: "/admin", label: "Dashboard" },
-  { href: "/admin/messages", label: "Messages" },
-  { href: "/admin/profile", label: "Profile" },
-  { href: "/admin/projects", label: "Projects" },
-  { href: "/admin/skills", label: "Skills" },
-  { href: "/admin/experience", label: "Experience" },
-  { href: "/admin/education", label: "Education" },
-  { href: "/admin/certifications", label: "Certifications" },
-  { href: "/admin/blog/posts", label: "Blog posts" },
-  { href: "/admin/blog/categories", label: "Blog categories" },
-  { href: "/admin/blog/tags", label: "Blog tags" },
-  { href: "/admin/media", label: "Media" },
-  { href: "/admin/settings", label: "Settings" },
+  { href: ADMIN_HOME, label: "Dashboard" },
+  { href: "/messages", label: "Messages" },
+  { href: "/profile", label: "Profile" },
+  { href: "/projects", label: "Projects" },
+  { href: "/skills", label: "Skills" },
+  { href: "/experience", label: "Experience" },
+  { href: "/education", label: "Education" },
+  { href: "/certifications", label: "Certifications" },
+  { href: "/blog/posts", label: "Blog posts" },
+  { href: "/blog/categories", label: "Blog categories" },
+  { href: "/blog/tags", label: "Blog tags" },
+  { href: "/media", label: "Media" },
+  { href: "/settings", label: "Settings" },
 ] as const;
 
 /**
@@ -56,15 +57,16 @@ function useUnreadCount(pathname: string): number {
 
 /** The admin sections; the current one is marked for sight and for screen readers. */
 export function AdminNav() {
-  const pathname = usePathname();
+  // While the server renders, this is the page's place in app/, not the address (proxy.ts).
+  const pathname = fromAdminFolder(usePathname());
   const unread = useUnreadCount(pathname);
 
   return (
     <nav aria-label="Admin">
       <ul className="flex gap-1 overflow-x-auto md:flex-col">
         {ITEMS.map((item) => {
-          const current = item.href === "/admin" ? pathname === item.href : pathname.startsWith(item.href);
-          const dot = item.href === "/admin/messages" && unread > 0;
+          const current = item.href === ADMIN_HOME ? pathname === item.href : pathname.startsWith(item.href);
+          const dot = item.href === "/messages" && unread > 0;
           return (
             <li key={item.href}>
               <Link

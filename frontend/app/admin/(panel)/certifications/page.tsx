@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Certifications" };
 export default async function CertificationsAdminPage({ searchParams }: PageProps<"/admin/certifications">) {
   const page = pageParam((await searchParams).page);
   const list = await asAdmin((api) => api.GET("/certifications", { params: { query: { page, size: ADMIN_PAGE_SIZE } } }));
-  keepPageInRange(list, "/admin/certifications");
+  keepPageInRange(list, "/certifications");
   const { items } = list;
   return (
     <>
@@ -23,14 +23,14 @@ export default async function CertificationsAdminPage({ searchParams }: PageProp
         eyebrow="Content"
         title="Certifications"
         action={
-          <ButtonLink href="/admin/certifications/new" size="sm">
+          <ButtonLink href="/certifications/new" size="sm">
             New certification
           </ButtonLink>
         }
       />
       <DataTable
         items={items}
-        href={(item) => `/admin/certifications/${item.id}`}
+        href={(item) => `/certifications/${item.id}`}
         empty="No certifications yet"
         columns={[
           { label: "Name", value: (item) => item.name },
@@ -38,7 +38,7 @@ export default async function CertificationsAdminPage({ searchParams }: PageProp
           { label: "Issued", value: (item) => item.issued_at ? formatMonthYear(item.issued_at) : "—" },
         ]}
       />
-      <ListPagination path="/admin/certifications" list={list} />
+      <ListPagination path="/certifications" list={list} />
     </>
   );
 }

@@ -23,7 +23,7 @@ export default async function EditCertificationPage({ params }: PageProps<"/admi
       <PageHeader
         eyebrow="Certifications"
         title={item.name}
-        back={{ href: "/admin/certifications", label: "All certifications" }}
+        back={{ href: "/certifications", label: "All certifications" }}
         action={<DeleteButton action={deleteCertification.bind(null, id)} what={`the certification ${item.name}`} />}
       />
       <ResourceForm fields={CERTIFICATIONS_FIELDS} action={saveCertification.bind(null, id)} values={item} media={media} />

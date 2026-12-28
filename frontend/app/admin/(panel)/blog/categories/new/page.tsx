@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "New category" };
 export default function NewCategoryPage() {
   return (
     <>
-      <PageHeader eyebrow="Categories" title="New category" back={{ href: "/admin/blog/categories", label: "All categories" }} />
+      <PageHeader eyebrow="Categories" title="New category" back={{ href: "/blog/categories", label: "All categories" }} />
       <ResourceForm fields={CATEGORIES_FIELDS} action={saveCategory.bind(null, null)} submitLabel="Create category" />
     </>
   );

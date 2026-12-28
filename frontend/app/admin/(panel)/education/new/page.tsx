@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "New school" };
 export default function NewSchoolPage() {
   return (
     <>
-      <PageHeader eyebrow="Education" title="New school" back={{ href: "/admin/education", label: "All education" }} />
+      <PageHeader eyebrow="Education" title="New school" back={{ href: "/education", label: "All education" }} />
       <ResourceForm fields={EDUCATION_FIELDS} action={saveSchool.bind(null, null)} submitLabel="Create school" />
     </>
   );

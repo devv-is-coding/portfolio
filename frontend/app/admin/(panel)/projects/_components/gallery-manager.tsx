@@ -47,7 +47,7 @@ export async function GalleryManager({ projectId, folderId }: { projectId: numbe
     <>
       <div className="mb-6">
         <GalleryTrail
-          project={{ href: `/admin/projects/${projectId}`, title: project.title }}
+          project={{ href: `/projects/${projectId}`, title: project.title }}
           path={path}
           href={(id) => adminGalleryHref(projectId, id)}
         />

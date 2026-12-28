@@ -23,7 +23,7 @@ What the override does (all tested locally through Caddy, in production mode):
 ### Steps
 
 1. **Server:** Ubuntu 24.04 (or similar) with Docker Engine and the Compose plugin. Open ports 22, 80 and 443 only.
-2. **DNS:** an `A` (and `AAAA`) record for `example.com` pointing at the server.
+2. **DNS:** an `A` (and `AAAA`) record for `example.com` and for `admin.example.com` (the admin's own address), pointing at the server.
 3. **Code:** `git clone https://github.com/devv-is-coding/portfolio.git` and `cd portfolio`.
 4. **Secrets for Compose:** a `.env` file in the repo root (gitignored), read by Docker Compose:
 
@@ -53,7 +53,7 @@ What the override does (all tested locally through Caddy, in production mode):
 
 ## Option B: frontend on Vercel, backend on a server
 
-The Next.js app on Vercel (project root `frontend`), the backend on a server as in option A, with Caddy serving the API on a subdomain (`api.example.com { reverse_proxy backend:8000 }`).
+The Next.js app on Vercel (project root `frontend`), the backend on a server as in option A, with Caddy serving the API on a subdomain (`api.example.com { reverse_proxy backend:8000 }`). Add `admin.example.com` to the Vercel project's domains too, with its DNS record: the admin opens only there.
 
 - **Vercel environment variables:** `API_URL=https://api.example.com` (Production and Preview). It must be reachable during the build, so pages prerender with their data; without it the build reads data per request instead.
 - **Open issue, before going live:** Vercel calls the API from changing addresses, so `FORWARDED_ALLOW_IPS` can't name them. The login and contact limits would then count Vercel's addresses instead of visitors (one attacker could lock the admin login for everyone), and trusting all addresses would let anyone fake theirs. This option needs a small backend change first: the Next.js server signs the visitor address with a shared secret, and the API trusts the address only with that secret.
@@ -90,7 +90,7 @@ The Next.js app on Vercel (project root `frontend`), the backend on a server as 
 
 ## After deploying
 
-- `https://example.com/` and `/admin/login` answer 200 over HTTPS; `http://` redirects to `https://`.
+- `https://example.com/` and `https://admin.example.com/login` answer 200 over HTTPS; `http://` redirects to `https://`.
 - Response headers: `curl -I https://example.com/` shows `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options` and no `X-Powered-By`.
 - Sign in, publish a project: it appears on the site at once. Send the contact form: it appears in the admin inbox with your own IP address (not the server's).
 - Lighthouse against the live site: `cd frontend && LHCI_BASE_URL=https://example.com npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.js`.

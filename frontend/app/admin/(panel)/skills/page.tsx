@@ -14,21 +14,21 @@ export const metadata: Metadata = { title: "Skills" };
 export default async function SkillsPage({ searchParams }: PageProps<"/admin/skills">) {
   const page = pageParam((await searchParams).page);
   const list = await asAdmin((api) => api.GET("/skills", { params: { query: { page, size: ADMIN_PAGE_SIZE } } }));
-  keepPageInRange(list, "/admin/skills");
+  keepPageInRange(list, "/skills");
   return (
     <>
       <PageHeader
         eyebrow="Content"
         title="Skills"
         action={
-          <ButtonLink href="/admin/skills/new" size="sm">
+          <ButtonLink href="/skills/new" size="sm">
             New skill
           </ButtonLink>
         }
       />
       <DataTable
         items={list.items}
-        href={(skill) => `/admin/skills/${skill.id}`}
+        href={(skill) => `/skills/${skill.id}`}
         empty="No skills yet"
         columns={[
           { label: "Name", value: (skill) => skill.name },
@@ -36,7 +36,7 @@ export default async function SkillsPage({ searchParams }: PageProps<"/admin/ski
           { label: "Order", value: (skill) => skill.display_order },
         ]}
       />
-      <ListPagination path="/admin/skills" list={list} />
+      <ListPagination path="/skills" list={list} />
     </>
   );
 }

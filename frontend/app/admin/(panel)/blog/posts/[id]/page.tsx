@@ -27,7 +27,7 @@ export default async function EditPostPage({ params }: PageProps<"/admin/blog/po
       <PageHeader
         eyebrow="Blog"
         title={post.title}
-        back={{ href: "/admin/blog/posts", label: "All posts" }}
+        back={{ href: "/blog/posts", label: "All posts" }}
         action={<DeleteButton action={deletePost.bind(null, id)} what={`the post ${post.title}`} />}
       />
       <ResourceForm fields={postFields(categories)} action={savePost.bind(null, id)} values={post} media={media} />

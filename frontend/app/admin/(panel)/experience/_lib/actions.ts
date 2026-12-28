@@ -17,7 +17,7 @@ export async function saveJob(id: number | null, _state: FormState, formData: Fo
     return adminWrite({
       call: (api) => api.POST("/admin/experiences", { params: { header: idempotencyHeader(formData) }, body: body as Schemas["ExperienceCreate"] }),
       tags: TAGS,
-      redirectTo: (item) => `/admin/experience/${item.id}`,
+      redirectTo: (item) => `/experience/${item.id}`,
     });
   }
   return adminWrite({
@@ -34,6 +34,6 @@ export async function deleteJob(id: number): Promise<void> {
   await adminDelete({
     call: (api) => api.DELETE("/admin/experiences/{experience_id}", { params: { path: { experience_id: id } } }),
     tags: TAGS,
-    redirectTo: "/admin/experience",
+    redirectTo: "/experience",
   });
 }

@@ -32,7 +32,7 @@ function fileName(path: string): string {
 export default async function MediaPage({ searchParams }: PageProps<"/admin/media">) {
   const page = pageParam((await searchParams).page);
   const list = await asAdmin((api) => api.GET("/admin/media", { params: { query: { page, size: ADMIN_PAGE_SIZE } } }));
-  keepPageInRange(list, "/admin/media");
+  keepPageInRange(list, "/media");
   const { items } = list;
 
   return (
@@ -124,7 +124,7 @@ export default async function MediaPage({ searchParams }: PageProps<"/admin/medi
             })}
           </ul>
         )}
-        <ListPagination path="/admin/media" list={list} />
+        <ListPagination path="/media" list={list} />
       </section>
     </>
   );

@@ -33,15 +33,15 @@ export default async function DashboardPage() {
     {
       label: "Unread messages",
       value: unread.total,
-      href: "/admin/messages?status=unread",
+      href: "/messages?status=unread",
       note: `${count(recent.total, "message", "messages")} in all`,
     },
-    { label: "Projects", value: projects.total, href: "/admin/projects", note: count(projectDrafts.total, "draft", "drafts") },
-    { label: "Blog posts", value: posts.total, href: "/admin/blog/posts", note: count(postDrafts.total, "draft", "drafts") },
+    { label: "Projects", value: projects.total, href: "/projects", note: count(projectDrafts.total, "draft", "drafts") },
+    { label: "Blog posts", value: posts.total, href: "/blog/posts", note: count(postDrafts.total, "draft", "drafts") },
     {
       label: "Skills",
       value: skills.total,
-      href: "/admin/skills",
+      href: "/skills",
       note: count(groupSkills(skills.items).length, "category", "categories"),
     },
   ];
@@ -69,7 +69,7 @@ export default async function DashboardPage() {
         </h2>
         <DataTable
           items={recent.items}
-          href={(message) => `/admin/messages/${message.id}`}
+          href={(message) => `/messages/${message.id}`}
           empty="No messages yet"
           columns={[
             { label: "From", value: (message) => message.name },
