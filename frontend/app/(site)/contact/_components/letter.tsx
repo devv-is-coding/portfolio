@@ -6,6 +6,7 @@ import { SiteButton } from "@/components/site/site-button";
 import { Tile } from "@/components/site/tile";
 import { useHumanCheck } from "@/hooks/use-human-check";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
+import { cn } from "@/lib/cn";
 import { PHONE_QUERY } from "@/lib/screen";
 import { SITE } from "@/lib/site";
 import { type ContactState, type ContactValues, sendMessage } from "../_lib/actions";
@@ -208,7 +209,8 @@ function Thanks({ name, email, onStartOver }: { name: string; email: string; onS
   const thanks = first.length > LONG_NAME ? "Thank you." : `Thanks, ${first}.`;
   return (
     <div ref={box} tabIndex={-1} className={styles.focus}>
-      <Tile as="div" tone="gold" className={styles.sent}>
+      {/* rr-block: the sender's name and address stay out of Plerdy's replays. */}
+      <Tile as="div" tone="gold" className={cn(styles.sent, "rr-block")}>
         <h1 className={styles.hi} style={{ "--letters": thanks.length } as CSSProperties}>
           {thanks}
         </h1>

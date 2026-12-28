@@ -1,10 +1,11 @@
 import { SiteFrame } from "@/components/site/site-frame";
+import { Plerdy } from "./_components/plerdy";
 
 // Vercel sets VERCEL=1 for its builds and deployments; elsewhere (local, Docker, CI) the
 // /_vercel/ scripts don't exist.
 const ON_VERCEL = process.env.VERCEL === "1";
 
-/** The public site: its frame, and Vercel's counters. */
+/** The public site: its frame, Vercel's counters and Plerdy. */
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <>
@@ -18,6 +19,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         <>
           <script async src="/_vercel/insights/script.js" />
           <script async src="/_vercel/speed-insights/script.js" />
+          <Plerdy />
         </>
       )}
     </>
