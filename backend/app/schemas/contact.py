@@ -3,6 +3,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
+from app.core.turnstile import MAX_TOKEN_LENGTH
 from app.models.enums import ContactMessageStatus
 from app.schemas.fields import BlankToNone, NotNull, RequiredText
 
@@ -37,6 +38,11 @@ class ContactMessageCreate(BaseModel):
         default=None,
         max_length=255,
         description="Spam trap: hide this field from people and leave it empty.",
+    )
+    turnstile_token: str | None = Field(
+        default=None,
+        max_length=MAX_TOKEN_LENGTH,
+        description="Cloudflare Turnstile's token. Needed when the API has a Turnstile key.",
     )
 
 

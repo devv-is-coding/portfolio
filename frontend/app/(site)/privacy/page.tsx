@@ -11,6 +11,7 @@ import { cn } from "@/lib/cn";
 import { getProfile, readAtRequestTimeWithoutApi } from "@/lib/api/public";
 import { pageMetadata } from "@/lib/metadata";
 import { SITE } from "@/lib/site";
+import { TURNSTILE_SITE_KEY } from "@/lib/turnstile";
 import styles from "./privacy.module.css";
 
 export const metadata = pageMetadata({
@@ -19,14 +20,18 @@ export const metadata = pageMetadata({
   description: `What personal data ${SITE.name}'s site collects, why, for how long, and your rights under the Philippine Data Privacy Act.`,
 });
 
-const UPDATED = "2 December 2026";
+const UPDATED = TURNSTILE_SITE_KEY ? "28 December 2026" : "2 December 2026";
 
 // The retention periods are enforced by the API's purge (backend app/services/retention.py):
 // change both together. docs/privacy.md has the full data map behind this page.
+const SPAM_CHECK = `
+
+**When you begin to write a message:** Cloudflare Turnstile checks that you are a person and not a spam program. For that it sees your IP address and technical details of your browser, under [Cloudflare's own terms](https://www.cloudflare.com/turnstile-privacy-policy/). It doesn't get your message.`;
+
 const POLICY = `
 ## What this site collects
 
-**When you send a message** through the contact form: your name, email address, the subject (optional), your message, and your IP address.
+**When you send a message** through the contact form: your name, email address, the subject (optional), your message, and your IP address.${TURNSTILE_SITE_KEY && SPAM_CHECK}
 
 **When you only read the site:** no cookies and no tracking across sites. Visits are counted by Vercel Web Analytics, which uses no cookies and keeps no data that identifies you. The hosting providers see your IP address to deliver the pages and to block attacks, as every website's host does.
 
@@ -54,7 +59,7 @@ These services store or carry the data for me, under their own security and priv
 - **Layerbase** stores the database where messages are kept.
 - **FastAPI Cloud** runs the API that receives the form.
 - **Vercel** hosts the site, its firewall and the visit counter.
-- **Resend** delivers the email copy of each message to me.
+- **Resend** delivers the email copy of each message to me.${TURNSTILE_SITE_KEY && "\n- **Cloudflare** checks that a person is writing the message."}
 - **Sentry** receives error reports from the site and the API. They are set up to leave out personal data: no cookies, form contents or IP addresses.
 
 Their servers may be outside the Philippines. All data travels over encrypted connections (HTTPS, and TLS to the database).

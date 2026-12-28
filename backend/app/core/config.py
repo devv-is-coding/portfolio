@@ -87,6 +87,10 @@ class Settings(BaseSettings):
     # Contact form messages allowed per client IP within the window.
     contact_max_messages: int = 5
     contact_window_seconds: int = 3600
+    # Cloudflare Turnstile checks that a person sends the contact form. Optional: without the
+    # secret key messages aren't checked. Set it only once the site sends the token (the
+    # frontend's NEXT_PUBLIC_TURNSTILE_SITE_KEY), or every message is refused.
+    turnstile_secret_key: SecretStr | None = None
 
     # Email about new contact messages (SMTP, e.g. Gmail with an app password).
     # Optional: without SMTP_HOST and CONTACT_NOTIFY_EMAIL nothing is sent.

@@ -6,8 +6,9 @@ from collections.abc import Callable
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.email import ContactNotification
-from app.core.errors import NotFoundError, RateLimitedError
+from app.core.errors import AppError, NotFoundError, RateLimitedError
 from app.core.pagination import Page, PageParams, Sort
+from app.core.turnstile import TurnstileClient
 from app.models import ContactMessage
 from app.models.enums import ContactMessageStatus
 from app.repositories.contact_messages import ContactMessageRepository
@@ -27,9 +28,16 @@ class ContactMessageNotFoundError(NotFoundError):
     default_message = "Message not found"
 
 
+class HumanCheckFailedError(AppError):
+    status_code = 403
+    code = "human_check_failed"
+    default_message = "The spam check didn't go through. Please send the message again."
+
+
 async def submit(
     session: AsyncSession,
     limiter: RateLimiter,
+    turnstile: TurnstileClient | None,
     notify: Notifier | None,
     client_ip: str | None,
     body: ContactMessageCreate,
@@ -39,8 +47,9 @@ async def submit(
 
     Every submission counts against the per-IP limit, spam included. A filled spam
     trap gets the same answer as a real message, so bots learn nothing, but nothing
-    is stored or sent. A repeat with the same `idempotency_key` (a double submit, a
-    retry) gets the same answer and is not stored, sent or counted again.
+    is stored or sent. With Turnstile on, a real message needs a good token. A repeat
+    with the same `idempotency_key` (a double submit, a retry) gets the same answer and
+    is not checked, stored, sent or counted again.
     """
     if await idempotency.earlier(session, idempotency_key, ENTITY_TYPE) is not None:
         return
@@ -52,8 +61,10 @@ async def submit(
     if body.website:
         logger.info("Contact message dropped: spam trap filled")
         return
+    if turnstile is not None and not await turnstile.is_human(body.turnstile_token):
+        raise HumanCheckFailedError
     message = ContactMessage(
-        **body.model_dump(exclude={"website"}),
+        **body.model_dump(exclude={"website", "turnstile_token"}),
         ip_address=client_ip,
     )
     repository = ContactMessageRepository(session)

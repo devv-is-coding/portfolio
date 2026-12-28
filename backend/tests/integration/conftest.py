@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from app.core.config import get_settings
 from app.core.database import connect_args, get_session
 from app.core.redis import get_redis
+from app.core.turnstile import get_turnstile
 from app.main import app
 from app.models import User
 from app.routers.health import check_database
@@ -83,6 +84,8 @@ async def api(db_session: AsyncSession, fake_redis: FakeRedis) -> AsyncIterator[
 
     app.dependency_overrides[get_session] = _session
     app.dependency_overrides[get_redis] = _redis
+    # Never the real Cloudflare, whatever the developer's .env says.
+    app.dependency_overrides[get_turnstile] = lambda: None
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         yield client

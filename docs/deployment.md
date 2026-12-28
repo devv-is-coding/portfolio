@@ -69,6 +69,7 @@ The Next.js app on Vercel (project root `frontend`), the backend on a server as 
 | `FRONTEND_API_KEY` | Another long random value, the same as the frontend's. Required in production: the API answers only requests carrying it. On one server it goes in the shell environment instead (`compose.vps.yaml` passes it to both apps). |
 | `IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_PRIVATE_KEY`, `IMAGEKIT_URL_ENDPOINT` | From the ImageKit dashboard; required in production. A custom ImageKit domain must also be added to the CSP in `frontend/next.config.ts`. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_STARTTLS`, `SMTP_FROM`, `CONTACT_NOTIFY_EMAIL` | Optional: email notice for new contact messages. |
+| `TURNSTILE_SECRET_KEY` | Optional: the spam check of the contact form (Cloudflare Turnstile), the widget's secret key. Set it last, after the site was built with `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: with it, a message without a token is refused. To turn the check off, remove this one first. |
 | `SENTRY_DSN` | Optional: error reporting, the `portfolio-backend` Sentry project's DSN. |
 | `WEB_CONCURRENCY` | Optional: more API processes (see `backend/README.md`); 1 is enough for a portfolio. |
 
@@ -82,6 +83,7 @@ The Next.js app on Vercel (project root `frontend`), the backend on a server as 
 | `FRONTEND_API_KEY` | The backend's `FRONTEND_API_KEY`, same value (server only, never `NEXT_PUBLIC_`). Without it a production API answers 403 to every page. |
 | `SENTRY_DSN` | Optional: the `javascript-nextjs` Sentry project's DSN. Reports errors from the Next.js server (pages, Server Actions, the proxy); read at startup. |
 | `SENTRY_AUTH_TOKEN` | Optional, build time, secret: a Sentry organization token. The build uploads source maps with it, so the Next.js stack traces in Sentry are readable; without it nothing is uploaded. |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Optional, build time, public: the Turnstile widget's site key. Production only on Vercel: the widget knows the site's own address, not the preview ones. |
 
 `NEXT_PUBLIC_API_URL` is still passed to the image build but no code uses it: the browser never calls the API.
 

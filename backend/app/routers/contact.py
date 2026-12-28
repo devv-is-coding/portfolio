@@ -8,6 +8,7 @@ from app.core.email import ContactNotification, SmtpConfig
 from app.core.errors import error_responses
 from app.core.pagination import Page, PageParamsDep, SearchQuery, Sort, sort_query
 from app.core.redis import RedisDep
+from app.core.turnstile import TurnstileDep
 from app.dependencies import AuditContextDep, ClientIpDep, IdempotencyKeyDep, get_current_user
 from app.models.enums import ContactMessageStatus
 from app.schemas.contact import ContactMessageCreate, ContactMessageRead, ContactMessageUpdate
@@ -47,21 +48,25 @@ def get_notifier(
 NotifierDep = Annotated[contact_service.Notifier | None, Depends(get_notifier)]
 
 
-@router.post("", status_code=status.HTTP_202_ACCEPTED, responses=error_responses(429))
+@router.post("", status_code=status.HTTP_202_ACCEPTED, responses=error_responses(403, 429))
 async def send_message(
     body: ContactMessageCreate,
     client_ip: ClientIpDep,
     session: SessionDep,
     redis: RedisDep,
     settings: SettingsDep,
+    turnstile: TurnstileDep,
     notify: NotifierDep,
     idempotency_key: IdempotencyKeyDep = None,
 ) -> Response:
     """Send a message to the site owner. Answers 202 with no body; after too many
-    messages from one IP, 429 with `Retry-After`. A repeat with the same
+    messages from one IP, 429 with `Retry-After`; without a good Turnstile token, 403
+    `human_check_failed` (only where Turnstile is set up). A repeat with the same
     `Idempotency-Key` answers 202 again without storing, sending or counting it."""
     limiter = contact_rate_limiter(redis, settings)
-    await contact_service.submit(session, limiter, notify, client_ip, body, idempotency_key)
+    await contact_service.submit(
+        session, limiter, turnstile, notify, client_ip, body, idempotency_key
+    )
     return Response(status_code=status.HTTP_202_ACCEPTED)
 
 

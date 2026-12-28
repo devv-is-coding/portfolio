@@ -167,6 +167,11 @@
   outline-offset: 3px;
 }
 
+/* Cloudflare's spam check: takes no room until it wants the visitor to tick its box. */
+.check:not([data-shown]) {
+  position: absolute;
+}
+
 .send {
   display: flex;
   align-items: center;
