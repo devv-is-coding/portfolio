@@ -20,7 +20,6 @@ export default async function CertificationsAdminPage({ searchParams }: PageProp
   return (
     <>
       <PageHeader
-        eyebrow="Content"
         title="Certifications"
         action={
           <ButtonLink href="/certifications/new" size="sm">

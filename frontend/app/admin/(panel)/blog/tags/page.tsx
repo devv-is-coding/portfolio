@@ -19,7 +19,6 @@ export default async function TagsAdminPage({ searchParams }: PageProps<"/admin/
   return (
     <>
       <PageHeader
-        eyebrow="Content"
         title="Tags"
         action={
           <ButtonLink href="/blog/tags/new" size="sm">

@@ -15,7 +15,7 @@ export default async function NewPostPage() {
   const [categories, media] = await Promise.all([getCategoriesForAdmin(), mediaOptions()]);
   return (
     <>
-      <PageHeader eyebrow="Blog" title="New post" back={{ href: "/blog/posts", label: "All posts" }} />
+      <PageHeader title="New post" back={{ href: "/blog/posts", label: "All posts" }} />
       <ResourceForm
         fields={postFields(categories)}
         action={savePost.bind(null, null)}

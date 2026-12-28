@@ -20,7 +20,6 @@ export default async function ExperienceAdminPage({ searchParams }: PageProps<"/
   return (
     <>
       <PageHeader
-        eyebrow="Content"
         title="Experience"
         action={
           <ButtonLink href="/experience/new" size="sm">

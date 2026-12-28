@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DataTable, PageHeader } from "@/components/admin/admin-ui";
+import { StatusTag } from "@/components/admin/status-tag";
 import { ListPagination } from "@/components/admin/list-pagination";
 import { Tag } from "@/components/ui/tag";
 import { ADMIN_PAGE_SIZE, keepPageInRange } from "@/lib/admin/list-pages";
@@ -25,8 +26,8 @@ export default async function MessagesPage({ searchParams }: PageProps<"/admin/m
 
   return (
     <>
-      <PageHeader eyebrow="Inbox" title="Messages" />
-      <nav aria-label="Filter by status" className="mb-6">
+      <PageHeader title="Messages" />
+      <nav aria-label="Filter by status" className="mb-4">
         <ul className="flex flex-wrap gap-2">
           <li>
             <Tag href="/messages" active={!status}>
@@ -48,14 +49,9 @@ export default async function MessagesPage({ searchParams }: PageProps<"/admin/m
         empty={status ? "No messages with this status" : "No messages yet"}
         columns={[
           { label: "From", value: (message) => message.name },
-          { label: "Subject", value: (message) => message.subject ?? "(no subject)" },
-          { label: "Received", value: (message) => formatDate(message.created_at) },
-          {
-            label: "Status",
-            value: (message) => (
-              <Tag className={message.status === "unread" ? "border-accent text-accent" : undefined}>{message.status}</Tag>
-            ),
-          },
+          { label: "Subject", value: (message) => message.subject ?? "(no subject)", minor: true },
+          { label: "Received", value: (message) => formatDate(message.created_at), minor: true, nowrap: true },
+          { label: "Status", value: (message) => <StatusTag status={message.status} /> },
         ]}
       />
       <ListPagination path="/messages" list={messages} params={{ status }} />

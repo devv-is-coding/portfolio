@@ -17,7 +17,6 @@ export default async function EditJobPage({ params }: PageProps<"/admin/experien
   return (
     <>
       <PageHeader
-        eyebrow="Experience"
         title={item.position}
         back={{ href: "/experience", label: "All experience" }}
         action={<DeleteButton action={deleteJob.bind(null, id)} what={`the job ${item.position}`} />}

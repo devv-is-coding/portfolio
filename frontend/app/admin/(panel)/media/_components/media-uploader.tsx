@@ -52,7 +52,7 @@ export function MediaUploader() {
   const busy = status.kind === "busy";
   return (
     <form
-      className="flex max-w-3xl flex-col gap-5 rounded-card border border-line p-5"
+      className="flex flex-col gap-4 rounded-card bg-ink-raised p-5"
       onSubmit={(event) => {
         event.preventDefault();
         void upload(event.currentTarget);
@@ -60,30 +60,32 @@ export function MediaUploader() {
     >
       {status.kind === "failed" && <Alert>{status.error}</Alert>}
       {status.kind === "finished" && <UploadSummary results={status.results} />}
-      <div className="flex flex-col gap-2">
-        <label htmlFor="media-file" className="text-sm font-semibold">
-          Files
-        </label>
-        <input
-          id="media-file"
-          name="file"
-          type="file"
-          accept="image/*,application/pdf"
-          multiple
-          required
-          className="text-sm file:mr-4 file:rounded-full file:border-0 file:bg-paper/10 file:px-4 file:py-2 file:text-paper"
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-start">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="media-file" className="text-sm font-semibold">
+            Files
+          </label>
+          <input
+            id="media-file"
+            name="file"
+            type="file"
+            accept="image/*,application/pdf"
+            multiple
+            required
+            className="text-sm file:mr-4 file:rounded-full file:border-0 file:bg-paper/10 file:px-4 file:py-2 file:text-paper"
+          />
+          <p className="text-sm text-muted">Images or PDF, several at once if you like.</p>
+        </div>
+        <TextField
+          label="Alt text"
+          name="alt_text"
+          maxLength={255}
+          hint="What the picture shows. The same for every file chosen."
         />
-        <p className="text-sm text-muted">Images or PDF (a résumé). Choose several at once to upload them together.</p>
+        <Button type="submit" size="sm" disabled={busy} aria-busy={busy} className="justify-self-start lg:mt-8">
+          {busy ? `Uploading ${status.done} of ${status.total}…` : "Upload"}
+        </Button>
       </div>
-      <TextField
-        label="Alt text"
-        name="alt_text"
-        maxLength={255}
-        hint="For images: what it shows. Used for every file chosen; change each one in the library below."
-      />
-      <Button type="submit" size="sm" disabled={busy} aria-busy={busy} className="self-start">
-        {busy ? `Uploading ${status.done} of ${status.total}…` : "Upload"}
-      </Button>
     </form>
   );
 }

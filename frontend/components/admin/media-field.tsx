@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { MediaImage } from "@/components/media-image";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/fields";
+import { cn } from "@/lib/cn";
 import type { MediaChoice } from "@/lib/admin/media-options";
 import { uploadMedia } from "@/lib/admin/upload-media";
 
@@ -14,6 +15,7 @@ type MediaFieldProps = {
   hint?: string;
   error?: string;
   required?: boolean;
+  className?: string;
   defaultValue: string;
   mediaKind: "image" | "document";
   options: readonly MediaChoice[];
@@ -25,7 +27,7 @@ type Upload = { kind: "idle" } | { kind: "busy" } | { kind: "done"; name: string
  * A media field that also takes a new file: it is uploaded to the library and chosen in the
  * list, so saving the form uses it. The chosen image is previewed under the list.
  */
-export function MediaField({ defaultValue, mediaKind, options, ...field }: MediaFieldProps) {
+export function MediaField({ defaultValue, mediaKind, options, className, ...field }: MediaFieldProps) {
   const [choices, setChoices] = useState(options);
   const [value, setValue] = useState(defaultValue);
   const [upload, setUpload] = useState<Upload>({ kind: "idle" });
@@ -53,7 +55,7 @@ export function MediaField({ defaultValue, mediaKind, options, ...field }: Media
 
   const busy = upload.kind === "busy";
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cn("flex flex-col gap-3", className)}>
       <SelectField {...field} value={value} onChange={(event) => setValue(event.target.value)}>
         <option value="">None</option>
         {choices.map((choice) => (
@@ -88,7 +90,7 @@ export function MediaField({ defaultValue, mediaKind, options, ...field }: Media
           height={chosen.height}
           sizes="320px"
           loading="lazy"
-          className="h-auto max-h-60 w-auto max-w-xs rounded-lg border border-line bg-ink-raised object-contain"
+          className="h-auto max-h-48 w-auto max-w-full self-start rounded-panel bg-ink-raised object-contain"
         />
       )}
     </div>

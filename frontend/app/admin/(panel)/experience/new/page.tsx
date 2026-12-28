@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "New job" };
 export default function NewJobPage() {
   return (
     <>
-      <PageHeader eyebrow="Experience" title="New job" back={{ href: "/experience", label: "All experience" }} />
+      <PageHeader title="New job" back={{ href: "/experience", label: "All experience" }} />
       <ResourceForm fields={EXPERIENCE_FIELDS} action={saveJob.bind(null, null)} submitLabel="Create job" />
     </>
   );

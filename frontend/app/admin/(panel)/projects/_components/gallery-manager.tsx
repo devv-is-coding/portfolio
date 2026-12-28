@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { PageHeader } from "@/components/admin/admin-ui";
 import { DeleteButton } from "@/components/admin/delete-button";
+import { MediaDialog } from "@/components/admin/media-dialog";
+import { LargePicture, MediaTile, TILE_GRID } from "@/components/admin/media-tile";
 import { ResourceForm } from "@/components/admin/resource-form";
 import { FolderCard } from "@/components/folder-card";
 import { GalleryTrail } from "@/components/gallery-trail";
@@ -53,7 +55,7 @@ export async function GalleryManager({ projectId, folderId }: { projectId: numbe
         />
       </div>
       <PageHeader
-        eyebrow={describeContents(contents)}
+        note={describeContents(contents)}
         title={folder?.name ?? GALLERY}
         action={
           folder && (
@@ -148,34 +150,37 @@ type PicturesProps = { projectId: number; images: readonly GalleryImage[]; folde
 function Pictures({ projectId, images, folders }: PicturesProps) {
   const fields = imageFields(folders);
   return (
-    // Three to a row on wide screens, so a long folder takes a few rows, not a long scroll.
-    <ul aria-label="Pictures" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul aria-label="Pictures" className={TILE_GRID}>
       {images.map((item) => (
-        <li key={item.id} className="flex flex-col gap-4 rounded-card border border-line p-4">
-          <MediaImage
-            src={item.image.url}
-            alt={item.image.alt_text ?? ""}
-            width={item.image.width}
-            height={item.image.height}
-            sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 100vw"
-            className="aspect-[4/3] w-full rounded-lg bg-ink-raised object-contain"
-          />
-          <ResourceForm
-            fields={fields}
-            action={saveProjectImage.bind(null, projectId, item.id)}
-            values={{
-              alt_text: item.image.alt_text,
-              folder_id: item.folder_id,
-              display_order: item.display_order,
-              on_box: item.on_box,
-            }}
-            submitLabel="Save picture"
-          />
-          <DeleteButton
-            action={deleteProjectImage.bind(null, projectId, item.id)}
-            what="this picture from the folder"
-            label="Remove"
-          />
+        <li key={item.id}>
+          <MediaDialog
+            title={item.image.alt_text ?? "No alt text"}
+            tile={
+              <MediaTile
+                image={item.image}
+                name={item.image.alt_text}
+                details={`Order ${item.display_order}${item.on_box ? " · on the box" : ""}`}
+              />
+            }
+            picture={<LargePicture image={item.image} />}
+          >
+            <ResourceForm
+              fields={fields}
+              action={saveProjectImage.bind(null, projectId, item.id)}
+              values={{
+                alt_text: item.image.alt_text,
+                folder_id: item.folder_id,
+                display_order: item.display_order,
+                on_box: item.on_box,
+              }}
+              submitLabel="Save picture"
+            />
+            <DeleteButton
+              action={deleteProjectImage.bind(null, projectId, item.id)}
+              what="this picture from the folder"
+              label="Remove"
+            />
+          </MediaDialog>
         </li>
       ))}
     </ul>

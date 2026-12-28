@@ -18,7 +18,6 @@ export default async function SkillsPage({ searchParams }: PageProps<"/admin/ski
   return (
     <>
       <PageHeader
-        eyebrow="Content"
         title="Skills"
         action={
           <ButtonLink href="/skills/new" size="sm">

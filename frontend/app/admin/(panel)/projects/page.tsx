@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DataTable, PageHeader } from "@/components/admin/admin-ui";
+import { StatusTag } from "@/components/admin/status-tag";
 import { ButtonLink } from "@/components/ui/button-link";
-import { statusLabel } from "@/lib/admin/options";
 import { asAdmin } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
 import { ListPagination } from "@/components/admin/list-pagination";
@@ -24,7 +24,6 @@ export default async function ProjectsAdminPage({ searchParams }: PageProps<"/ad
   return (
     <>
       <PageHeader
-        eyebrow="Content"
         title="Projects"
         action={
           <ButtonLink href="/projects/new" size="sm">
@@ -35,14 +34,15 @@ export default async function ProjectsAdminPage({ searchParams }: PageProps<"/ad
       <DataTable
         items={items}
         href={(project) => `/projects/${project.id}`}
+        thumbnail={(project) => project.thumbnail}
         empty="No projects yet"
         columns={[
           { label: "Title", value: (project) => project.title },
-          { label: "Type", value: (project) => projectTypeLabel(project.project_type) },
-          { label: "Status", value: (project) => statusLabel(project.status) },
-          { label: "Featured", value: (project) => (project.is_featured ? "Yes" : "—") },
-          { label: "Published", value: (project) => (project.published_at ? formatDate(project.published_at) : "—") },
-          { label: "Order", value: (project) => project.display_order },
+          { label: "Type", value: (project) => projectTypeLabel(project.project_type), minor: true },
+          { label: "Status", value: (project) => <StatusTag status={project.status} /> },
+          { label: "Featured", value: (project) => (project.is_featured ? "Yes" : "—"), minor: true },
+          { label: "Published", value: (project) => (project.published_at ? formatDate(project.published_at) : "—"), minor: true, nowrap: true },
+          { label: "Order", value: (project) => project.display_order, minor: true },
         ]}
       />
       <ListPagination path="/projects" list={list} />

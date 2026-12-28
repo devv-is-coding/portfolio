@@ -20,7 +20,6 @@ export default async function EducationAdminPage({ searchParams }: PageProps<"/a
   return (
     <>
       <PageHeader
-        eyebrow="Content"
         title="Education"
         action={
           <ButtonLink href="/education/new" size="sm">

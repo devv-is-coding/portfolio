@@ -17,7 +17,6 @@ export default async function EditCategoryPage({ params }: PageProps<"/admin/blo
   return (
     <>
       <PageHeader
-        eyebrow="Categories"
         title={item.name}
         back={{ href: "/blog/categories", label: "All categories" }}
         action={<DeleteButton action={deleteCategory.bind(null, id)} what={`the category ${item.name}`} />}

@@ -19,7 +19,6 @@ export default async function CategoriesAdminPage({ searchParams }: PageProps<"/
   return (
     <>
       <PageHeader
-        eyebrow="Content"
         title="Categories"
         action={
           <ButtonLink href="/blog/categories/new" size="sm">

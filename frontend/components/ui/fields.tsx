@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 // control's boundary must be findable), brighter on hover.
 const BASE =
   "w-full border border-line-strong text-paper transition-colors placeholder:text-muted/60 hover:border-muted aria-invalid:border-signal";
-const CONTROL = `${BASE} rounded-xl bg-ink px-4 py-3`;
+const CONTROL = `${BASE} rounded-xl bg-ink px-3.5 py-2.5`;
 
 type FieldFrameProps = {
   id: string;
@@ -65,7 +65,7 @@ export function TextAreaField({ label, name, error, hint, id, className, ...prop
   const control = controlProps(name, error, hint, id);
   return (
     <FieldFrame id={control.id} label={label} error={error} hint={hint} className={className}>
-      <textarea className={cn(CONTROL, "min-h-40")} {...control} {...props} />
+      <textarea className={CONTROL} {...control} {...props} />
     </FieldFrame>
   );
 }

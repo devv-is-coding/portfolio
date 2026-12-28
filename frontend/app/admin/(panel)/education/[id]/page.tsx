@@ -17,7 +17,6 @@ export default async function EditSchoolPage({ params }: PageProps<"/admin/educa
   return (
     <>
       <PageHeader
-        eyebrow="Education"
         title={item.institution}
         back={{ href: "/education", label: "All education" }}
         action={<DeleteButton action={deleteSchool.bind(null, id)} what={`the school ${item.institution}`} />}
