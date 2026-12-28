@@ -44,6 +44,7 @@ const GROUPS = [
     items: [
       { href: "/media", label: "Media" },
       { href: "/settings", label: "Settings" },
+      { href: "/password", label: "Password" },
     ],
   },
 ] as const satisfies readonly { label?: string; items: readonly { href: string; label: string }[] }[];

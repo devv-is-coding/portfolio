@@ -34,6 +34,8 @@ The admin has a host of its own, never indexed: the site's name with `admin.` in
 
 Create the account in the backend (`create_admin`, see `backend/README.md`), then sign in at `/login` on that host. An address where `admin.` can't go in front (an IP address, a Vercel preview) has no admin.
 
+**Passwords:** Admin → Password changes it and signs out every other device. "Forgot password?" on the login page emails a link (`/login/reset#<token>`) that works once, for 30 minutes; it needs SMTP and `ADMIN_URL` in the backend. The token is behind the `#`, so it reaches no log.
+
 - **Tokens stay on the server.** The login Server Action (`lib/auth/actions.ts`) stores the API's access and refresh tokens in httpOnly, SameSite=Lax cookies (`pf_access`, `pf_refresh`; `Secure` in production). Browser JavaScript never sees them.
 - **`proxy.ts`** guards those pages: no session sends the visitor to `/login?next=...`, and an access token within 60 seconds of expiry is refreshed there, before the page renders. The API rotates refresh tokens and treats a second use as theft, so `lib/auth/refresh.ts` refreshes each token only once per server process (parallel requests share the answer for 30 seconds).
 - **Every admin read and Server Action checks the session itself** through `asAdmin()` (`lib/auth/session.ts`); a 401 from the API sends the visitor to the login page.

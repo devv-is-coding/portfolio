@@ -1,6 +1,7 @@
 // Addresses on the admin's own host (lib/auth/admin-host.ts). No page is at `/admin/...` there.
 export const ADMIN_HOME = "/";
 export const LOGIN_PATH = "/login";
+export const FORGOT_PATH = `${LOGIN_PATH}/forgot`;
 
 // The folder in app/ that holds the admin's pages: proxy.ts opens `/projects` from it.
 const FOLDER = "/admin";

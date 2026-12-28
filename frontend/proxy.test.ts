@@ -39,7 +39,7 @@ describe("on the admin's host", () => {
     expect(await ask(ADMIN + address, SIGNED_IN)).toMatchObject({ opens: page, leadsTo: null });
   });
 
-  it.each(["/login"])("opens %s without a session", async (address) => {
+  it.each(["/login", "/login/forgot", "/login/reset"])("opens %s without a session", async (address) => {
     expect((await ask(ADMIN + address)).opens).toBe(`/admin${address}`);
   });
 

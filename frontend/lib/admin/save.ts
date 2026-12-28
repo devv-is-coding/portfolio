@@ -7,15 +7,17 @@ import { ApiError } from "@/lib/api/errors";
 import type { FormState } from "@/lib/admin/form-state";
 import { asAdmin } from "@/lib/auth/session";
 
+export const CHECK_FIELDS = "Please check the highlighted fields.";
+
 /** The form's answer for a refused write; anything else (a redirect, a bug) is rethrown. */
-function failure(error: unknown): FormState {
+export function formFailure(error: unknown): FormState {
   if (!(error instanceof ApiError)) {
     throw error;
   }
   const fieldErrors = error.fieldErrors();
   const message =
     error.status === 422 && Object.keys(fieldErrors).length > 0
-      ? "Please check the highlighted fields."
+      ? CHECK_FIELDS
       : error.message;
   return { status: "failed", error: message, fieldErrors };
 }
@@ -38,7 +40,7 @@ export async function adminWrite<T>({ call, tags, redirectTo, message = "Saved."
   try {
     result = await asAdmin(call);
   } catch (error) {
-    return failure(error);
+    return formFailure(error);
   }
   for (const tag of tags) {
     updateTag(tag);

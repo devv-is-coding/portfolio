@@ -30,6 +30,10 @@ export async function proxy(request: NextRequest) {
   if (pathname === LOGIN_PATH) {
     return refreshToken ? NextResponse.redirect(new URL(ADMIN_HOME, request.url)) : openPage(request);
   }
+  // Forgot password, and the page its emailed link opens: for whoever can't sign in.
+  if (pathname.startsWith(`${LOGIN_PATH}/`)) {
+    return openPage(request);
+  }
   if (!needsRefresh(request.cookies.get(ACCESS_COOKIE)?.value, Date.now() / 1000)) {
     return openPage(request);
   }
