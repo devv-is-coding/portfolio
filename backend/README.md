@@ -128,6 +128,7 @@ missing from `.env.example`.
 | `ACCESS_TOKEN_EXPIRE_MINUTES`, `REFRESH_TOKEN_EXPIRE_DAYS` | `15`, `30` | Token lifetimes. |
 | `LOGIN_MAX_ATTEMPTS`, `LOGIN_WINDOW_SECONDS` | `5`, `900` | Failed logins per IP before 429. |
 | `CONTACT_MAX_MESSAGES`, `CONTACT_WINDOW_SECONDS` | `5`, `3600` | Contact messages per IP before 429. |
+| `TURNSTILE_SECRET_KEY` | empty | Cloudflare Turnstile's secret key. Set, a contact message needs a good token; empty, there is no check. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_STARTTLS`, `SMTP_FROM` | empty, `587`, empty, empty, `true`, empty | Outgoing email for contact notifications. |
 | `CONTACT_NOTIFY_EMAIL` | empty | Who gets the notification; no email is sent without it. |
 | `WEB_CONCURRENCY` | `1` | API processes (read by uvicorn under `fastapi run`). |
