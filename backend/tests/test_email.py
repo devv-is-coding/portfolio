@@ -5,7 +5,13 @@ from typing import Self
 import pytest
 from pydantic import SecretStr
 
-from app.core.email import ContactNotification, SmtpConfig, build_contact_email, send_email
+from app.core.email import (
+    ContactNotification,
+    SmtpConfig,
+    build_contact_email,
+    build_password_reset_email,
+    send_email,
+)
 from app.worker import celery_app
 from tests.fakes import IsolatedSettings
 
@@ -86,6 +92,17 @@ def test_line_breaks_in_headers_are_refused() -> None:
         build_contact_email(CONFIG, notification).as_string()
 
 
+def test_the_reset_email_goes_to_the_account_with_its_link() -> None:
+    link = "https://admin.example.com/login/reset#a.b.c"
+
+    email = build_password_reset_email(CONFIG, "admin@example.com", link)
+
+    assert email["To"] == "admin@example.com"  # not to CONTACT_NOTIFY_EMAIL
+    assert email["From"] == CONFIG.sender
+    assert link in email.get_content().splitlines()  # whole, on a line of its own
+    assert "30 minutes" in email.get_content()
+
+
 @pytest.mark.parametrize(
     ("starttls", "username", "expected"),
     [
@@ -104,8 +121,15 @@ def test_send_email_conversation(starttls: bool, username: str | None, expected:
     assert smtp.calls[0] == ("connect", ("smtp.example.com", 587, 15))
 
 
-def test_notify_task_is_registered_and_retries_smtp_failures() -> None:
-    assert "app.tasks.contact" in celery_app.conf.include
-    options = vars(type(celery_app.tasks["contact.notify_admin"]))
+@pytest.mark.parametrize(
+    ("module", "task"),
+    [
+        ("app.tasks.contact", "contact.notify_admin"),
+        ("app.tasks.auth", "auth.send_reset_link"),
+    ],
+)
+def test_email_tasks_are_registered_and_retry_smtp_failures(module: str, task: str) -> None:
+    assert module in celery_app.conf.include
+    options = vars(type(celery_app.tasks[task]))
     assert OSError in options["autoretry_for"]
     assert options["max_retries"] == 5

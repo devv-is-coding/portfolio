@@ -1,12 +1,12 @@
 import type { Field } from "@/lib/admin/fields";
 
 export const CERTIFICATIONS_FIELDS: readonly Field[] = [
-  { kind: "text", name: "name", label: "Name", required: true, maxLength: 200 },
-  { kind: "text", name: "issuing_organization", label: "Issuing organization", required: true, maxLength: 200 },
-  { kind: "text", name: "credential_id", label: "Credential ID", maxLength: 150 },
-  { kind: "text", name: "credential_url", label: "Credential URL", inputType: "url", maxLength: 2048 },
-  { kind: "date", name: "issued_at", label: "Issued" },
-  { kind: "date", name: "expires_at", label: "Expires", hint: "Empty: doesn't expire." },
+  { kind: "text", name: "name", half: true, label: "Name", required: true, maxLength: 200 },
+  { kind: "text", name: "issuing_organization", half: true, label: "Issuing organization", required: true, maxLength: 200 },
+  { kind: "text", name: "credential_id", half: true, label: "Credential ID", maxLength: 150 },
+  { kind: "text", name: "credential_url", half: true, label: "Credential URL", inputType: "url", maxLength: 2048 },
+  { kind: "date", name: "issued_at", half: true, label: "Issued" },
+  { kind: "date", name: "expires_at", half: true, label: "Expires", hint: "Empty: doesn't expire." },
   {
     kind: "media",
     name: "image_media_id",

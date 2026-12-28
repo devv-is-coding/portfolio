@@ -17,7 +17,7 @@ export async function saveSchool(id: number | null, _state: FormState, formData:
     return adminWrite({
       call: (api) => api.POST("/admin/education", { params: { header: idempotencyHeader(formData) }, body: body as Schemas["EducationCreate"] }),
       tags: TAGS,
-      redirectTo: (item) => `/admin/education/${item.id}`,
+      redirectTo: (item) => `/education/${item.id}`,
     });
   }
   return adminWrite({
@@ -34,6 +34,6 @@ export async function deleteSchool(id: number): Promise<void> {
   await adminDelete({
     call: (api) => api.DELETE("/admin/education/{education_id}", { params: { path: { education_id: id } } }),
     tags: TAGS,
-    redirectTo: "/admin/education",
+    redirectTo: "/education",
   });
 }

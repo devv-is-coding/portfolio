@@ -17,9 +17,8 @@ export default async function EditSchoolPage({ params }: PageProps<"/admin/educa
   return (
     <>
       <PageHeader
-        eyebrow="Education"
         title={item.institution}
-        back={{ href: "/admin/education", label: "All education" }}
+        back={{ href: "/education", label: "All education" }}
         action={<DeleteButton action={deleteSchool.bind(null, id)} what={`the school ${item.institution}`} />}
       />
       <ResourceForm fields={EDUCATION_FIELDS} action={saveSchool.bind(null, id)} values={item} />

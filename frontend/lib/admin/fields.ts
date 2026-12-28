@@ -4,7 +4,16 @@
  * browser catches most mistakes and the API's 422 answers land on the right field.
  */
 
-type FieldBase = { name: string; label: string; hint?: string; required?: boolean };
+type FieldBase = {
+  name: string;
+  label: string;
+  hint?: string;
+  required?: boolean;
+  /** Next to another half on wide screens, instead of a row of its own. */
+  half?: boolean;
+  /** In the panel beside the text: status, dates, pictures. */
+  side?: boolean;
+};
 
 export type Field =
   | (FieldBase & { kind: "text"; inputType?: "text" | "email" | "url"; maxLength?: number })

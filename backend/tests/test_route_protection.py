@@ -119,6 +119,9 @@ PUBLIC_WRITES = {
     ("POST", "/auth/login"),
     ("POST", "/auth/refresh"),
     ("POST", "/auth/logout"),
+    ("POST", "/auth/change-password"),  # needs the access token
+    ("POST", "/auth/forgot-password"),
+    ("POST", "/auth/reset-password"),
     ("POST", "/contact"),
 }
 

@@ -19,8 +19,8 @@ OPERATIONS = [
     for path, item in SPEC["paths"].items()
     for method, operation in item.items()
 ]
-# The only token-protected route outside /admin: the current admin's own account.
-TOKEN_ROUTES_OUTSIDE_ADMIN = {"/auth/me"}
+# The token-protected routes outside /admin: the current admin's own account.
+TOKEN_ROUTES_OUTSIDE_ADMIN = {"/auth/me", "/auth/change-password"}
 # Answered without the database: the liveness check for scheduled uptime checks.
 DATABASE_FREE_ROUTES = {"/health/live"}
 # Read by uvicorn (`fastapi run`), not by the app's Settings.

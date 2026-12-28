@@ -2,7 +2,7 @@ import { Pagination } from "@/components/pagination";
 import { listHref } from "@/lib/search-params";
 
 type ListPaginationProps = {
-  /** The list's own path, e.g. `/admin/projects`. */
+  /** The list's own path, e.g. `/projects`. */
   path: string;
   list: { page: number; pages: number };
   /** The list's filters, kept on every page link. */

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DataTable, PageHeader } from "@/components/admin/admin-ui";
+import { PageHeader } from "@/components/admin/admin-ui";
+import { StatusTag } from "@/components/admin/status-tag";
+import { cn } from "@/lib/cn";
 import { asAdmin, currentAdmin } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
 import { groupSkills } from "@/lib/skills";
@@ -12,7 +14,7 @@ export const metadata: Metadata = {
   title: "Dashboard",
 };
 
-type Stat = { label: string; value: number; href: string; note: string };
+type Stat = { label: string; value: number; href: string; note: string; waiting?: boolean };
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -33,52 +35,70 @@ export default async function DashboardPage() {
     {
       label: "Unread messages",
       value: unread.total,
-      href: "/admin/messages?status=unread",
+      href: "/messages?status=unread",
       note: `${count(recent.total, "message", "messages")} in all`,
+      waiting: unread.total > 0,
     },
-    { label: "Projects", value: projects.total, href: "/admin/projects", note: count(projectDrafts.total, "draft", "drafts") },
-    { label: "Blog posts", value: posts.total, href: "/admin/blog/posts", note: count(postDrafts.total, "draft", "drafts") },
+    { label: "Projects", value: projects.total, href: "/projects", note: count(projectDrafts.total, "draft", "drafts") },
+    { label: "Blog posts", value: posts.total, href: "/blog/posts", note: count(postDrafts.total, "draft", "drafts") },
     {
       label: "Skills",
       value: skills.total,
-      href: "/admin/skills",
+      href: "/skills",
       note: count(groupSkills(skills.items).length, "category", "categories"),
     },
   ];
 
   return (
     <>
-      <PageHeader eyebrow={`Signed in as ${admin.email}`} title="Dashboard" />
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => (
-          <li key={stat.label}>
-            <Link
-              href={stat.href}
-              className="flex h-full flex-col gap-2 rounded-card border border-line bg-ink-raised p-6 transition-colors hover:border-accent"
-            >
-              <span className="text-label font-medium text-muted">{stat.label}</span>
-              <span className="font-display text-5xl">{stat.value}</span>
-              <span className="text-sm text-muted">{stat.note}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <section className="mt-12 flex flex-col gap-6" aria-labelledby="recent-heading">
-        <h2 id="recent-heading" className="font-display text-2xl">
-          Newest messages
-        </h2>
-        <DataTable
-          items={recent.items}
-          href={(message) => `/admin/messages/${message.id}`}
-          empty="No messages yet"
-          columns={[
-            { label: "From", value: (message) => message.name },
-            { label: "Subject", value: (message) => message.subject ?? "(no subject)" },
-            { label: "Received", value: (message) => formatDate(message.created_at) },
-            { label: "Status", value: (message) => message.status },
-          ]}
-        />
-      </section>
+      <PageHeader title="Dashboard" note={`Signed in as ${admin.email}`} />
+      {/* Four equal squares beside the newest messages, as tall as the window leaves room for. */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[min(50%,calc(100svh-9.5rem))_minmax(0,1fr)]">
+        <ul className="grid grid-cols-2 gap-4">
+          {stats.map((stat) => (
+            <li key={stat.label} className="aspect-square">
+              <Link
+                href={stat.href}
+                className={cn(
+                  "flex h-full flex-col justify-between rounded-card p-4 transition-colors sm:p-5",
+                  stat.waiting ? "bg-accent text-accent-ink hover:bg-accent-lift" : "bg-ink-raised hover:bg-ink-lift",
+                )}
+              >
+                <span className="font-display text-xl sm:text-2xl">{stat.label}</span>
+                <span className="flex flex-col gap-1">
+                  <span className="font-display text-7xl leading-none sm:text-8xl">{stat.value}</span>
+                  <span className={cn("text-sm", !stat.waiting && "text-muted")}>{stat.note}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <section className="flex flex-col rounded-card border border-line" aria-labelledby="recent-heading">
+          <h2 id="recent-heading" className="px-5 pt-4 pb-3 font-display text-2xl">
+            Newest messages
+          </h2>
+          {recent.items.length === 0 && <p className="px-5 pb-5 text-muted">No messages yet.</p>}
+          <ul className="flex flex-1 flex-col">
+            {recent.items.map((message) => (
+              <li key={message.id} className="flex max-h-28 flex-1 border-t border-line">
+                <Link
+                  href={`/messages/${message.id}`}
+                  className="flex min-w-0 flex-1 items-center gap-4 px-5 py-3 transition-colors hover:bg-ink-raised"
+                >
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-semibold">{message.name}</span>
+                    <span className="truncate text-sm text-muted">{message.subject ?? "(no subject)"}</span>
+                  </span>
+                  <span className="flex flex-col items-end text-sm">
+                    <StatusTag status={message.status} />
+                    <span className="whitespace-nowrap text-muted">{formatDate(message.created_at)}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </>
   );
 }

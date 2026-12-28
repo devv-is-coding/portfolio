@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/admin/admin-ui";
+import { AdminSection, PageHeader } from "@/components/admin/admin-ui";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { ResourceForm } from "@/components/admin/resource-form";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -19,12 +19,12 @@ export const metadata: Metadata = { title: "Settings" };
 export default async function SettingsPage({ searchParams }: PageProps<"/admin/settings">) {
   const page = pageParam((await searchParams).page);
   const list = await asAdmin((api) => api.GET("/admin/settings", { params: { query: { page, size: ADMIN_PAGE_SIZE } } }));
-  keepPageInRange(list, "/admin/settings");
+  keepPageInRange(list, "/settings");
   const { items } = list;
 
   return (
     <>
-      <PageHeader eyebrow="Site" title="Settings" />
+      <PageHeader title="Settings" />
       <div className="flex flex-col gap-6">
         {items.length === 0 && <EmptyState title="No settings yet" />}
         {items.map((setting) => (
@@ -45,13 +45,10 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
           </article>
         ))}
       </div>
-      <ListPagination path="/admin/settings" list={list} />
-      <section className="mt-16 flex flex-col gap-6 border-t border-line pt-10" aria-labelledby="new-setting">
-        <h2 id="new-setting" className="font-display text-2xl">
-          New setting
-        </h2>
+      <ListPagination path="/settings" list={list} />
+      <AdminSection id="new-setting" title="New setting">
         <ResourceForm fields={SETTING_NEW_FIELDS} action={saveSetting.bind(null, null)} submitLabel="Add setting" />
-      </section>
+      </AdminSection>
     </>
   );
 }

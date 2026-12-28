@@ -34,6 +34,21 @@ describe("ResourceForm", () => {
     expect((screen.getByLabelText("Current job") as HTMLInputElement).checked).toBe(true);
   });
 
+  it("sends the fields of the side panel with the others", async () => {
+    const fields: readonly Field[] = [
+      { name: "status", label: "Status", kind: "text", side: true },
+      { name: "title", label: "Title", kind: "text", half: true },
+    ];
+    const action = stubAction({ status: "saved", message: "Saved." });
+    render(<ResourceForm fields={fields} action={action} values={{ title: "Shop", status: "draft" }} />);
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("Saved.")).toBeTruthy();
+    const sent = action.mock.calls[0]?.[1];
+    expect([sent?.get("title"), sent?.get("status")]).toEqual(["Shop", "draft"]);
+  });
+
   it("shows a refused save with the field's error and keeps what was typed", async () => {
     const action = stubAction({
       status: "failed",

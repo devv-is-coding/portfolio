@@ -6,14 +6,15 @@ import { SiteButton } from "@/components/site/site-button";
 import { Tile } from "@/components/site/tile";
 import { useHumanCheck } from "@/hooks/use-human-check";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
+import { cn } from "@/lib/cn";
 import { PHONE_QUERY } from "@/lib/screen";
 import { SITE } from "@/lib/site";
 import { type ContactState, type ContactValues, sendMessage } from "../_lib/actions";
-import { ANY_TOPIC_HINT, letterProblem, type NeededField, TOPICS } from "../_lib/letter";
+import { letterProblem, type NeededField } from "../_lib/letter";
 import styles from "./letter.module.css";
 
 // Limits from the API (ContactMessageCreate), so the browser catches them first.
-const MAX = { name: 150, email: 255, message: 5000 } as const;
+const MAX = { name: 150, email: 255, subject: 255, message: 5000 } as const;
 const EMPTY: ContactValues = { name: "", email: "", subject: "", message: "" };
 const ALERT = "letter-problem";
 // Longer first names than this would make the thanks too small to read.
@@ -111,7 +112,6 @@ function OneLetter({ isAnother, onStartOver }: { isAnother: boolean; onStartOver
     return <Thanks name={state.name} email={state.email} onStartOver={onStartOver} />;
   }
 
-  const hint = TOPICS.find(({ value }) => value === values.subject)?.hint ?? ANY_TOPIC_HINT;
   const wrong = (field: NeededField) =>
     problem?.fields.includes(field) || (!problem && failed?.fieldErrors[field]) ? { "aria-invalid": true, "aria-describedby": ALERT } : {};
   return (
@@ -129,18 +129,13 @@ function OneLetter({ isAnother, onStartOver }: { isAnother: boolean; onStartOver
             </label>
             <input id="letter-name" name="name" placeholder="your name" autoComplete="name" maxLength={MAX.name} defaultValue={values.name} {...wrong("name")} />
           </p>
-          <fieldset className={styles.phrase}>
-            <legend>and I&apos;m writing about</legend>
-            {TOPICS.map(({ value, label }) => (
-              <label key={value} className={styles.topic}>
-                <input type="radio" name="subject" value={value} defaultChecked={values.subject === value} />
-                <span>{label}</span>
-              </label>
-            ))}
-          </fieldset>
+          <p className={styles.phrase}>
+            <label htmlFor="letter-subject">and I&apos;m writing about</label>
+            <input id="letter-subject" name="subject" placeholder="anything you like" maxLength={MAX.subject} defaultValue={values.subject} />
+          </p>
         </div>
         <div className={styles.sheet}>
-          <textarea name="message" aria-label="Your message" placeholder={hint} maxLength={MAX.message} defaultValue={values.message} {...wrong("message")} />
+          <textarea name="message" aria-label="Your message" placeholder="Tell me about the role, the project or your question." maxLength={MAX.message} defaultValue={values.message} {...wrong("message")} />
         </div>
         <p className={styles.phrase}>
           <label htmlFor="letter-email">
@@ -208,7 +203,8 @@ function Thanks({ name, email, onStartOver }: { name: string; email: string; onS
   const thanks = first.length > LONG_NAME ? "Thank you." : `Thanks, ${first}.`;
   return (
     <div ref={box} tabIndex={-1} className={styles.focus}>
-      <Tile as="div" tone="gold" className={styles.sent}>
+      {/* rr-block: the sender's name and address stay out of Plerdy's replays. */}
+      <Tile as="div" tone="gold" className={cn(styles.sent, "rr-block")}>
         <h1 className={styles.hi} style={{ "--letters": thanks.length } as CSSProperties}>
           {thanks}
         </h1>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/admin/admin-ui";
+import { AdminSection, PageHeader } from "@/components/admin/admin-ui";
 import { ChecklistForm } from "@/components/admin/checklist-form";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { ResourceForm } from "@/components/admin/resource-form";
@@ -25,16 +25,12 @@ export default async function EditPostPage({ params }: PageProps<"/admin/blog/po
   return (
     <>
       <PageHeader
-        eyebrow="Blog"
         title={post.title}
-        back={{ href: "/admin/blog/posts", label: "All posts" }}
+        back={{ href: "/blog/posts", label: "All posts" }}
         action={<DeleteButton action={deletePost.bind(null, id)} what={`the post ${post.title}`} />}
       />
       <ResourceForm fields={postFields(categories)} action={savePost.bind(null, id)} values={post} media={media} />
-      <section className="mt-16 flex flex-col gap-6 border-t border-line pt-10" aria-labelledby="tags-heading">
-        <h2 id="tags-heading" className="font-display text-2xl">
-          Tags
-        </h2>
+      <AdminSection id="tags-heading" title="Tags">
         <ChecklistForm
           legend="Tags of this post"
           options={tags.map((tag) => ({ id: tag.id, label: tag.name }))}
@@ -43,7 +39,7 @@ export default async function EditPostPage({ params }: PageProps<"/admin/blog/po
           submitLabel="Save tags"
           empty="No tags yet: add them under Blog tags first."
         />
-      </section>
+      </AdminSection>
     </>
   );
 }

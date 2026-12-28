@@ -68,6 +68,16 @@ def login_rate_limiter(redis: Redis, settings: Settings) -> RateLimiter:
     )
 
 
+def reset_email_rate_limiter(redis: Redis, settings: Settings) -> RateLimiter:
+    """Requests for a password reset email, as many as failed logins."""
+    return RateLimiter(
+        redis,
+        name="auth:reset-emails",
+        max_hits=settings.login_max_attempts,
+        window_seconds=settings.login_window_seconds,
+    )
+
+
 def contact_rate_limiter(redis: Redis, settings: Settings) -> RateLimiter:
     """Contact form messages."""
     return RateLimiter(

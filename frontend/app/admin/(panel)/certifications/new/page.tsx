@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "New certification" };
 export default async function NewCertificationPage() {
   return (
     <>
-      <PageHeader eyebrow="Certifications" title="New certification" back={{ href: "/admin/certifications", label: "All certifications" }} />
+      <PageHeader title="New certification" back={{ href: "/certifications", label: "All certifications" }} />
       <ResourceForm
         fields={CERTIFICATIONS_FIELDS}
         action={saveCertification.bind(null, null)}

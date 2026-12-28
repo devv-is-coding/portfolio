@@ -71,7 +71,7 @@ For a lost or broken database, or a move to another host.
 6. **Check the site:**
    - `https://portfolio-backend-d84362e9.fastapicloud.dev/health` answers `{"status":"ok"}`.
    - The home page, a project and the about page show content. Pages come from Vercel's cache for up to an hour; redeploy the frontend on Vercel to refresh them at once.
-   - Sign in to `/admin` and send yourself a message through `/contact`.
+   - Sign in at `https://admin.example.com` and send yourself a message through `/contact`.
 7. **Back up the new database** (`deploy/database/backup.sh`) and delete `backend/.env.restore`.
 
 ## Undo a bad admin change

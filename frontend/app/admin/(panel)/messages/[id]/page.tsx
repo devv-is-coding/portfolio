@@ -24,31 +24,37 @@ export default async function MessagePage({ params }: PageProps<"/admin/messages
   return (
     <>
       <PageHeader
-        eyebrow="Message"
         title={subject}
-        back={{ href: "/admin/messages", label: "All messages" }}
+        back={{ href: "/messages", label: "All messages" }}
         action={<DeleteButton action={deleteMessage.bind(null, id)} what={`the message from ${message.name}`} />}
       />
-      <dl className="mb-8 grid max-w-3xl gap-x-8 gap-y-2 text-sm sm:grid-cols-[8rem_1fr]">
-        <dt className="text-muted">From</dt>
-        <dd>
-          {message.name} &lt;{message.email}&gt;
-        </dd>
-        <dt className="text-muted">Received</dt>
-        <dd>{formatDate(message.created_at)}</dd>
-        {message.ip_address && (
-          <>
-            <dt className="text-muted">IP address</dt>
-            <dd className="font-mono">{message.ip_address}</dd>
-          </>
-        )}
-      </dl>
-      {/* Plain text from a visitor: rendered as text (React escapes it), keeping line breaks. */}
-      <p className="mb-8 max-w-3xl rounded-card border border-line bg-ink-raised p-6 whitespace-pre-wrap">{message.message}</p>
-      <ButtonLink href={reply} variant="secondary" size="sm" className="mb-10">
-        Reply by email
-      </ButtonLink>
-      <ResourceForm fields={MESSAGE_FIELDS} action={saveMessageStatus.bind(null, id)} values={message} submitLabel="Save status" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        {/* Plain text from a visitor: rendered as text (React escapes it), keeping line breaks. */}
+        <p className="rounded-card border border-line p-6 text-lg break-words whitespace-pre-wrap">{message.message}</p>
+        <div className="flex flex-col gap-6 rounded-card bg-ink-raised p-5">
+          <dl className="flex flex-col gap-4 text-sm">
+            <div>
+              <dt className="text-muted">From</dt>
+              <dd className="font-semibold break-words">{message.name}</dd>
+              <dd className="break-all">{message.email}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">Received</dt>
+              <dd>{formatDate(message.created_at)}</dd>
+            </div>
+            {message.ip_address && (
+              <div>
+                <dt className="text-muted">IP address</dt>
+                <dd className="font-mono">{message.ip_address}</dd>
+              </div>
+            )}
+          </dl>
+          <ButtonLink href={reply} variant="secondary">
+            Reply by email
+          </ButtonLink>
+          <ResourceForm fields={MESSAGE_FIELDS} action={saveMessageStatus.bind(null, id)} values={message} submitLabel="Save status" />
+        </div>
+      </div>
     </>
   );
 }

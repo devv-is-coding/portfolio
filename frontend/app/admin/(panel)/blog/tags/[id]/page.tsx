@@ -17,9 +17,8 @@ export default async function EditTagPage({ params }: PageProps<"/admin/blog/tag
   return (
     <>
       <PageHeader
-        eyebrow="Tags"
         title={item.name}
-        back={{ href: "/admin/blog/tags", label: "All tags" }}
+        back={{ href: "/blog/tags", label: "All tags" }}
         action={<DeleteButton action={deleteTag.bind(null, id)} what={`the tag ${item.name}`} />}
       />
       <ResourceForm fields={TAGS_FIELDS} action={saveTag.bind(null, id)} values={item} />

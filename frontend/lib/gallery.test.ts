@@ -137,6 +137,6 @@ describe("pagePictures", () => {
 describe("gallery addresses", () => {
   it("has one page per folder, the gallery itself without an id", () => {
     expect([galleryHref("dorm", null), galleryHref("dorm", 4)]).toEqual(["/projects/dorm/gallery", "/projects/dorm/gallery/4"]);
-    expect([adminGalleryHref(7, null), adminGalleryHref(7, 4)]).toEqual(["/admin/projects/7/gallery", "/admin/projects/7/gallery/4"]);
+    expect([adminGalleryHref(7, null), adminGalleryHref(7, 4)]).toEqual(["/projects/7/gallery", "/projects/7/gallery/4"]);
   });
 });

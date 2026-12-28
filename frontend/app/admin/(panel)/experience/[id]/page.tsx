@@ -17,9 +17,8 @@ export default async function EditJobPage({ params }: PageProps<"/admin/experien
   return (
     <>
       <PageHeader
-        eyebrow="Experience"
         title={item.position}
-        back={{ href: "/admin/experience", label: "All experience" }}
+        back={{ href: "/experience", label: "All experience" }}
         action={<DeleteButton action={deleteJob.bind(null, id)} what={`the job ${item.position}`} />}
       />
       <ResourceForm fields={EXPERIENCE_FIELDS} action={saveJob.bind(null, id)} values={item} />

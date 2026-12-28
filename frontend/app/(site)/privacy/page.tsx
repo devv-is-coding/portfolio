@@ -20,7 +20,7 @@ export const metadata = pageMetadata({
   description: `What personal data ${SITE.name}'s site collects, why, for how long, and your rights under the Philippine Data Privacy Act.`,
 });
 
-const UPDATED = TURNSTILE_SITE_KEY ? "28 December 2026" : "2 December 2026";
+const UPDATED = "28 December 2026";
 
 // The retention periods are enforced by the API's purge (backend app/services/retention.py):
 // change both together. docs/privacy.md has the full data map behind this page.
@@ -33,14 +33,17 @@ const POLICY = `
 
 **When you send a message** through the contact form: your name, email address, the subject (optional), your message, and your IP address.${TURNSTILE_SITE_KEY && SPAM_CHECK}
 
-**When you only read the site:** no cookies and no tracking across sites. Visits are counted by Vercel Web Analytics, which uses no cookies and keeps no data that identifies you. The hosting providers see your IP address to deliver the pages and to block attacks, as every website's host does.
+**When you read the site:** Plerdy shows me how the pages are used. It records your clicks, scrolling and mouse movements, which I can watch as a replay of your visit, together with your IP address, the page you came from and technical details of your browser. From those details it makes an ID and keeps it in your browser's storage, to recognize you when you come back. What you type is hidden in the recording. Plerdy works under [its own privacy terms](https://www.plerdy.com/privacy-policy/). To keep it off, turn on "Do Not Track" in your browser.
 
-The admin area sets cookies only for my own login. Nothing else on the site sets any.
+Visits are also counted by Vercel Web Analytics, which uses no cookies and keeps no data that identifies you. The hosting providers see your IP address to deliver the pages and to block attacks, as every website's host does.
+
+The only cookies are those of the admin area, for my own login.
 
 ## Why
 
 - **Your name, email, subject and message:** to read and answer your message. Sending it is your request for a reply, which is the basis for processing it (Data Privacy Act, Section 12(b)).
 - **Your IP address:** to stop spam and abuse of the form, a legitimate interest in keeping the site working (Section 12(f)).
+- **The recording of your visit:** to see what works on the site and what doesn't, a legitimate interest in improving it (Section 12(f)).
 
 Nothing is used for advertising, sold, or shared with anyone for their own purposes.
 
@@ -59,6 +62,7 @@ These services store or carry the data for me, under their own security and priv
 - **Layerbase** stores the database where messages are kept.
 - **FastAPI Cloud** runs the API that receives the form.
 - **Vercel** hosts the site, its firewall and the visit counter.
+- **Plerdy** records how the pages are used, and keeps those recordings for me.
 - **Resend** delivers the email copy of each message to me.${TURNSTILE_SITE_KEY && "\n- **Cloudflare** checks that a person is writing the message."}
 - **Sentry** receives error reports from the site and the API. They are set up to leave out personal data: no cookies, form contents or IP addresses.
 

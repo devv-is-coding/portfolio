@@ -21,9 +21,8 @@ export default async function EditSkillPage({ params }: PageProps<"/admin/skills
   return (
     <>
       <PageHeader
-        eyebrow="Skills"
         title={skill.name}
-        back={{ href: "/admin/skills", label: "All skills" }}
+        back={{ href: "/skills", label: "All skills" }}
         action={<DeleteButton action={deleteSkill.bind(null, id)} what={`the skill ${skill.name}`} />}
       />
       <ResourceForm fields={SKILL_FIELDS} action={saveSkill.bind(null, id)} values={skill} media={media} />

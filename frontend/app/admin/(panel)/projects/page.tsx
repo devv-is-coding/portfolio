@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DataTable, PageHeader } from "@/components/admin/admin-ui";
+import { StatusTag } from "@/components/admin/status-tag";
 import { ButtonLink } from "@/components/ui/button-link";
-import { statusLabel } from "@/lib/admin/options";
 import { asAdmin } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
 import { ListPagination } from "@/components/admin/list-pagination";
@@ -19,33 +19,33 @@ export default async function ProjectsAdminPage({ searchParams }: PageProps<"/ad
   const list = await asAdmin((api) =>
     api.GET("/admin/projects", { params: { query: { page, size: ADMIN_PAGE_SIZE, sort: "display_order" } } }),
   );
-  keepPageInRange(list, "/admin/projects");
+  keepPageInRange(list, "/projects");
   const { items } = list;
   return (
     <>
       <PageHeader
-        eyebrow="Content"
         title="Projects"
         action={
-          <ButtonLink href="/admin/projects/new" size="sm">
+          <ButtonLink href="/projects/new" size="sm">
             New project
           </ButtonLink>
         }
       />
       <DataTable
         items={items}
-        href={(project) => `/admin/projects/${project.id}`}
+        href={(project) => `/projects/${project.id}`}
+        thumbnail={(project) => project.thumbnail}
         empty="No projects yet"
         columns={[
           { label: "Title", value: (project) => project.title },
-          { label: "Type", value: (project) => projectTypeLabel(project.project_type) },
-          { label: "Status", value: (project) => statusLabel(project.status) },
-          { label: "Featured", value: (project) => (project.is_featured ? "Yes" : "—") },
-          { label: "Published", value: (project) => (project.published_at ? formatDate(project.published_at) : "—") },
-          { label: "Order", value: (project) => project.display_order },
+          { label: "Type", value: (project) => projectTypeLabel(project.project_type), minor: true },
+          { label: "Status", value: (project) => <StatusTag status={project.status} /> },
+          { label: "Featured", value: (project) => (project.is_featured ? "Yes" : "—"), minor: true },
+          { label: "Published", value: (project) => (project.published_at ? formatDate(project.published_at) : "—"), minor: true, nowrap: true },
+          { label: "Order", value: (project) => project.display_order, minor: true },
         ]}
       />
-      <ListPagination path="/admin/projects" list={list} />
+      <ListPagination path="/projects" list={list} />
     </>
   );
 }

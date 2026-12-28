@@ -9,11 +9,14 @@ import pytest
 from fastapi import BackgroundTasks
 
 from app.core.imagekit import ImageKitConfig
+from app.routers.auth import get_reset_link_sender
 from app.routers.contact import get_notifier
 from app.routers.media import get_file_deleter
+from app.tasks import auth as auth_tasks
 from app.tasks import contact as contact_tasks
 from app.tasks import inline as inline_tasks
 from app.tasks import media as media_tasks
+from app.tasks.auth import enqueue_reset_link, send_reset_link_in_api
 from app.tasks.contact import enqueue_notification, notify_admin_in_api
 from app.tasks.inline import run_with_retries
 from app.tasks.media import delete_file_in_api, enqueue_delete_file
@@ -172,6 +175,44 @@ def test_api_runner_sends_the_contact_email_after_the_response() -> None:
     assert task.args[0] == NOTIFICATION
 
 
+RESET_LINK = "https://admin.example.com/login/reset#a.b.c"
+
+
+async def test_the_api_sends_the_reset_link_itself() -> None:
+    smtp = FakeSmtp()
+
+    await send_reset_link_in_api("admin@example.com", RESET_LINK, SMTP_CONFIG, smtp)
+
+    assert ("send", "admin@example.com") in smtp.calls
+
+
+@pytest.mark.parametrize("missing", [{"admin_url": None}, {"smtp_host": None}])
+def test_reset_links_need_smtp_and_the_admin_address(missing: dict[str, None]) -> None:
+    settings = IsolatedSettings(**{**SMTP, "admin_url": "https://admin.example.com", **missing})
+
+    assert get_reset_link_sender(settings, BackgroundTasks()) is None
+
+
+def test_the_reset_link_is_built_from_the_admin_address(monkeypatch: pytest.MonkeyPatch) -> None:
+    queued: list[tuple[str, str]] = []
+    monkeypatch.setattr(
+        auth_tasks.send_reset_link, "delay", lambda *args: queued.append((args[0], args[1]))
+    )
+    settings = IsolatedSettings(admin_url="https://admin.example.com", **SMTP)
+    background = BackgroundTasks()
+
+    for runner in ("celery", "api"):
+        chosen = settings.model_copy(update={"task_runner": runner})
+        send = get_reset_link_sender(chosen, background)
+        assert send is not None
+        send("admin@example.com", "a.b.c")
+
+    assert queued == [("admin@example.com", RESET_LINK)]
+    [task] = background.tasks
+    assert task.func is send_reset_link_in_api
+    assert task.args[:2] == ("admin@example.com", RESET_LINK)
+
+
 def test_a_broken_broker_never_fails_the_request(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -181,14 +222,17 @@ def test_a_broken_broker_never_fails_the_request(
 
     monkeypatch.setattr(media_tasks.delete_file, "delay", misconfigured)
     monkeypatch.setattr(contact_tasks.notify_admin, "delay", misconfigured)
+    monkeypatch.setattr(auth_tasks.send_reset_link, "delay", misconfigured)
 
     with caplog.at_level(logging.ERROR):
         enqueue_delete_file("abc123")
         enqueue_notification(NOTIFICATION)
+        enqueue_reset_link("admin@example.com", RESET_LINK)
 
     assert [record.getMessage() for record in caplog.records] == [
         "Could not queue the ImageKit deletion of file abc123",
         "Could not queue the email for contact message 7",
+        "Could not queue the password reset email",
     ]
 
 

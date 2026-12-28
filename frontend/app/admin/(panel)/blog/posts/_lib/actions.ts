@@ -18,7 +18,7 @@ export async function savePost(id: number | null, _state: FormState, formData: F
     return adminWrite({
       call: (api) => api.POST("/admin/blog/posts", { body: body as Schemas["BlogPostCreate"] }),
       tags: TAGS,
-      redirectTo: (post) => `/admin/blog/posts/${post.id}`,
+      redirectTo: (post) => `/blog/posts/${post.id}`,
     });
   }
   return adminWrite({
@@ -35,7 +35,7 @@ export async function deletePost(id: number): Promise<void> {
   await adminDelete({
     call: (api) => api.DELETE("/admin/blog/posts/{post_id}", { params: { path: { post_id: id } } }),
     tags: TAGS,
-    redirectTo: "/admin/blog/posts",
+    redirectTo: "/blog/posts",
   });
 }
 

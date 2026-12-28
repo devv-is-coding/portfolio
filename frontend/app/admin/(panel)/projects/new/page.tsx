@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "New project" };
 export default async function NewProjectPage() {
   return (
     <>
-      <PageHeader eyebrow="Projects" title="New project" back={{ href: "/admin/projects", label: "All projects" }} />
+      <PageHeader title="New project" back={{ href: "/projects", label: "All projects" }} />
       <ResourceForm
         fields={PROJECT_FIELDS}
         action={saveProject.bind(null, null)}
