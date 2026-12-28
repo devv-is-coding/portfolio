@@ -33,7 +33,9 @@ RUN mkdir -p public
 # NEXT_PUBLIC_* values are inlined into the browser bundle at build time,
 # so they must be build args, not runtime env vars.
 ARG NEXT_PUBLIC_API_URL=http://localhost:8000
+ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} \
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY=${NEXT_PUBLIC_TURNSTILE_SITE_KEY} \
     NEXT_OUTPUT=standalone
 RUN npm run build
 

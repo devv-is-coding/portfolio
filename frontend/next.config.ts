@@ -10,11 +10,13 @@ const isProduction = process.env.NODE_ENV === "production";
  * rules out Partial Prerendering and caching, so scripts and styles allow 'unsafe-inline'
  * (Next.js inlines its bootstrap). Everything else is locked down. Production only: `next dev`
  * needs eval and websockets. ImageKit serves the media (ik.imagekit.io) and takes the admin's
- * uploads (upload.imagekit.io); a custom ImageKit domain must be added here.
+ * uploads (upload.imagekit.io); a custom ImageKit domain must be added here. The contact form's
+ * spam check is a script and a frame from Cloudflare (challenges.cloudflare.com).
  */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+  "frame-src https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https://ik.imagekit.io",
   "font-src 'self'",

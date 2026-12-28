@@ -1053,7 +1053,8 @@ export interface paths {
         /**
          * Send Message
          * @description Send a message to the site owner. Answers 202 with no body; after too many
-         *     messages from one IP, 429 with `Retry-After`. A repeat with the same
+         *     messages from one IP, 429 with `Retry-After`; without a good Turnstile token, 403
+         *     `human_check_failed` (only where Turnstile is set up). A repeat with the same
          *     `Idempotency-Key` answers 202 again without storing, sending or counting it.
          */
         post: operations["send_message_contact_post"];
@@ -1570,6 +1571,11 @@ export interface components {
              * @description Spam trap: hide this field from people and leave it empty.
              */
             website?: string | null;
+            /**
+             * Turnstile Token
+             * @description Cloudflare Turnstile's token. Needed when the API has a Turnstile key.
+             */
+            turnstile_token?: string | null;
         };
         /** ContactMessageRead */
         ContactMessageRead: {
@@ -6990,6 +6996,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Unprocessable Content */

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { type CSSProperties, type FormEvent, useActionState, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SiteButton } from "@/components/site/site-button";
 import { Tile } from "@/components/site/tile";
+import { useHumanCheck } from "@/hooks/use-human-check";
 import { useIdempotencyKey } from "@/hooks/use-idempotency-key";
 import { PHONE_QUERY } from "@/lib/screen";
 import { SITE } from "@/lib/site";
@@ -17,6 +18,8 @@ const EMPTY: ContactValues = { name: "", email: "", subject: "", message: "" };
 const ALERT = "letter-problem";
 // Longer first names than this would make the thanks too small to read.
 const LONG_NAME = 24;
+const NO_CHECK =
+  "The spam check didn't finish. If it shows a box, tick it, then press Send again. If it doesn't, a content blocker may stop it: write to my email address instead.";
 
 // What was typed stays while the visitor looks around the site.
 let remembered = EMPTY;
@@ -44,20 +47,28 @@ function OneLetter({ isAnother, onStartOver }: { isAnother: boolean; onStartOver
   // One key per letter: a second try after an error whose request did get through isn't
   // stored or emailed twice.
   const idempotency = useIdempotencyKey();
+  const checkBox = useRef<HTMLDivElement>(null);
+  const human = useHumanCheck(checkBox);
   const [state, action, isPending] = useActionState<LetterState, FormData>(
     async (_previous, data) => {
       idempotency.attach(data);
       const typed = valuesOf(data);
+      if (!(await human.attach(data))) {
+        return { status: "failed", error: NO_CHECK, fieldErrors: {}, values: typed };
+      }
       try {
         const result = await sendMessage({ status: "idle" }, data);
         if (result.status !== "sent") {
+          human.renew();
           return result;
         }
+        human.stop();
         remembered = EMPTY;
         return { status: "sent", name: typed.name.trim(), email: typed.email.trim() };
       } catch {
         // The connection dropped: keep the text and its key, so sending again is safe even if
         // the first try reached the server.
+        human.renew();
         return { status: "failed", error: "The connection dropped while sending. Check it and press Send again.", fieldErrors: {}, values: typed };
       }
     },
@@ -91,6 +102,8 @@ function OneLetter({ isAnother, onStartOver }: { isAnother: boolean; onStartOver
     if (found) {
       setHasAsked(true);
       focusOn(form.current, found.fields[0]);
+    } else {
+      human.start();
     }
   }
 
@@ -104,7 +117,7 @@ function OneLetter({ isAnother, onStartOver }: { isAnother: boolean; onStartOver
   return (
     <Tile as="div" tone="gold" className={styles.letter}>
       <h1 className="sr-only">Get in touch</h1>
-      <form ref={form} action={action} onSubmit={check} onInput={remember} noValidate>
+      <form ref={form} action={action} onSubmit={check} onInput={remember} onFocus={human.start} noValidate>
         <div className={styles.dear}>
           <p className={styles.hi}>Hi {SITE.name.split(" ")[0]},</p>
           <p className={styles.open}>{SITE.availability}</p>
@@ -149,6 +162,7 @@ function OneLetter({ isAnother, onStartOver }: { isAnother: boolean; onStartOver
           <label htmlFor="letter-website">Leave this empty</label>
           <input id="letter-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
         </div>
+        <div ref={checkBox} className={styles.check} data-shown={human.needsVisitor || undefined} />
         <div className={styles.send}>
           <SiteButton type="submit" aria-disabled={isPending}>
             {isPending ? "Sending…" : "Send message"}

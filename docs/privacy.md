@@ -10,6 +10,7 @@ How the site handles personal data, behind the public policy at [`/privacy`](../
 | IP address of a contact message | Same | `contact_messages.ip_address`; a per-IP counter in Redis for one hour | 30 days, then erased | Spam and abuse (Sec. 12(f): legitimate interest) |
 | Admin email, password hash, login tokens | The owner | `users`, `refresh_tokens` | Tokens deleted 7 days after they expire | Admin login |
 | Audit log: admin actions and login attempts, with IP addresses | The owner (and anyone trying to log in) | `audit_logs` | 1 year, then deleted | Security: investigating a break-in |
+| IP address and browser details, for the spam check | Visitors who begin to fill in the contact form, once Turnstile is on | Cloudflare; nothing is stored here | Cloudflare's terms | Spam and abuse (Sec. 12(f)) |
 | Visit counts | Visitors | Vercel Web Analytics and Speed Insights | Vercel's terms | Aggregate traffic and speed; no cookies, no identifiers |
 | IP address of every request | Visitors | Vercel and FastAPI Cloud platform logs (Vercel keeps runtime logs 1 hour on Hobby) | The hosts' terms | Delivering pages, firewall |
 
@@ -23,6 +24,7 @@ Not collected: no accounts for visitors, no cookies on public pages (the admin's
 | FastAPI Cloud | API hosting | Requests to the API, incl. contact form contents and IPs in transit |
 | Vercel | Site hosting, firewall, analytics | Every page request (IP, user agent) |
 | Resend | Email delivery | Each contact message, sent to the owner |
+| Cloudflare Turnstile | Spam check of the contact form | IP address and browser details of who begins to write, never the message |
 | Sentry | Errors and logs | Error reports and warnings, without personal data |
 | ImageKit | Pictures and PDFs | No visitor data (the files are the owner's) |
 

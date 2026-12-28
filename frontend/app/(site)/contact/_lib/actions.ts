@@ -5,6 +5,7 @@ import { ApiError } from "@/lib/api/errors";
 import { isDatabaseDown } from "@/lib/api/status";
 import { clientIp } from "@/lib/request";
 import { idempotencyHeader } from "@/lib/idempotency";
+import { TURNSTILE_FIELD } from "@/lib/turnstile";
 
 export type ContactValues = { name: string; email: string; subject: string; message: string };
 
@@ -26,7 +27,8 @@ function failureMessage(error: unknown): string {
 
 /**
  * Sends the contact form to the API with the visitor's IP (the API limits messages per IP).
- * `website` is the API's spam trap: people never see it, bots fill it in.
+ * `website` is the API's spam trap: people never see it, bots fill it in. The token of the
+ * spam check goes along only when there is one: the API checks it with Cloudflare.
  */
 export async function sendMessage(_state: ContactState, formData: FormData): Promise<ContactState> {
   const values: ContactValues = {
@@ -39,7 +41,7 @@ export async function sendMessage(_state: ContactState, formData: FormData): Pro
     await unwrap(
       apiClient({ clientIp: await clientIp() }).POST("/contact", {
         params: { header: idempotencyHeader(formData) },
-        body: { ...values, subject: values.subject || null, website: text(formData, "website") || null },
+        body: { ...values, subject: values.subject || null, website: text(formData, "website") || null, turnstile_token: text(formData, TURNSTILE_FIELD) || undefined },
       }),
     );
   } catch (error) {
