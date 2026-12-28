@@ -39,7 +39,7 @@ afterEach(async () => {
 });
 
 const field = (name: RegExp) => screen.getByLabelText<HTMLInputElement>(name);
-const NAME = /I'm/;
+const NAME = /your name/;
 const EMAIL = /Write back to me at/;
 const MESSAGE = /Your message/;
 const press = (user: UserEvent) => user.click(screen.getByRole("button", { name: "Send message" }));
@@ -129,20 +129,18 @@ describe("Letter", () => {
     expect(field(MESSAGE).getAttribute("aria-invalid")).toBe("true");
   });
 
-  it("asks for what matters to the chosen topic and sends it as the subject", async () => {
+  it("sends the subject in the visitor's own words", async () => {
     send.mockResolvedValue({ status: "sent" });
     const user = userEvent.setup();
     render(<Letter />);
-    expect(field(MESSAGE).placeholder).toBe("Tell me about the role, the project or your question.");
-    await user.click(screen.getByRole("radio", { name: "a job" }));
-    expect(field(MESSAGE).placeholder).toBe("The role, the company, and whether it's remote or on-site.");
+    await user.type(screen.getByRole("textbox", { name: /writing about/ }), "Your talk in Cebu & a coffee");
     await fillAndSend(user);
 
     await screen.findByText("Your message is sent.");
-    expect(sentForm(0).get("subject")).toBe("A job");
+    expect(sentForm(0).get("subject")).toBe("Your talk in Cebu & a coffee");
   });
 
-  it("needs no topic", async () => {
+  it("needs no subject", async () => {
     send.mockResolvedValue({ status: "sent" });
     const user = userEvent.setup();
     render(<Letter />);
