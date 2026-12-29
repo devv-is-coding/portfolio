@@ -19,7 +19,7 @@ export function ProjectArt({ pictures, skills, sizes }: ProjectArtProps) {
   const landscape = pictures.find((picture) => !isUpright(picture));
   const shown = landscape ? [landscape] : pictures;
   return (
-    <span data-clips aria-hidden="true" className={styles.art} data-shape={landscape ? "landscape" : "upright"} data-count={shown.length}>
+    <span data-clips data-rise aria-hidden="true" className={styles.art} data-shape={landscape ? "landscape" : "upright"} data-count={shown.length}>
       {shown.map((picture, index) => (
         // The same picture may be there twice.
         <MediaImage key={index} src={picture.url} alt="" width={picture.width} height={picture.height} sizes={sizes} loading="lazy" />

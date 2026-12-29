@@ -12,7 +12,7 @@ export async function SkillsLine() {
     return null;
   }
   return (
-    <SkillsBox>
+    <SkillsBox data-settle>
       <ul data-clips>
         {skills.map((skill) => (
           <li key={skill.id} data-skill={skill.slug}>
@@ -27,10 +27,13 @@ export async function SkillsLine() {
   );
 }
 
+/** `data-settle`: it slides into place with the others (globals.css). Not while it waits. */
+type BoxProps = { "data-settle"?: boolean; children?: ReactNode };
+
 /** The line itself: empty while the skills load, or with a message in it. */
-export function SkillsBox({ children }: { children?: ReactNode }) {
+export function SkillsBox({ children, ...props }: BoxProps) {
   return (
-    <Tile className={styles.skills}>
+    <Tile className={styles.skills} {...props}>
       <h2>Skills</h2>
       {children}
     </Tile>

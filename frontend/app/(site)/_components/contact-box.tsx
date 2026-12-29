@@ -12,7 +12,7 @@ import styles from "./board.module.css";
 export function ContactBox() {
   return (
     <SharedBox name="contact">
-      <Tile tone="gold" className={cn(styles.box, styles.call)}>
+      <Tile tone="gold" data-settle className={cn(styles.box, styles.call)}>
         <p>{SITE.availability}</p>
         <div>
           <h2 className={styles.huge}>

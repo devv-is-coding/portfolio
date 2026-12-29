@@ -207,6 +207,99 @@
   }
 }
 
+/*
+ * The first look at a page (V3.md, section 24), on devices of the levels medium and high
+ * (lib/motion-level.ts): the boxes slide together and the pictures in them come after. They only
+ * move, they never fade in: everything can be seen and used from the first moment. Not when the
+ * visitor comes from another page of the site; there the pages grow into each other.
+ */
+@keyframes settle {
+  from {
+    translate: var(--from, 0 28px);
+    scale: 0.97;
+  }
+}
+
+@keyframes rise {
+  from {
+    translate: 0 14cqh;
+  }
+}
+
+@keyframes zoom {
+  from {
+    scale: 1.12;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:is([data-level="medium"], [data-level="high"]) {
+    & [data-rise] img {
+      animation-name: rise;
+    }
+
+    & [data-zoom] img {
+      animation-name: zoom;
+    }
+
+    &:not([data-moved]) {
+      /* What starts outside the window must not make the page scroll. */
+      & [data-site] > main {
+        overflow: clip;
+      }
+
+      & [data-settle] {
+        animation: settle 0.6s var(--ease-glide) calc(var(--turn, 0) * 50ms) backwards;
+      }
+    }
+  }
+
+  [data-settle]:nth-child(2) {
+    --turn: 1;
+  }
+
+  [data-settle]:nth-child(3) {
+    --turn: 2;
+  }
+
+  [data-settle]:nth-child(n + 4) {
+    --turn: 3;
+  }
+}
+
+/* One screen that doesn't scroll: the pictures come with their boxes. */
+@media (min-width: 40.001em) and (min-height: 37.501em), (min-width: 62.501em) {
+  html:not([data-moved]) :is([data-rise], [data-zoom]) img {
+    animation-duration: 0.7s;
+    animation-timing-function: var(--ease-glide);
+    animation-delay: calc(var(--turn, 0) * 50ms);
+    animation-fill-mode: backwards;
+  }
+}
+
+/* Phones scroll: there a picture comes up while its box does, on every page. A browser that
+   can't tie the two together shows it in its place (an animation without a duration). */
+@media (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em) {
+  /* Only what can be on the first screen slides: the rest would cost time while the page loads. */
+  html[data-level]:not([data-moved]) [data-settle]:not(a:nth-child(-n + 2)) {
+    animation: none;
+  }
+
+  @supports (animation-timeline: view()) {
+    [data-settle] {
+      view-timeline: --box;
+    }
+
+    :is([data-rise], [data-zoom]) img {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --box;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
 /* On one screen that doesn't scroll, a swipe turns the page of a text (page-turner.tsx): it
    must not make the browser go back or bounce the page. */
 @media (min-width: 40.001em) and (min-height: 37.501em), (min-width: 62.501em) {

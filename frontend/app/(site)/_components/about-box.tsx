@@ -19,7 +19,7 @@ const LINES = 8;
 export function AboutBox() {
   return (
     <SharedBox name="about">
-      <Tile className={cn(styles.box, styles.path)}>
+      <Tile data-settle className={cn(styles.box, styles.path)}>
         <div className={styles.top}>
           <h2>
             <CoverLink href="/about">About me</CoverLink>
