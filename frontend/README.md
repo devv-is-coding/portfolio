@@ -78,4 +78,6 @@ Type: one family, Instrument Sans. `font-display` is its bold, narrow cut for he
 - Total blocking time < 200 ms (the lab stand-in for INP)
 - JavaScript ≤ 160 KB transferred per page
 
-Pages: `/`, `/about`, `/projects`, `/blog`, `/contact` (add new main pages to `pages`). Locally, `npm run build && npm run check:budgets` serves the build on port 3210 (the dev server owns 3000) against the API in `.env.local`. CI runs it in the Docker job against the production images (`LHCI_BASE_URL=http://localhost:3000`), so the pages are measured with a real API. Reports go to `.lighthouseci/` (gitignored).
+Each motion level is measured on a device it is made for, with the same limits: low on Lighthouse's slow phone (processor slowed 4 times), medium on a middle phone (3 times), high on a strong one (2 times).
+
+Pages: `/`, `/about`, `/projects`, `/blog`, `/contact` on low, `/` and `/projects` on medium and high (add new main pages to `pages`). Locally, `npm run build && npm run check:budgets` serves the build on port 3210 (the dev server owns 3000) against the API in `.env.local`. CI runs it in the Docker job against the production images (`LHCI_BASE_URL=http://localhost:3000`), so the pages are measured with a real API. One level alone: `npm run check:budgets -- medium`. Reports go to `.lighthouseci/<level>/` (gitignored).

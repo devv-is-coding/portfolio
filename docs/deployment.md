@@ -93,5 +93,5 @@ The Next.js app on Vercel (project root `frontend`), the backend on a server as 
 - `https://example.com/` and `https://admin.example.com/login` answer 200 over HTTPS; `http://` redirects to `https://`.
 - Response headers: `curl -I https://example.com/` shows `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options` and no `X-Powered-By`.
 - Sign in, publish a project: it appears on the site at once. Send the contact form: it appears in the admin inbox with your own IP address (not the server's).
-- Lighthouse against the live site: `cd frontend && LHCI_BASE_URL=https://example.com npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.js`.
+- Lighthouse against the live site: `cd frontend && LHCI_BASE_URL=https://example.com npm run check:budgets`.
 - API load test from another machine, against the production hosting (see `backend/README.md`, "Performance").
