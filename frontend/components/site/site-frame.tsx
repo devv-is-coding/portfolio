@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { WakeUp } from "@/components/api-status";
 import { EscapeKey } from "./escape-key";
+import { MotionLoader } from "./motion-loader";
 import { PicturesFadeIn } from "./pictures";
 import { SiteBar } from "./site-bar";
 import styles from "./site-frame.module.css";
@@ -16,6 +17,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       </main>
       <EscapeKey />
       <PicturesFadeIn />
+      <MotionLoader />
       <WakeUp />
     </div>
   );

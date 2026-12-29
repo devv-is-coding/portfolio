@@ -162,8 +162,9 @@
 /*
  * From page to page (components/site/page-frame.tsx): one fades into the other. A box both
  * pages share grows into its page and shrinks back into its box (shared-box.tsx). Clicks go
- * through to the new page meanwhile. On phones, where the two pages are seldom scrolled alike,
- * nothing travels: the whole screen fades from one to the other.
+ * through to the new page meanwhile. On phones only such a box travels, and the rest of the
+ * screen fades as a whole: pages are long there. React lets a box grow only when both its places
+ * are on the screen. On devices of the level low (lib/motion-level.ts) nothing travels.
  */
 ::view-transition {
   pointer-events: none;
@@ -190,11 +191,24 @@
   height: 100%;
   object-fit: cover;
   object-position: 0 0;
+  /* Shorter than the growing: the words of both don't stand over each other for long. */
+  animation-duration: 0.18s;
 }
 
 @media (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em) {
-  [data-site] [style*="view-transition-name"] {
+  [data-site] [data-page][style*="view-transition-name"] {
     view-transition-name: none !important;
+  }
+}
+
+html:not([data-level="medium"], [data-level="high"]) {
+  & [data-site] [style*="view-transition-name"] {
+    view-transition-name: none !important;
+  }
+
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation-duration: 0.2s;
   }
 }
 
@@ -204,6 +218,150 @@
 
   @starting-style {
     opacity: 0;
+  }
+}
+
+/*
+ * The first look at a page (V3.md, section 24), on devices of the levels medium and high
+ * (lib/motion-level.ts): the boxes slide together and the pictures in them come after. They only
+ * move, they never fade in: everything can be seen and used from the first moment. Not when the
+ * visitor comes from another page of the site; there the pages grow into each other.
+ */
+@keyframes settle {
+  from {
+    translate: var(--from, 0 28px);
+    scale: 0.97;
+  }
+}
+
+@keyframes rise {
+  from {
+    translate: 0 14cqh;
+  }
+}
+
+@keyframes zoom {
+  from {
+    scale: 1.12;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:is([data-level="medium"], [data-level="high"]) {
+    & [data-rise] img {
+      animation-name: rise;
+    }
+
+    & [data-zoom] img {
+      animation-name: zoom;
+    }
+
+    /* A box or a button gives way a little under the finger. */
+    --press: 0.98;
+    --press-button: 0.95;
+
+    &:not([data-moved]) {
+      /* What starts outside the window must not make the page scroll. */
+      & [data-site] > main {
+        overflow: clip;
+      }
+
+      & [data-settle] {
+        animation: settle 0.6s var(--ease-glide) calc(var(--turn, 0) * 50ms) backwards;
+      }
+    }
+  }
+
+  [data-settle]:nth-child(2) {
+    --turn: 1;
+  }
+
+  [data-settle]:nth-child(3) {
+    --turn: 2;
+  }
+
+  [data-settle]:nth-child(n + 4) {
+    --turn: 3;
+  }
+}
+
+/* One screen that doesn't scroll: the pictures come with their boxes. */
+@media (min-width: 40.001em) and (min-height: 37.501em), (min-width: 62.501em) {
+  html:not([data-moved]) :is([data-rise], [data-zoom]) img {
+    animation-duration: 0.7s;
+    animation-timing-function: var(--ease-glide);
+    animation-delay: calc(var(--turn, 0) * 50ms);
+    animation-fill-mode: backwards;
+  }
+}
+
+/* Phones scroll: there a picture comes up while its box does, on every page. A browser that
+   can't tie the two together shows it in its place (an animation without a duration). */
+@media (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em) {
+  /* Only what can be on the first screen slides: the rest would cost time while the page loads. */
+  html[data-level]:not([data-moved]) [data-settle]:not(a:nth-child(-n + 2)) {
+    animation: none;
+  }
+
+  @supports (animation-timeline: view()) {
+    [data-settle] {
+      view-timeline: --box;
+    }
+
+    :is([data-rise], [data-zoom]) img {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --box;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+/*
+ * Level high only (lib/pointer-depth.ts): a soft light follows the mouse over a project's box,
+ * below its words, and the portrait and the headline shift a little against each other. The light
+ * leaves the letters a contrast of 5:1 or more on every project colour.
+ */
+html[data-level="high"] {
+  & [data-light]::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 90cqw;
+    height: 90cqw;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.12), transparent);
+    opacity: 0;
+    pointer-events: none;
+    translate: calc(var(--light-x, 0px) - 50%) calc(var(--light-y, 0px) - 50%);
+    transition: opacity 0.3s;
+  }
+
+  & [data-light-on][data-light]::after,
+  & [data-light-on] [data-light]::after {
+    opacity: 1;
+  }
+
+  & [data-depth] {
+    transition: translate 0.6s var(--ease-glide);
+  }
+}
+
+/* On strong phones the portrait falls a little behind the page while it scrolls. */
+@keyframes lag {
+  to {
+    translate: 0 7vw;
+  }
+}
+
+@media (max-width: 40em) and (prefers-reduced-motion: no-preference), (max-height: 37.5em) and (max-width: 62.5em) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html[data-level="high"] img[data-depth] {
+      animation: lag linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
   }
 }
 

@@ -37,6 +37,8 @@ const POLICY = `
 
 Visits are also counted by Vercel Web Analytics, which uses no cookies and keeps no data that identifies you. The hosting providers see your IP address to deliver the pages and to block attacks, as every website's host does.
 
+The site shows more or less movement depending on how fast your device is. If it corrects its first guess, it keeps the result in your browser's storage for a week. It never leaves your device.
+
 The only cookies are those of the admin area, for my own login.
 
 ## Why

@@ -17,13 +17,13 @@ export async function WritingBox() {
     return null;
   }
   return (
-    <WritingTile>
+    <WritingTile data-settle>
       <ul className={styles.posts} data-count={items.length}>
         {items.map((post) => (
           <li key={post.id}>
             <Link href={`/blog/${post.slug}`} prefetch>
               {post.cover && (
-                <span data-clips className={styles.cover}>
+                <span data-clips data-zoom className={styles.cover}>
                   <MediaImage src={post.cover.url} alt="" width={post.cover.width} height={post.cover.height} sizes="(max-width: 640px) 120px, 12vw" loading="lazy" />
                 </span>
               )}
@@ -43,10 +43,13 @@ export async function WritingBox() {
   );
 }
 
+/** `data-settle`: it slides into place with the others (globals.css). Not while it waits. */
+type BoxProps = { "data-settle"?: boolean; children?: ReactNode };
+
 /** The box itself: empty while the posts load, or with a message in it. */
-export function WritingTile({ children }: { children?: ReactNode }) {
+export function WritingTile({ children, ...props }: BoxProps) {
   return (
-    <Tile className={cn(styles.box, styles.writing)}>
+    <Tile className={cn(styles.box, styles.writing)} {...props}>
       <h2>
         <CoverLink href="/blog">Writing</CoverLink>
       </h2>
