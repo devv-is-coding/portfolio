@@ -6,10 +6,10 @@ export const SITE = {
   url: "https://bendanodevinp.online",
   // The home page's title and description, also the defaults for Open Graph. Sized for search
   // results (lib/site.test.ts): a title of 50-60 characters and a description of 120-160 are
-  // shown whole, and both name the role and stack people search for.
-  title: "Devin Bendaño | Full-Stack Developer, FastAPI & Next.js",
+  // shown whole, and both name the role and the kind of work.
+  title: "Devin Bendaño | Full-Stack Developer, Web & Mobile Apps",
   description:
-    "Portfolio of Devin Bendaño, a full-stack developer in the Philippines building APIs, backend systems and web applications. Projects, writing and experience.",
+    "Devin Bendaño is a full-stack developer in the Philippines who builds web platforms, mobile apps, online stores and the APIs behind them. See the projects.",
   role: "Full-stack developer",
   // The sentence under the home page's headline.
   pitch: "I build web products end to end, from APIs and databases to the pages people use.",
