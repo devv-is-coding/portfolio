@@ -1,7 +1,6 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Button } from "@/components/ui/button";
 import { logout } from "@/lib/auth/actions";
 import { siteOrigin, visitorHost } from "@/lib/auth/admin-host";
 import { SITE } from "@/lib/site";
@@ -16,22 +15,14 @@ export const instant = false;
 export default function PanelLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="flex flex-1 flex-col md:flex-row">
-      <aside className="flex flex-col border-b border-line bg-ink-raised px-5 py-3 md:sticky md:top-0 md:h-svh md:w-56 md:shrink-0 md:gap-5 md:overflow-y-auto md:border-r md:border-b-0 md:px-3 md:py-5">
-        <AdminMenu
-          brand={
-            <Suspense fallback={<SiteName href="/" />}>
-              <SiteLink />
-            </Suspense>
-          }
-          logout={
-            <form action={logout}>
-              <Button type="submit" variant="ghost" size="sm" className="px-3">
-                Log out
-              </Button>
-            </form>
-          }
-        />
-      </aside>
+      <AdminMenu
+        brand={
+          <Suspense fallback={<SiteName href="/" />}>
+            <SiteLink />
+          </Suspense>
+        }
+        logout={logout}
+      />
       <main id="main" className="min-w-0 flex-1 px-5 py-6 sm:px-8 lg:px-10">
         {children}
       </main>
@@ -48,7 +39,7 @@ async function SiteLink() {
 
 function SiteName({ href }: { href: string }) {
   return (
-    <Link href={href} className="font-display text-2xl md:px-3">
+    <Link href={href} className="font-display text-2xl whitespace-nowrap md:pl-3">
       {SITE.name}
       <span className="text-accent">.</span>
     </Link>

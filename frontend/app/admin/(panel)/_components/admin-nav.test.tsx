@@ -8,11 +8,12 @@ const { page, unreadMessageCount } = vi.hoisted(() => ({ page: { path: "/" }, un
 vi.mock("next/navigation", () => ({ usePathname: () => page.path }));
 vi.mock("../_lib/unread", () => ({ unreadMessageCount }));
 
-const menu = () => <AdminMenu brand="Site" logout={<button type="button">Log out</button>} />;
+const menu = () => <AdminMenu brand="Site" logout={vi.fn()} />;
 
 beforeEach(() => {
   page.path = "/";
   unreadMessageCount.mockResolvedValue(0);
+  localStorage.clear();
 });
 afterEach(cleanup);
 
@@ -56,6 +57,20 @@ describe("AdminMenu", () => {
     page.path = "/admin/media";
     rerender(menu());
     expect(shown()).toEqual(["Dashboard", "Messages", "Media", "Settings", "Password"]);
+  });
+
+  it("folds to its icons, keeps the names for screen readers and remembers it", async () => {
+    const { unmount } = render(menu());
+    const fold = () => screen.getByRole("button", { name: "Show icons only" });
+    await userEvent.click(fold());
+    expect(fold().getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("link", { name: "Dashboard" }).title).toBe("Dashboard");
+
+    unmount();
+    render(menu());
+    expect(fold().getAttribute("aria-pressed")).toBe("true");
+    await userEvent.click(fold());
+    expect(fold().getAttribute("aria-pressed")).toBe("false");
   });
 
   it("says how many messages are unread", async () => {
