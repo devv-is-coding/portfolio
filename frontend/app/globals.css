@@ -318,6 +318,53 @@ html:not([data-level="medium"], [data-level="high"]) {
   }
 }
 
+/*
+ * Level high only (lib/pointer-depth.ts): a soft light follows the mouse over a project's box,
+ * below its words, and the portrait and the headline shift a little against each other. The light
+ * leaves the letters a contrast of 5:1 or more on every project colour.
+ */
+html[data-level="high"] {
+  & [data-light]::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 90cqw;
+    height: 90cqw;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.12), transparent);
+    opacity: 0;
+    pointer-events: none;
+    translate: calc(var(--light-x, 0px) - 50%) calc(var(--light-y, 0px) - 50%);
+    transition: opacity 0.3s;
+  }
+
+  & [data-light-on][data-light]::after,
+  & [data-light-on] [data-light]::after {
+    opacity: 1;
+  }
+
+  & [data-depth] {
+    transition: translate 0.6s var(--ease-glide);
+  }
+}
+
+/* On strong phones the portrait falls a little behind the page while it scrolls. */
+@keyframes lag {
+  to {
+    translate: 0 7vw;
+  }
+}
+
+@media (max-width: 40em) and (prefers-reduced-motion: no-preference), (max-height: 37.5em) and (max-width: 62.5em) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html[data-level="high"] img[data-depth] {
+      animation: lag linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+  }
+}
+
 /* On one screen that doesn't scroll, a swipe turns the page of a text (page-turner.tsx): it
    must not make the browser go back or bounce the page. */
 @media (min-width: 40.001em) and (min-height: 37.501em), (min-width: 62.501em) {

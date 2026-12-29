@@ -59,7 +59,7 @@
   overflow: hidden;
   border-radius: var(--round);
   background: var(--c);
-  transition: scale 0.25s var(--ease);
+  transition: scale 0.25s var(--ease), transform 0.35s var(--ease);
 }
 
 .card:active {
@@ -156,6 +156,7 @@
 }
 
 .label {
+  z-index: 1; /* above the light */
   display: flex;
   flex: none;
   align-items: end;

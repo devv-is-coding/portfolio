@@ -4,8 +4,8 @@ import { useEffect } from "react";
 import { PAGE_CHANGE_EVENT } from "@/lib/motion-level";
 
 /**
- * Brings in lib/motion.ts when the visitor first scrolls or goes to another page: never
- * with the page itself, whose scripts stay as few as they were. Once, in the frame.
+ * Brings in lib/motion.ts when the visitor first scrolls, moves the mouse or goes to another
+ * page: never with the page itself, whose scripts stay as few as they were. Once, in the frame.
  */
 export function MotionLoader() {
   useEffect(() => {
@@ -18,7 +18,7 @@ export function MotionLoader() {
         void import("@/lib/motion").then(({ startMotion }) => startMotion(signal));
       }
     };
-    for (const name of ["scroll", PAGE_CHANGE_EVENT]) {
+    for (const name of ["scroll", "pointermove", PAGE_CHANGE_EVENT]) {
       window.addEventListener(name, load, { signal });
     }
     return () => isHere.abort();

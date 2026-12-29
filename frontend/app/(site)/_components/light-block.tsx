@@ -22,7 +22,7 @@ export function LightBlock() {
         {SITE.role}
       </p>
       {/* Every word stays whole. Where the block is narrow each gets a line of its own. */}
-      <h1>
+      <h1 data-depth={-3}>
         <span className={styles.line}>
           <span className={styles.word}>Building</span> <span className={styles.word}>systems,</span>
         </span>{" "}
@@ -48,7 +48,7 @@ export function LightBlock() {
       <span data-clips className={styles.portrait}>
         {/* The largest paint: loaded at once. Not preloaded: the hint would travel with every link
             to the home page and every page would download it. */}
-        <EagerImage {...PORTRAIT} sizes={PORTRAIT_SIZES} fetchPriority="high" />
+        <EagerImage {...PORTRAIT} data-depth={8} sizes={PORTRAIT_SIZES} fetchPriority="high" />
       </span>
     </Tile>
   );

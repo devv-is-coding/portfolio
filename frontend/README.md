@@ -63,7 +63,7 @@ Type: one family, Instrument Sans. `font-display` is its bold, narrow cut for he
 
 - Public site: `components/site/` (frame, menu, boxes, collage, large pictures, turning pages) with style modules beside the components. Sizes come from the variables in `site-frame.module.css`: `--u` grows with the window, `--gap`, `--bar`, `--h`, `--pad`, `--round`.
 - Admin: `components/admin/` and `components/ui/`, with Tailwind classes.
-- Motion is CSS only: a page fades into the next one and a box grows into its page (view transitions); on phones the whole screen fades, in Safari the new page fades in. `prefers-reduced-motion` turns all movement off.
+- Motion comes in three levels, chosen by the device (`lib/motion-level.ts`): low (fades only), medium (boxes slide together, grow into their page and give way to a touch) and high (also tilt, light and depth). The site measures real frames and lowers the level when they are slow (`lib/motion-watch.ts`). Try one with `?motion=low`, `medium` or `high`; it holds for the tab. In Safari pages fade instead of boxes growing. `prefers-reduced-motion` turns all movement off.
 - A page change is only smooth when the next page is already there: links to pages have `prefetch`, and pictures that load at once go through `EagerImage`. `npm run dev` never prefetches, so judge movement on a production build.
 
 `npm run dev` or a production build in one terminal, then `node scripts/check-site.mjs --site <address>` looks at every page at 37 screen sizes and lists what scrolls, is cut off, overlaps or is too small to tap (needs `npm install -g @playwright/cli`).
