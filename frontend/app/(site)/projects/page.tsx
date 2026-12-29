@@ -21,7 +21,7 @@ import { SkillPicker } from "./_components/skill-picker";
 export const metadata = pageMetadata({
   path: "/projects",
   title: "Web & Software Projects",
-  description: `Projects by ${SITE.name}, a full-stack developer in the Philippines: what each one does, the tools behind it, screenshots and links.`,
+  description: `Projects by ${SITE.name}: a travel agency platform, an Android app, a Shopify store, a WordPress site and a race timing system, with tools and screenshots.`,
 });
 
 const PAGE_SIZE = 6;
