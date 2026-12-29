@@ -35,7 +35,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // Named, or React leaves the screen as a whole out of a page change; phones fade just that (globals.css).
-    <html lang="en" className={`${instrumentSans.variable} h-full antialiased`} style={{ viewTransitionName: "root" }}>
+    // The site's script sets its level on it before React comes (lib/motion-level.ts): its attributes may differ.
+    <html suppressHydrationWarning lang="en" className={`${instrumentSans.variable} h-full antialiased`} style={{ viewTransitionName: "root" }}>
       <body className="flex min-h-full flex-col bg-ink font-sans text-paper">
         <a
           href="#main"
