@@ -44,7 +44,11 @@
 }
 
 .tile:has(.cover) {
-  transition: background-color 0.2s;
+  transition: background-color 0.2s, scale 0.25s var(--ease);
+}
+
+.tile:has(.cover:active) {
+  scale: var(--press);
 }
 
 .dark:has(.cover:hover) {

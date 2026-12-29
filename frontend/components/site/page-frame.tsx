@@ -10,7 +10,7 @@ type PageFrameProps = { className?: string; children: ReactNode };
 export function PageFrame({ className, children }: PageFrameProps) {
   return (
     <ViewTransition enter="page" exit="page" default="none">
-      <div className={className}>{children}</div>
+      <div data-page className={className}>{children}</div>
     </ViewTransition>
   );
 }

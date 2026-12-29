@@ -162,8 +162,9 @@
 /*
  * From page to page (components/site/page-frame.tsx): one fades into the other. A box both
  * pages share grows into its page and shrinks back into its box (shared-box.tsx). Clicks go
- * through to the new page meanwhile. On phones, where the two pages are seldom scrolled alike,
- * nothing travels: the whole screen fades from one to the other.
+ * through to the new page meanwhile. On phones only such a box travels, and the rest of the
+ * screen fades as a whole: pages are long there. React lets a box grow only when both its places
+ * are on the screen. On devices of the level low (lib/motion-level.ts) nothing travels.
  */
 ::view-transition {
   pointer-events: none;
@@ -190,11 +191,24 @@
   height: 100%;
   object-fit: cover;
   object-position: 0 0;
+  /* Shorter than the growing: the words of both don't stand over each other for long. */
+  animation-duration: 0.18s;
 }
 
 @media (max-width: 40em), (max-height: 37.5em) and (max-width: 62.5em) {
-  [data-site] [style*="view-transition-name"] {
+  [data-site] [data-page][style*="view-transition-name"] {
     view-transition-name: none !important;
+  }
+}
+
+html:not([data-level="medium"], [data-level="high"]) {
+  & [data-site] [style*="view-transition-name"] {
+    view-transition-name: none !important;
+  }
+
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation-duration: 0.2s;
   }
 }
 
@@ -241,6 +255,10 @@
     & [data-zoom] img {
       animation-name: zoom;
     }
+
+    /* A box or a button gives way a little under the finger. */
+    --press: 0.98;
+    --press-button: 0.95;
 
     &:not([data-moved]) {
       /* What starts outside the window must not make the page scroll. */
